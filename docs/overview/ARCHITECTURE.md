@@ -299,7 +299,7 @@ PROGRESS.md records start-up going from about 2.4 s to 1.7 s on dev. New functio
 | App id | `com.lendshelf.app` locally; `com.lendshelf.app.dev` for EAS dev builds | `com.lendshelf.app` (enforced) |
 | Test phone numbers | +91 90000 00001 to 05 (no SMS sent) | None |
 | Android signing fingerprints registered | Standard React Native debug keystore | None yet, so phone sign-in on prod does not work |
-| Functions code | Latest fixes deployed (PROGRESS.md workstreams 16-17) | Behind dev: the 27 Nov fixes wait for the owner |
+| Backend code (rules, indexes, functions) | Up to date | Up to date: deployed 28 Nov 2026 from f6e4875 (all 19 functions) |
 
 [app.config.ts](../../app.config.ts) stops with an error for any other `APP_ENV`, for an unknown `APP_ID`, for prod with the dev id, or when the config files are missing. It exposes `extra.appEnv` and `extra.firebaseWeb` to the app.
 

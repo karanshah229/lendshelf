@@ -103,7 +103,6 @@ Where an older document and the code disagree, the code wins; those differences 
 | Push delivery | No device has a push token; every push logs "Push skipped: no tokens" | Owner steps: `eas init`, paste the project id into `EAS_PROJECT_ID_DEFAULT`, register `com.lendshelf.app.dev` in dev, upload Firebase files and FCM V1 / APNs keys to EAS | README "Push notifications setup" |
 | Prod release signing keys | Phone sign-in on prod doesn't work | Add the release and Play app signing SHA-1/SHA-256 to the prod Android app, re-run `npm run firebase:config -- prod` | README "Going live" |
 | App Check | Off in both projects; the app has no provider | Add the App Check SDK, register providers, set `ENFORCE_APP_CHECK=true`, deploy | functions/README "App Check" |
-| Prod backend behind dev | Prod lacks the 22-27 Nov function fixes: cold-start changes, noon-IST due dates, calendar-day reminders, `recordLoan` `onApp` | `npm run deploy:prod` (or `deploy:prod:functions`) when ready | PROGRESS workstreams 12, 16, 17 |
 | Old due dates | Loans saved on dev before the fix keep 05:30 IST times; prod data not checked | Check or migrate before prod use | QA-ANDROID bug D |
 | iOS | Never built, signed or run | Mac or EAS build, TestFlight, Apple Developer account | HANDOFF "Not verified yet" |
 | Accessibility | TalkBack and 200 % font never tested on a device | Device pass (C14) | QA-ANDROID "Not tested" |
