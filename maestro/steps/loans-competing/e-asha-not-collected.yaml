@@ -1,0 +1,24 @@
+# Asha closes Ravi's loan as not collected: the copy is available again and Meera's watch
+# fires and clears (F5, S3, S6).
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-asha.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "Waiting for Ravi to pick up"
+    timeout: 20000
+- tapOn: "Waiting for Ravi to pick up"
+- extendedWaitUntil:
+    visible: "Not collected\\? Close this loan"
+    timeout: 15000
+- tapOn: "Not collected\\? Close this loan"
+- extendedWaitUntil:
+    visible: "Close this loan as not collected\\?"
+    timeout: 10000
+- tapOn:
+    text: "Close loan"
+    below: "Use this if Ravi never picked up.*"
+- extendedWaitUntil:
+    visible: "Ravi didn’t pick it up. It’s available again."
+    timeout: 20000
+- back

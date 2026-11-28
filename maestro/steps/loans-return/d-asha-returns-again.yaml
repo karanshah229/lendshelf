@@ -1,0 +1,29 @@
+# Asha sees "Ravi hasn't got Sapiens back yet" with the moved due date and says she returned
+# it again (S5). Her back-watch on The Alchemist is gone now that it is back (F11, S12).
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-asha.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "Ravi hasn’t got Sapiens back yet"
+    timeout: 20000
+- assertVisible: "Ravi hasn’t got it back yet · due .*"
+- tapOn:
+    text: "I’ve returned it"
+    below: "Ravi hasn’t got Sapiens back yet"
+- extendedWaitUntil:
+    visible: "Did you give “Sapiens” back to Ravi\\?"
+    timeout: 10000
+- tapOn: "Yes, I’ve returned it"
+- extendedWaitUntil:
+    visible: "Waiting for Ravi to confirm"
+    timeout: 20000
+
+# The watch fired on the return and is cleared.
+- tapOn: "Home"
+- tapOn: "Wishlist"
+- extendedWaitUntil:
+    visible: "We’ll tell you when someone in your circle has one"
+    timeout: 15000
+- assertNotVisible: "Stop waiting for The Alchemist"
+- back

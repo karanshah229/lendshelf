@@ -1,0 +1,32 @@
+# Ravi closes The Alchemist loan as not collected (F5, S6): it is available again and Asha
+# isn't asked for a review. This closes the last loan the flow opened.
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-ravi.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "Waiting for Asha to pick up"
+    timeout: 20000
+- tapOn: "Waiting for Asha to pick up"
+- extendedWaitUntil:
+    visible: "You said yes · due .*"
+    timeout: 15000
+- assertVisible: "Message Asha"
+- tapOn: "Not collected\\? Close this loan"
+- extendedWaitUntil:
+    visible: "Close this loan as not collected\\?"
+    timeout: 10000
+- assertVisible: "Use this if Asha never picked up “The Alchemist”.*"
+- tapOn:
+    text: "Close loan"
+    below: "Use this if Asha never picked up.*"
+- extendedWaitUntil:
+    visible: "Asha didn’t pick it up. It’s available again."
+    timeout: 20000
+- assertVisible: "Closed: not collected"
+- back
+- tapOn: "My books"
+- extendedWaitUntil:
+    visible: "The Alchemist"
+    timeout: 15000
+- assertVisible: "The Alchemist, Available"

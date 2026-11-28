@@ -1,0 +1,9 @@
+# Opens the app signed in as Meera (+91 90000 00003), switching accounts if needed.
+appId: com.lendshelf.app
+---
+- runFlow:
+    file: as-user.yaml
+    env:
+      PHONE: "9000000003"
+      SHOWN: ".*90000 00003"
+      CODE: ${CODE_3}

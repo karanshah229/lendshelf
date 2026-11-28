@@ -1,0 +1,9 @@
+# The notification pre-prompt shows once per user per phone after a first request, accept,
+# lend or wishlist add. Answer "Not now" so the system permission dialog never opens.
+appId: com.lendshelf.app
+---
+- runFlow:
+    when:
+      visible: "Not now"
+    commands:
+      - tapOn: "Not now"

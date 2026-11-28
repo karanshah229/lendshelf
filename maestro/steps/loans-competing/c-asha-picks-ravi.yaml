@@ -1,0 +1,28 @@
+# Asha has two requests for one copy: the grouped card offers "Lend to Ravi" and "Lend to
+# Meera". She lends it to Ravi; Meera's request is declined as lent to someone else (F4).
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-asha.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "2 people want Atomic Habits"
+    timeout: 20000
+- assertVisible: "Lend to Meera"
+- tapOn: "Lend to Ravi"
+- extendedWaitUntil:
+    visible: "When should “Atomic Habits” come back\\?"
+    timeout: 10000
+- assertVisible: "Meera’s request will be declined.*"
+- tapOn:
+    text: "Lend to Ravi"
+    index: 1
+- extendedWaitUntil:
+    visible: "Lent to Ravi.* · due .*"
+    timeout: 20000
+- assertVisible: "Tell Meera on WhatsApp"
+- tapOn: "Done"
+- runFlow: ../../subflows/dismiss-push-ask.yaml
+- extendedWaitUntil:
+    visible: "Waiting for Ravi to pick up"
+    timeout: 15000
+- assertNotVisible: "2 people want Atomic Habits"

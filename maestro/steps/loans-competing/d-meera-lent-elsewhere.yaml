@@ -1,0 +1,33 @@
+# Meera sees "Lent to someone else" (never who has it) with a back-watch the server made, and
+# turns "Notify me" off and on again (F4, F11).
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-meera.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "Lent to someone else.*"
+    timeout: 20000
+- tapOn:
+    text: "Atomic Habits"
+    below: "RECENT"
+- extendedWaitUntil:
+    visible: "We’ll tell you when it’s back."
+    timeout: 15000
+- assertVisible: "Lent to someone else.*"
+- assertNotVisible: ".*Ravi.*"
+- tapOn: "Turn off “Notify me”"
+- extendedWaitUntil:
+    visible: "Notify me is off."
+    timeout: 15000
+- tapOn: "Notify me when it’s back"
+- extendedWaitUntil:
+    visible: "We’ll tell you when it’s back."
+    timeout: 15000
+- back
+- tapOn: "Home"
+- tapOn: "Wishlist"
+- extendedWaitUntil:
+    visible: "WAITING FOR IT TO COME BACK"
+    timeout: 15000
+- assertVisible: "Stop waiting for Atomic Habits"
+- back

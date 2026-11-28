@@ -1,0 +1,75 @@
+# Ravi lends in person (F7, S10): Sapiens to Asha (an app user he has saved) and The Alchemist
+# to "E2E Friend", who isn't on LendShelf. Both loans stay open for the next steps.
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-ravi.yaml
+- tapOn: "Loans"
+
+# Sapiens to Asha, from the On LendShelf list, due in 2 weeks.
+- tapOn: "Lend a book"
+- extendedWaitUntil:
+    visible: "Which copy\\?"
+    timeout: 15000
+- tapOn: "Search your books"
+- inputText: "Sapiens"
+- hideKeyboard
+- tapOn:
+    text: "Sapiens"
+    index: 1
+- extendedWaitUntil:
+    visible: "Who’s borrowing it\\?"
+    timeout: 15000
+- assertVisible: "On LendShelf"
+- tapOn:
+    text: "Asha Rao"
+    below: "On LendShelf"
+- tapOn: "2 weeks"
+- tapOn: "Lend to Asha.*"
+- extendedWaitUntil:
+    visible: "Lent to Asha.*"
+    timeout: 20000
+- assertVisible: "“Sapiens” is due back .* They’ll see it in their Loans tab."
+- tapOn: "Done"
+- runFlow: ../../subflows/dismiss-push-ask.yaml
+
+# The Alchemist to someone who isn't on the app, no number, due in 1 week.
+- runFlow: ../../subflows/to-tabs.yaml
+- tapOn: "Loans"
+- tapOn: "Lend a book"
+- extendedWaitUntil:
+    visible: "Which copy\\?"
+    timeout: 15000
+- tapOn: "Search your books"
+- inputText: "Alchemist"
+- hideKeyboard
+- tapOn:
+    text: "The Alchemist"
+    index: 1
+- extendedWaitUntil:
+    visible: "Who’s borrowing it\\?"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Someone else"
+    direction: DOWN
+- tapOn: "Someone else"
+- tapOn: "Borrower name"
+- inputText: "E2E Friend"
+- hideKeyboard
+- tapOn: "Use this person"
+- tapOn: "1 week"
+- tapOn: "Lend to E2E.*"
+- extendedWaitUntil:
+    visible: "Lent to E2E Friend"
+    timeout: 20000
+- assertVisible: "“The Alchemist” is due back .* \\(in 1 week\\)."
+- assertVisible: "E2E isn’t on LendShelf. Invite them\\?"
+- assertVisible: "Invite E2E"
+# No number, so no WhatsApp hand-off.
+- assertNotVisible: "Tell them on WhatsApp"
+- tapOn: "Done"
+- runFlow: ../../subflows/to-tabs.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "with E2E.*"
+    timeout: 15000
+- assertVisible: "with Asha.*"

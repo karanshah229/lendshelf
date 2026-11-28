@@ -1,0 +1,83 @@
+# Ravi answers: declines Sapiens ("I'm reading it"), accepts The Alchemist with the preset
+# 3 weeks, and hides The Hobbit while Asha's request is open, which declines it (F4, F9, S8).
+# The Hobbit goes back to Lendable at once.
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-ravi.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "Asha Rao wants Sapiens"
+    timeout: 20000
+- assertVisible: "“E2E note, weekend pick-up” · expires in 7 days"
+- assertVisible: "Asha Rao wants The Alchemist"
+- assertVisible: "Asha Rao wants The Hobbit"
+- scrollUntilVisible:
+    element: "Asha cancelled the request"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "NEEDS YOU"
+    direction: UP
+
+# Decline Sapiens with a reason.
+- tapOn:
+    text: "Decline"
+    below: "Asha Rao wants Sapiens"
+- extendedWaitUntil:
+    visible: "Decline Asha’s request\\?"
+    timeout: 10000
+- assertVisible: "Asha is told in LendShelf that you can’t lend “Sapiens”.*"
+- tapOn: "I’m reading it"
+- tapOn:
+    text: "Decline"
+    below: "Lent to someone else"
+- extendedWaitUntil:
+    visible: "Asha can see it in LendShelf."
+    timeout: 20000
+- assertVisible: "Tell Asha on WhatsApp"
+- tapOn: "Done"
+- extendedWaitUntil:
+    notVisible: "Asha Rao wants Sapiens"
+    timeout: 10000
+
+# Accept The Alchemist; 3 weeks is preselected.
+- tapOn:
+    text: "Accept"
+    below: "Asha Rao wants The Alchemist"
+- extendedWaitUntil:
+    visible: "When should “The Alchemist” come back\\?"
+    timeout: 10000
+- assertVisible: "Due .*in 3 weeks"
+- tapOn: "Lend to Asha"
+- extendedWaitUntil:
+    visible: "Lent to Asha Rao · due .*"
+    timeout: 20000
+- assertVisible: "Asha can see it in LendShelf. Agree the pick-up on WhatsApp."
+- tapOn: "Done"
+- runFlow: ../../subflows/dismiss-push-ask.yaml
+- extendedWaitUntil:
+    visible: "Waiting for Asha to pick up"
+    timeout: 15000
+
+# Hide The Hobbit while Asha's request is open: the app declines it first.
+- tapOn: "My books"
+- tapOn:
+    text: "The Hobbit"
+    index: 0
+- extendedWaitUntil:
+    visible: "Asha Rao wants to borrow it"
+    timeout: 15000
+- tapOn: "Hidden"
+- extendedWaitUntil:
+    visible: "Hide “The Hobbit”\\?"
+    timeout: 10000
+- assertVisible: "Hiding “The Hobbit” declines Asha’s request.*"
+- tapOn: "Hide and decline"
+- extendedWaitUntil:
+    visible: "On your shelf \\(private\\)"
+    timeout: 20000
+- assertNotVisible: "Asha Rao wants to borrow it"
+- tapOn: "Lendable"
+- extendedWaitUntil:
+    visible: "People who have your number saved can ask to borrow it"
+    timeout: 15000
+- assertVisible: "On your shelf"

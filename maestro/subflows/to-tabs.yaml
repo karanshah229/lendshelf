@@ -1,0 +1,12 @@
+# Goes back to the tab bar from any pushed screen (Book, Copy, Loan, Wishlist...).
+appId: com.lendshelf.app
+---
+- repeat:
+    times: 6
+    while:
+      notVisible:
+        text: "My books"
+    commands:
+      - back
+      - waitForAnimationToEnd:
+          timeout: 2000

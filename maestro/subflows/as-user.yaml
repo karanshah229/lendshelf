@@ -5,8 +5,17 @@ appId: com.lendshelf.app
 - launchApp:
     appId: com.lendshelf.app
 - extendedWaitUntil:
-    visible: "Welcome to LendShelf|Home"
+    visible: "Welcome to LendShelf|Home|Enter the code"
     timeout: 60000
+# Left half-way through a sign-in: go back to the Welcome screen.
+- runFlow:
+    when:
+      visible: "Enter the code"
+    commands:
+      - back
+      - extendedWaitUntil:
+          visible: "Welcome to LendShelf"
+          timeout: 15000
 - runFlow:
     when:
       notVisible: "Welcome to LendShelf"

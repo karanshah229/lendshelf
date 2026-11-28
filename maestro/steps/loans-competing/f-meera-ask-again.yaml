@@ -1,0 +1,21 @@
+# Meera's declined request now says the copy is back and offers Ask again; her back-watch is
+# gone (S3).
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-meera.yaml
+- tapOn: "Loans"
+- tapOn:
+    text: "Atomic Habits"
+    below: "RECENT"
+- extendedWaitUntil:
+    visible: "It’s back on Asha’s shelf"
+    timeout: 20000
+- assertVisible: "Ask again"
+- back
+- tapOn: "Home"
+- tapOn: "Wishlist"
+- extendedWaitUntil:
+    visible: "We’ll tell you when someone in your circle has one"
+    timeout: 15000
+- assertNotVisible: "Stop waiting for Atomic Habits"
+- back

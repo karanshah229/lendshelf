@@ -1,0 +1,9 @@
+# Opens the app signed in as Throwaway (+91 90000 00004), switching accounts if needed.
+appId: com.lendshelf.app
+---
+- runFlow:
+    file: as-user.yaml
+    env:
+      PHONE: "9000000004"
+      SHOWN: ".*90000 00004"
+      CODE: ${CODE_4}

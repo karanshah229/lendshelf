@@ -1,0 +1,14 @@
+# S3 competing requests and the server-made back-watch: Ravi and Meera both ask Asha for
+# Atomic Habits; Asha lends it to Ravi; Meera is told it went to someone else and can turn
+# "Notify me" off and on; Asha closes the loan as not collected; Meera can ask again.
+appId: com.lendshelf.app
+name: Loans - competing requests
+tags:
+  - loans
+---
+- runFlow: ../steps/loans-competing/a-ravi-asks.yaml
+- runFlow: ../steps/loans-competing/b-meera-asks.yaml
+- runFlow: ../steps/loans-competing/c-asha-picks-ravi.yaml
+- runFlow: ../steps/loans-competing/d-meera-lent-elsewhere.yaml
+- runFlow: ../steps/loans-competing/e-asha-not-collected.yaml
+- runFlow: ../steps/loans-competing/f-meera-ask-again.yaml

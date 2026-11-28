@@ -1,0 +1,9 @@
+# Opens the app signed in as Ravi (+91 90000 00002), switching accounts if needed.
+appId: com.lendshelf.app
+---
+- runFlow:
+    file: as-user.yaml
+    env:
+      PHONE: "9000000002"
+      SHOWN: ".*90000 00002"
+      CODE: ${CODE_2}

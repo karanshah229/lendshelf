@@ -1,0 +1,40 @@
+# Asha sees each answer in words (F4 "what the borrower sees"): the yes with pick-up details,
+# "Ravi is reading it right now", and "Ravi isn't lending it at the moment".
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-asha.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "Ravi said yes to The Alchemist"
+    timeout: 20000
+- assertVisible: "Pick up from Ravi · pickup: .*"
+- assertVisible: "Message Ravi"
+- scrollUntilVisible:
+    element: "Ravi is reading it right now"
+    direction: DOWN
+- assertVisible: "Ravi isn’t lending it at the moment"
+
+# The declined request offers the wishlist and keeps Asha's note.
+- tapOn: "Ravi is reading it right now"
+- extendedWaitUntil:
+    visible: "Request declined"
+    timeout: 15000
+- assertVisible: "Ravi is reading it right now."
+- assertVisible: "Add to wishlist"
+- assertVisible: "E2E note, weekend pick-up"
+- assertVisible: "You asked"
+- back
+
+# The accepted loan, in its pick-up window.
+- scrollUntilVisible:
+    element: "Pick up from Ravi"
+    direction: UP
+- tapOn: "Pick up from Ravi"
+- extendedWaitUntil:
+    visible: "Ravi said yes · pickup: .*"
+    timeout: 15000
+- assertVisible: "Not picking it up\\? Tell Ravi"
+- assertVisible: "I’ve returned it"
+- assertVisible: "Due .*"
+- assertVisible: "Accepted \\(due .*\\)"
+- back

@@ -2,7 +2,11 @@
 # Params: TITLE (what to type) and AUTHOR (shown on the result row; tapped to open it).
 appId: com.lendshelf.app
 ---
+- runFlow: to-tabs.yaml
 - tapOn: "Home"
+- scrollUntilVisible:
+    element: "Does anyone have…?.*"
+    direction: UP
 - tapOn: "Does anyone have…?.*"
 - eraseText
 - inputText: ${TITLE}

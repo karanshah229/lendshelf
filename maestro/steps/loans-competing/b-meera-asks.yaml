@@ -1,0 +1,22 @@
+# Meera asks Asha for the same copy (S3, second requester). Meera and Ravi don't see each
+# other: Asha is the only friend on Meera's Home (S0).
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-meera.yaml
+- assertVisible: "1 friend on LendShelf"
+- assertNotVisible: "Ravi"
+- runFlow:
+    file: ../../subflows/open-book.yaml
+    env:
+      TITLE: "Atomic Habits"
+      AUTHOR: "James Clear.*"
+- tapOn: "Ask Asha Rao to borrow it"
+- extendedWaitUntil:
+    visible: "Asha Rao gets a request in LendShelf.*"
+    timeout: 10000
+- tapOn: "Send request"
+- runFlow: ../../subflows/back-to-app.yaml
+- runFlow: ../../subflows/dismiss-push-ask.yaml
+- extendedWaitUntil:
+    visible: "Asha Rao’s copy, Requested"
+    timeout: 15000

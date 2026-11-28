@@ -1,0 +1,17 @@
+# Asha says it's back again: Ravi's card confirms it in one tap, with no confirm sheet because
+# both sides agree (F5 step 5, S1).
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-ravi.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "Asha Rao says they returned Sapiens"
+    timeout: 20000
+- tapOn:
+    text: "Got it back"
+    below: "Asha Rao says they returned Sapiens"
+- extendedWaitUntil:
+    visible: "Back from Asha"
+    timeout: 20000
+- assertNotVisible: "Asha Rao says they returned Sapiens"
+- assertNotVisible: "Yes, it’s back"

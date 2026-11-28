@@ -1,0 +1,27 @@
+# Asha sees the closed loan: "Returned to Ravi", every return event in the timeline, and the
+# review stars (F10 entry point). A star opens the review screen; she leaves without saving.
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-asha.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "Returned to Ravi"
+    timeout: 20000
+- tapOn: "Returned to Ravi"
+- extendedWaitUntil:
+    visible: "Confirmed .*"
+    timeout: 15000
+- assertVisible: "How was it\\?|Your review"
+- assertVisible: "Ravi hasn’t got it back yet"
+- assertVisible: "Due date moved to .*"
+- assertVisible: "Confirmed back"
+- tapOn: "4 stars"
+- extendedWaitUntil:
+    visible: "Write a review|Edit your review"
+    timeout: 15000
+- assertVisible: "Save changes|Post review"
+- back
+- extendedWaitUntil:
+    visible: "Confirmed back"
+    timeout: 10000
+- back

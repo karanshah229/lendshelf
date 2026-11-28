@@ -1,0 +1,154 @@
+# F1 for a new account (name step, "Use a different number", the Contacts step, Home setup
+# card and empty states), F15 delete account, and S16 (a borrower leaves with a book out).
+#
+# Uses the throwaway number +91 90000 00004, which the flow creates and deletes. Ravi lends it
+# The Hobbit by number; after the throwaway deletes its account Ravi sees it left and marks
+# the book back. Ends with Ravi signed in.
+appId: com.lendshelf.app
+name: New user and delete account
+tags:
+  - auth
+  - account
+---
+# A fresh account: the name step, and "Use a different number" signs out again.
+- runFlow: ../subflows/as-ravi.yaml
+- runFlow: ../subflows/sign-out.yaml
+- tapOn: "Phone number"
+- inputText:
+    text: "9000000004"
+    label: "Type the throwaway number"
+- hideKeyboard
+- tapOn: "Send code"
+- extendedWaitUntil:
+    visible: "Enter the code"
+    timeout: 60000
+- tapOn: "6-digit code"
+- inputText:
+    text: ${CODE_4}
+    label: "Type the sign-in code"
+- extendedWaitUntil:
+    visible: "What’s your name.*|Find your people|Home|Found .* people you know|None of your contacts.*"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "What’s your name.*"
+    commands:
+      - assertVisible: "People see this on your requests until they save your number.*"
+      - tapOn: "Use a different number"
+      - extendedWaitUntil:
+          visible: "Welcome to LendShelf"
+          timeout: 20000
+- runFlow: ../subflows/as-throwaway.yaml
+
+# Empty states a new user can reach.
+- assertVisible: "Get set up.*|Your circle is empty for now|.*friend.* on LendShelf"
+- tapOn: "My books"
+- extendedWaitUntil:
+    visible: "Scan books|Search for a book"
+    timeout: 15000
+- assertVisible: "Type it in"
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "No loans yet"
+    timeout: 15000
+- tapOn: "Me"
+- assertVisible: "E2E Throwaway"
+- scrollUntilVisible:
+    element: "Reading"
+    direction: DOWN
+- tapOn: "Reading"
+- extendedWaitUntil:
+    visible: "Nothing here yet"
+    timeout: 15000
+- assertVisible: "Find a book"
+- back
+- tapOn: "Wishlist.*"
+- extendedWaitUntil:
+    visible: "Your wishlist is empty"
+    timeout: 15000
+- back
+
+# Ravi lends The Hobbit to the throwaway number: it's an app user now.
+- runFlow: ../subflows/as-ravi.yaml
+- tapOn: "Loans"
+- tapOn: "Lend a book"
+- extendedWaitUntil:
+    visible: "Which copy\\?"
+    timeout: 15000
+- tapOn: "Search your books"
+- inputText: "Hobbit"
+- hideKeyboard
+- tapOn:
+    text: "The Hobbit"
+    index: 1
+- extendedWaitUntil:
+    visible: "Who’s borrowing it\\?"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Someone else"
+    direction: DOWN
+- tapOn: "Someone else"
+- tapOn: "Borrower name"
+- inputText: "E2E Throwaway"
+- tapOn: "Borrower phone number"
+- inputText: "9000000004"
+- hideKeyboard
+- tapOn: "Use this person"
+- tapOn: "1 week"
+- tapOn: "Lend to E2E.*"
+- extendedWaitUntil:
+    visible: "Lent to E2E Throwaway"
+    timeout: 20000
+- assertVisible: ".* They’ll see it in their Loans tab."
+- tapOn: "Done"
+- runFlow: ../subflows/dismiss-push-ask.yaml
+
+# The throwaway sees it, then deletes the account.
+- runFlow: ../subflows/as-throwaway.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "The Hobbit"
+    timeout: 20000
+- tapOn: "Me"
+- scrollUntilVisible:
+    element: "Delete account"
+    direction: DOWN
+- tapOn: "Delete account"
+- extendedWaitUntil:
+    visible: "Before you delete your account"
+    timeout: 20000
+- assertVisible: ".*The Hobbit.*"
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Delete your account\\?"
+    timeout: 10000
+- tapOn: "Type DELETE to confirm"
+- inputText: "DELETE"
+- hideKeyboard
+- tapOn: "Delete everything"
+- extendedWaitUntil:
+    visible: "Welcome to LendShelf"
+    timeout: 60000
+
+# Ravi sees the borrower left and can still close the loan.
+- runFlow: ../subflows/as-ravi.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "The Hobbit"
+    timeout: 20000
+- tapOn:
+    text: "The Hobbit"
+    below: "OUT WITH FRIENDS"
+- extendedWaitUntil:
+    visible: ".*left LendShelf"
+    timeout: 15000
+- assertVisible: "You can still mark it back or message them on WhatsApp."
+- tapOn: "Got it back"
+- extendedWaitUntil:
+    visible: "Got “The Hobbit” back from .*"
+    timeout: 10000
+- tapOn: "Yes, it’s back"
+- extendedWaitUntil:
+    visible: "Back on your shelf"
+    timeout: 20000
+- assertVisible: "Left LendShelf"

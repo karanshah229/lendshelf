@@ -1,0 +1,13 @@
+# F3, F4, F5 (not collected), F9 (hide with a pending request); S2, S6, S8.
+# Asha asks Ravi for four books and cancels one; Ravi declines one with a reason, accepts one
+# and hides one (which declines it); Asha sees each answer; Ravi closes the accepted loan as
+# not collected. Every loan it opens ends declined, cancelled or closed.
+appId: com.lendshelf.app
+name: Loans - requests
+tags:
+  - loans
+---
+- runFlow: ../steps/loans-requests/a-asha-asks.yaml
+- runFlow: ../steps/loans-requests/b-ravi-answers.yaml
+- runFlow: ../steps/loans-requests/c-asha-sees-answers.yaml
+- runFlow: ../steps/loans-requests/d-ravi-not-collected.yaml

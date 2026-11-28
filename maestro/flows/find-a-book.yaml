@@ -1,0 +1,98 @@
+# F2 Find a book: Home feed sections, search with and without circle matches, the catalogue,
+# the Book page, a Person page with its filter, and Copy page states (available, not lending).
+# Read-only (the catalogue result opened is a book already in the circle).
+appId: com.lendshelf.app
+name: Find a book
+tags:
+  - discover
+---
+- runFlow: ../subflows/as-ravi.yaml
+
+# Feed: Your circle with Asha's avatar and book count.
+- assertVisible: "YOUR CIRCLE"
+- assertVisible: "Asha Rao, .* books"
+
+# Circle match: grouped row with availability.
+- tapOn: "Does anyone have…?.*"
+- eraseText
+- inputText: "Atomic"
+- extendedWaitUntil:
+    visible: "IN YOUR CIRCLE"
+    timeout: 20000
+- assertVisible: "Available from Asha Rao"
+- assertVisible: "Search the catalogue for “Atomic”"
+
+# A book Ravi owns shows "You own it".
+- tapOn: "Clear search"
+- tapOn: "Does anyone have…?.*"
+- inputText: "Piranesi"
+- extendedWaitUntil:
+    visible: "You own it"
+    timeout: 20000
+
+# No circle match (Meera has it, but Ravi hasn't saved Meera): the catalogue answers
+# (Open Library, from the phone).
+- tapOn: "Clear search"
+- tapOn: "Does anyone have…?.*"
+- inputText: "Project Hail Mary"
+- extendedWaitUntil:
+    visible: "No one in your circle has it"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "FROM THE CATALOGUE|From the catalogue"
+    timeout: 30000
+- hideKeyboard
+- tapOn: "Clear search"
+
+# Book page: Who has it, Ask, About.
+- runFlow:
+    file: ../subflows/open-book.yaml
+    env:
+      TITLE: "Atomic Habits"
+      AUTHOR: "James Clear.*"
+- assertVisible: "1 of 1 available to borrow"
+- assertVisible: "Ask Asha Rao to borrow it"
+- assertVisible: "ABOUT"
+- assertVisible: "Read more"
+- assertVisible: "REVIEWS"
+
+# Copy page, available: Ask to borrow and the owner's pickup note.
+- tapOn: "Asha Rao’s copy.*"
+- extendedWaitUntil:
+    visible: "Available to borrow"
+    timeout: 15000
+- assertVisible: "Asha Rao is happy to lend this one"
+- assertVisible: "Ask to borrow"
+- assertVisible: "Pickup: .*"
+- assertVisible: "EDITION"
+
+# Person page: counts, filter, collections.
+- tapOn: "Asha Rao"
+- extendedWaitUntil:
+    visible: "to borrow"
+    timeout: 15000
+- assertVisible: ".*90000 00001"
+- assertVisible: "Message on WhatsApp"
+- assertVisible: "MAIN SHELF"
+- scrollUntilVisible:
+    element: "Malgudi Days QA"
+    direction: DOWN
+- tapOn: "Available to borrow"
+- extendedWaitUntil:
+    notVisible: "Malgudi Days QA"
+    timeout: 10000
+- tapOn: "All"
+- scrollUntilVisible:
+    element: "Malgudi Days QA"
+    direction: DOWN
+
+# Copy page, not lending.
+- tapOn:
+    text: "Malgudi Days QA"
+    index: 0
+- extendedWaitUntil:
+    visible: "Not lending"
+    timeout: 15000
+- assertVisible: "Asha Rao has it but isn’t lending it right now"
+- assertNotVisible: "Ask to borrow"
+- runFlow: ../subflows/to-tabs.yaml

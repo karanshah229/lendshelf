@@ -1,0 +1,296 @@
+# F8 add books (search, ISBN, typed by hand up to the confirm step, discard confirm) and F9
+# manage the library (sharing, edition, collections: new, share switch, rename, move, delete;
+# delete a copy; a copy that is out can't be deleted).
+#
+# Ravi adds two Hidden copies of Atomic Habits (by search and by ISBN), works on one, then
+# deletes both and the collection it made. The typed-in book is never saved (saving would
+# leave a custom catalogue record behind).
+appId: com.lendshelf.app
+name: Add books and manage the library
+tags:
+  - library
+---
+- runFlow: ../subflows/as-ravi.yaml
+
+# --- F8: by search -------------------------------------------------------------------------
+- tapOn: "My books"
+- tapOn: "Add a book"
+- extendedWaitUntil:
+    visible: "Add books"
+    timeout: 15000
+- tapOn: "Search"
+- tapOn: "Title, author or ISBN"
+- inputText: "Atomic Habits James Clear"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Atomic Habits.*"
+    timeout: 30000
+- tapOn: "Atomic Habits by James Clear"
+- extendedWaitUntil:
+    visible: "Who can see it"
+    timeout: 30000
+- tapOn: "Hidden"
+- tapOn: "Add to .*"
+- extendedWaitUntil:
+    visible: ".*is on your shelf"
+    timeout: 30000
+- assertVisible: "Add more books"
+- tapOn: "Done"
+
+# --- F8: by ISBN (a second copy: the duplicate warning shows) -------------------------------
+- runFlow: ../subflows/to-tabs.yaml
+- tapOn: "My books"
+- tapOn: "Add a book"
+- tapOn: "Search"
+- tapOn: "Title, author or ISBN"
+- inputText: "9780735211292"
+- hideKeyboard
+- tapOn: "Look up this ISBN"
+- extendedWaitUntil:
+    visible: "Who can see it"
+    timeout: 30000
+- assertVisible: "You already have a copy of this book.*"
+- tapOn: "Hidden"
+- tapOn: "Add to .*"
+- extendedWaitUntil:
+    visible: ".*is on your shelf"
+    timeout: 30000
+- tapOn: "Done"
+
+# --- F8: typed by hand, up to the confirm step, then discarded ------------------------------
+- runFlow: ../subflows/to-tabs.yaml
+- tapOn: "My books"
+- tapOn: "Add a book"
+- tapOn: "Type it in"
+- tapOn: "The book’s title"
+- inputText: "E2E Typed Book"
+- tapOn: "Author"
+- inputText: "E2E Author"
+- hideKeyboard
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Is it one of these\\?|Who can see it"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Is it one of these\\?"
+    commands:
+      - tapOn: "No, add .* as I typed it"
+      - extendedWaitUntil:
+          visible: "Who can see it"
+          timeout: 15000
+# Back from the confirm step returns to the typed form; Back again asks to discard.
+- back
+- extendedWaitUntil:
+    visible: "The book’s title|E2E Typed Book"
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible: "Discard this book\\?"
+    timeout: 10000
+- tapOn: "Keep editing"
+- back
+- extendedWaitUntil:
+    visible: "Discard this book\\?"
+    timeout: 10000
+- tapOn: "Discard"
+- extendedWaitUntil:
+    visible: "My books"
+    timeout: 10000
+
+# --- F9: the new copy's page -----------------------------------------------------------------
+- tapOn: "Hidden.*"
+- runFlow:
+    when:
+      visible: "Clear search"
+    commands:
+      - tapOn: "Clear search"
+- tapOn: "Search your books"
+- inputText: "Atomic"
+- hideKeyboard
+- tapOn: "Atomic Habits, .*"
+- extendedWaitUntil:
+    visible: "SHARING"
+    timeout: 15000
+- assertVisible: "On your shelf \\(private\\)"
+- tapOn: "Not lending"
+- extendedWaitUntil:
+    visible: "On your shelf \\(not lending\\)"
+    timeout: 15000
+- tapOn: "Lendable"
+- extendedWaitUntil:
+    visible: "People who have your number saved can see it and ask to borrow it."
+    timeout: 15000
+- tapOn: "Hidden"
+- extendedWaitUntil:
+    visible: "Only you can see it."
+    timeout: 15000
+
+# Edition details.
+- scrollUntilVisible:
+    element: "EDITION"
+    direction: DOWN
+- tapOn: "Edit"
+- extendedWaitUntil:
+    visible: "Edition details"
+    timeout: 10000
+- tapOn: "Paperback"
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Paperback"
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible: "Edition details"
+    timeout: 10000
+
+# --- F9: collections -------------------------------------------------------------------------
+- runFlow: ../subflows/to-tabs.yaml
+- tapOn: "My books"
+- tapOn: "Collections"
+- extendedWaitUntil:
+    visible: "New collection"
+    timeout: 15000
+- tapOn: "New collection"
+- tapOn: "Collection name"
+- inputText: "E2E Shelf"
+- hideKeyboard
+- tapOn: "Create"
+- extendedWaitUntil:
+    visible: "E2E Shelf"
+    timeout: 15000
+- assertVisible: "0 books · Shared"
+- tapOn: "Share E2E Shelf with contacts, on"
+- extendedWaitUntil:
+    visible: "Share E2E Shelf with contacts, off"
+    timeout: 15000
+- tapOn: "Share E2E Shelf with contacts, off"
+- extendedWaitUntil:
+    visible: "Share E2E Shelf with contacts, on"
+    timeout: 15000
+- tapOn: "Move E2E Shelf up"
+- tapOn: "Move E2E Shelf down"
+# The name field has focus; tapping it can put the cursor before the text.
+- tapOn: "Rename E2E Shelf"
+- extendedWaitUntil:
+    visible: "Rename collection"
+    timeout: 10000
+- waitForAnimationToEnd
+- eraseText: 40
+- waitForAnimationToEnd
+- inputText: "E2E Shelf 2"
+- waitForAnimationToEnd
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "E2E Shelf 2"
+    timeout: 15000
+- runFlow: ../subflows/to-tabs.yaml
+
+# Move the copy into it.
+- tapOn: "My books"
+- tapOn: "Hidden.*"
+- runFlow:
+    when:
+      visible: "Clear search"
+    commands:
+      - tapOn: "Clear search"
+- runFlow:
+    when:
+      visible: "Clear search"
+    commands:
+      - tapOn: "Clear search"
+- tapOn: "Search your books"
+- inputText: "Atomic"
+- hideKeyboard
+- tapOn: "Atomic Habits, .*"
+- extendedWaitUntil:
+    visible: "SHARING"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Collection.*"
+    direction: DOWN
+- tapOn: "Collection.*"
+- tapOn: "E2E Shelf 2.*"
+- extendedWaitUntil:
+    visible: "Collection, E2E Shelf 2.*|E2E Shelf 2"
+    timeout: 15000
+- back
+
+# Delete the collection: its book moves back to Main shelf.
+- runFlow: ../subflows/to-tabs.yaml
+- tapOn: "My books"
+- tapOn: "Collections"
+- tapOn: "Delete E2E Shelf 2"
+- extendedWaitUntil:
+    visible: "Delete “E2E Shelf 2”\\?"
+    timeout: 10000
+- assertVisible: "Move books to"
+- tapOn: "Delete collection"
+- extendedWaitUntil:
+    notVisible: "E2E Shelf 2"
+    timeout: 15000
+- back
+
+# --- F9: delete both new copies ------------------------------------------------------------
+- repeat:
+    times: 2
+    commands:
+      - runFlow: ../subflows/to-tabs.yaml
+      - tapOn: "My books"
+      - tapOn: "Hidden.*"
+      - runFlow:
+          when:
+            visible: "Clear search"
+          commands:
+            - tapOn: "Clear search"
+      - runFlow:
+          when:
+            visible: "Clear search"
+          commands:
+            - tapOn: "Clear search"
+      - tapOn: "Search your books"
+      - inputText: "Atomic"
+      - hideKeyboard
+      - tapOn: "Atomic Habits, .*"
+      - extendedWaitUntil:
+          visible: "SHARING"
+          timeout: 15000
+      - scrollUntilVisible:
+          element: "Delete this copy"
+          direction: DOWN
+      - tapOn: "Delete this copy"
+      - extendedWaitUntil:
+          visible: "Delete this copy\\?"
+          timeout: 10000
+      - tapOn: "Delete"
+      - extendedWaitUntil:
+          notVisible: "SHARING"
+          timeout: 15000
+- runFlow: ../subflows/to-tabs.yaml
+- tapOn: "My books"
+- runFlow:
+    when:
+      visible: "Clear search"
+    commands:
+      - tapOn: "Clear search"
+- runFlow:
+    when:
+      visible: "Clear search"
+    commands:
+      - tapOn: "Clear search"
+- tapOn: "Search your books"
+- inputText: "Atomic"
+- hideKeyboard
+- assertNotVisible: "Atomic Habits, .*"
+
+# A copy that is out can't be deleted (Animal Farm is with Asha).
+- tapOn: "Clear search"
+- tapOn:
+    text: "All"
+    below: "Search your books"
+- tapOn: "Search your books"
+- inputText: "Animal Farm"
+- hideKeyboard
+- tapOn: "Animal Farm, .*"
+- scrollUntilVisible:
+    element: "Mark it returned before deleting this copy."
+    direction: DOWN

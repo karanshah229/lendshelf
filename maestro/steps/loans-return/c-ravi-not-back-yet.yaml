@@ -1,0 +1,65 @@
+# Ravi answers Asha's "returned" with Not back yet (S5), moves the due date a week (F5, S7),
+# and confirms The Alchemist back from E2E Friend through the confirm sheet (F7).
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-ravi.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "Asha Rao says they returned Sapiens"
+    timeout: 20000
+- assertVisible: "Confirm when you have it"
+- assertVisible: "Asha says it’s back"
+- tapOn:
+    text: "Not back yet"
+    below: "Asha Rao says they returned Sapiens"
+- extendedWaitUntil:
+    visible: "Tell Asha you haven’t got “Sapiens” back\\?"
+    timeout: 10000
+- assertVisible: "The loan stays open and due-date reminders start again."
+- tapOn:
+    text: "Not back yet"
+    index: 1
+- extendedWaitUntil:
+    visible: "Marked as not back yet"
+    timeout: 20000
+- assertVisible: "The loan is open again. Asha can see it in LendShelf."
+- tapOn: "Done"
+
+# Change the due date from the Loan screen.
+- extendedWaitUntil:
+    visible: "with Asha · due .*"
+    timeout: 15000
+- tapOn:
+    text: "Sapiens"
+    below: "OUT WITH FRIENDS"
+- extendedWaitUntil:
+    visible: "With Asha"
+    timeout: 15000
+- assertVisible: "You said it’s not back yet"
+- assertVisible: "Nudge Asha"
+- tapOn: ".*Change due date"
+- extendedWaitUntil:
+    visible: "When should “Sapiens” come back\\?"
+    timeout: 10000
+- tapOn: "\\+1 week"
+- tapOn: "Save due date"
+- extendedWaitUntil:
+    visible: "Due date moved to .*"
+    timeout: 20000
+- assertVisible: "“Sapiens” is now due back .*"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Due date moved to .*"
+    timeout: 10000
+- back
+
+# The Alchemist back from E2E Friend (not on the app: no "hasn't said they returned it").
+- tapOn: "Got The Alchemist back"
+- extendedWaitUntil:
+    visible: "Got “The Alchemist” back from E2E\\?"
+    timeout: 10000
+- assertVisible: "It goes back on your shelf and the loan closes."
+- tapOn: "Yes, it’s back"
+- extendedWaitUntil:
+    visible: "Back from E2E"
+    timeout: 20000

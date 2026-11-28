@@ -1,0 +1,162 @@
+# F13 profile and pickup note, Contacts screen and Invite (share sheet only), F14 Export up to
+# the share sheet, F12 Me › Push notifications state, theme and the privacy policy.
+# Ravi's pickup note is changed and put back exactly as it was. Never taps Sync now (it would
+# re-check the phone's address book) or anything inside the share sheet.
+appId: com.lendshelf.app
+name: Profile and export
+tags:
+  - me
+---
+- runFlow: ../subflows/as-ravi.yaml
+- tapOn: "Me"
+- extendedWaitUntil:
+    visible: "PICKUP NOTE"
+    timeout: 15000
+# Remember the pickup note as it is now.
+- copyTextFrom:
+    text: ".+"
+    below: "PICKUP NOTE"
+- evalScript: ${output.pickup = maestro.copiedText}
+
+# Edit: a new pickup note shows on Me.
+# Typing in the middle of a field puts each character before the last one (bug, see
+# maestro/README.md), so tap the field's bottom right corner to put the cursor after the text
+# (screen position tuned for the Pixel 6a), and check the field before saving: a garbled value
+# stops the flow with nothing saved.
+- tapOn: "Edit profile"
+- extendedWaitUntil:
+    visible: "Save"
+    timeout: 10000
+- tapOn:
+    point: "88%,57%"
+- waitForAnimationToEnd
+- eraseText: 250
+- inputText: "E2E pickup note"
+- waitForAnimationToEnd
+- assertVisible:
+    text: "E2E pickup note"
+    label: "The pickup note field holds exactly the new text"
+- tapOn: "Save"
+- extendedWaitUntil:
+    notVisible: "Save"
+    timeout: 15000
+- assertVisible:
+    text: "E2E pickup note"
+    below: "PICKUP NOTE"
+
+# Put it back, the same way.
+- tapOn: "Edit profile"
+- extendedWaitUntil:
+    visible: "Save"
+    timeout: 10000
+- tapOn:
+    point: "88%,57%"
+- waitForAnimationToEnd
+- eraseText: 250
+- inputText: ${output.pickup}
+- waitForAnimationToEnd
+- assertVisible:
+    text: ${output.pickup}
+    label: "The pickup note field holds exactly the old text"
+- tapOn: "Save"
+- extendedWaitUntil:
+    notVisible: "Save"
+    timeout: 15000
+- assertVisible:
+    text: ${output.pickup}
+    below: "PICKUP NOTE"
+
+# Contacts screen: look only.
+- tapOn: "Contacts, .*"
+- extendedWaitUntil:
+    visible: "Only numbers are checked"
+    timeout: 15000
+- assertVisible: "Sync now"
+- assertVisible: "Invite friends"
+- back
+
+# Invite friends opens the system share sheet; leave it without choosing anything.
+- scrollUntilVisible:
+    element: "Invite friends, .*"
+    direction: UP
+- tapOn: "Invite friends, .*"
+- extendedWaitUntil:
+    visible: "Quick Share|Sharing.*|Share"
+    timeout: 20000
+- back
+- runFlow: ../subflows/back-to-app.yaml
+- tapOn: "Me"
+
+# Export: both formats reach the share sheet.
+- scrollUntilVisible:
+    element: "Export, .*"
+    direction: DOWN
+- tapOn: "Export, .*"
+- extendedWaitUntil:
+    visible: "The file is created on your phone and opens the share sheet. Nothing is uploaded."
+    timeout: 10000
+- tapOn: "Spreadsheet \\(CSV\\).*"
+- extendedWaitUntil:
+    visible: "lendshelf-books-.*\\.csv"
+    timeout: 30000
+- back
+- runFlow: ../subflows/back-to-app.yaml
+- tapOn: "Me"
+- scrollUntilVisible:
+    element: "Export, .*"
+    direction: DOWN
+- tapOn: "Export, .*"
+- extendedWaitUntil:
+    visible: "The file is created on your phone and opens the share sheet. Nothing is uploaded."
+    timeout: 10000
+- tapOn: "Full backup \\(JSON\\).*"
+- extendedWaitUntil:
+    visible: "lendshelf-.*\\.json"
+    timeout: 30000
+- back
+- runFlow: ../subflows/back-to-app.yaml
+- tapOn: "Me"
+
+# Push notifications row reflects the permission (granted on this phone).
+- scrollUntilVisible:
+    element: "Push notifications, .*"
+    direction: DOWN
+- assertVisible: "Requests, returns and due-date reminders"
+
+# Theme: switch to another one, then back to whichever was chosen.
+- scrollUntilVisible:
+    element: "Dark"
+    direction: DOWN
+- evalScript: ${output.theme = 'System'}
+- runFlow:
+    when:
+      visible:
+        text: "Light"
+        checked: true
+    commands:
+      - evalScript: ${output.theme = 'Light'}
+- runFlow:
+    when:
+      visible:
+        text: "Dark"
+        checked: true
+    commands:
+      - evalScript: ${output.theme = 'Dark'}
+- tapOn: "${output.theme == 'Dark' ? 'Light' : 'Dark'}"
+- assertVisible:
+    text: "${output.theme == 'Dark' ? 'Light' : 'Dark'}"
+    checked: true
+- tapOn: ${output.theme}
+- assertVisible:
+    text: ${output.theme}
+    checked: true
+
+# Privacy policy.
+- scrollUntilVisible:
+    element: "Privacy policy, .*"
+    direction: DOWN
+- tapOn: "Privacy policy, .*"
+- extendedWaitUntil:
+    visible: "Privacy policy"
+    timeout: 10000
+- back

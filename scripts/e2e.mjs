@@ -2,13 +2,20 @@
 /**
  * Runs the Maestro UI flows in maestro/ against a connected Android phone (dev project).
  *
- *   npm run e2e                                  all flows in maestro/flows
- *   npm run e2e -- maestro/flows/reading.yaml    one flow
- *   npm run e2e -- --device 32231JEGR12038       pick a phone when more than one is attached
+ *   npm run e2e                                      every flow in maestro/flows (config order)
+ *   npm run e2e -- maestro/flows/reading.yaml        one flow
+ *   npm run e2e -- --include-tags loans              one group (tags are listed in maestro/README.md)
+ *   npm run e2e -- --device 32231JEGR12038           pick a phone when more than one is attached
+ *   npm run e2e -- --no-finish ...                   skip signing Ravi back in at the end
+ *
+ * Other options starting with "--" go to `maestro test` as they are.
  *
  * Sign-in codes for the dev test numbers come from CODE_1 … CODE_5 in the environment, or else
  * from the git-ignored firebase-config/TEST-NUMBERS.md. They are handed to Maestro as -e values
  * and never printed by this script.
+ *
+ * After the flows, pass or fail, maestro/finish.yaml signs Ravi (+91 90000 00002) back in, so
+ * the phone is left as the flows expect to find it.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -44,9 +51,34 @@ function maestroBin() {
 }
 
 const args = process.argv.slice(2);
-const deviceAt = args.indexOf('--device');
-const device = deviceAt >= 0 ? args.splice(deviceAt, 2)[1] : process.env.ANDROID_SERIAL;
-const targets = args.length ? args : [join('maestro', 'flows')];
+const take = (flag) => {
+  const at = args.indexOf(flag);
+  return at >= 0 ? args.splice(at, 2)[1] : undefined;
+};
+const device = take('--device') ?? process.env.ANDROID_SERIAL;
+const noFinishAt = args.indexOf('--no-finish');
+const finish = noFinishAt < 0;
+if (!finish) args.splice(noFinishAt, 1);
+
+// "--include-tags loans" style options (and their values) go to Maestro; the rest are targets.
+const options = [];
+const targets = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i].startsWith('--')) {
+    options.push(args[i]);
+    if (
+      !args[i].includes('=') &&
+      args[i + 1] &&
+      !args[i + 1].startsWith('--') &&
+      !/\.ya?ml$|[\\/]/.test(args[i + 1])
+    ) {
+      options.push(args[++i]);
+    }
+  } else {
+    targets.push(args[i]);
+  }
+}
+if (!targets.length) targets.push(join('maestro', 'flows'));
 
 const codes = readCodes();
 const missing = [1, 2, 3, 4, 5].filter((n) => !codes[`CODE_${n}`]);
@@ -58,30 +90,43 @@ if (missing.length) {
   process.exit(1);
 }
 
-const maestroArgs = [
-  ...(device ? ['--device', device] : []),
-  'test',
-  ...Object.entries(codes).flatMap(([k, v]) => ['-e', `${k}=${v}`]),
-  ...targets,
-];
+// A locked phone fails every flow half-way through, leaving loans open; stop before starting.
+const adbArgs = [...(device ? ['-s', device] : []), 'shell', 'dumpsys', 'window'];
+const windowState = spawnSync('adb', adbArgs, { encoding: 'utf8' });
+if (windowState.status === 0 && /isKeyguardShowing=true/.test(windowState.stdout)) {
+  console.error('The phone is locked. Unlock it, keep the screen on, and run again.');
+  process.exit(1);
+}
 
 const bin = maestroBin();
 // Through the Windows shell a path with spaces must be quoted.
 const command = isWindows && /\s/.test(bin) ? `"${bin}"` : bin;
+const env = {
+  ...process.env,
+  MAESTRO_CLI_NO_ANALYTICS: '1',
+  MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true',
+};
+const codeArgs = Object.entries(codes).flatMap(([k, v]) => ['-e', `${k}=${v}`]);
 
-const result = spawnSync(command, maestroArgs, {
-  cwd: root,
-  stdio: 'inherit',
-  // A .bat launcher can only be started through the shell on Windows.
-  shell: isWindows,
-  env: {
-    ...process.env,
-    MAESTRO_CLI_NO_ANALYTICS: '1',
-    MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true',
-  },
-});
-if (result.error) {
-  console.error(`Could not start Maestro (${result.error.message}). See maestro/README.md.`);
-  process.exit(1);
+function maestro(testArgs) {
+  const result = spawnSync(
+    command,
+    [...(device ? ['--device', device] : []), 'test', ...codeArgs, ...testArgs],
+    // A .bat launcher can only be started through the shell on Windows.
+    { cwd: root, stdio: 'inherit', shell: isWindows, env }
+  );
+  if (result.error) {
+    console.error(`Could not start Maestro (${result.error.message}). See maestro/README.md.`);
+    process.exit(1);
+  }
+  return result.status ?? 1;
 }
-process.exit(result.status ?? 1);
+
+const status = maestro([...options, ...targets]);
+if (finish) {
+  console.log('\nSigning Ravi back in (maestro/finish.yaml)…');
+  if (maestro([join('maestro', 'finish.yaml')]) !== 0) {
+    console.error('Could not sign Ravi back in; check the phone.');
+  }
+}
+process.exit(status);

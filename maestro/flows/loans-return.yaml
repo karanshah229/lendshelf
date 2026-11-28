@@ -1,0 +1,14 @@
+# F5 (return, Not back yet, change due date, Got it back), F7 (lend in person to an app user
+# and to someone not on the app), F10 (review prompt), F11 (notify when back); S1, S5, S7,
+# S10, S12. Both loans it opens end returned; Asha's back-watch clears itself.
+appId: com.lendshelf.app
+name: Loans - lend and return
+tags:
+  - loans
+---
+- runFlow: ../steps/loans-return/a-ravi-lends.yaml
+- runFlow: ../steps/loans-return/b-asha-returns.yaml
+- runFlow: ../steps/loans-return/c-ravi-not-back-yet.yaml
+- runFlow: ../steps/loans-return/d-asha-returns-again.yaml
+- runFlow: ../steps/loans-return/e-ravi-got-it-back.yaml
+- runFlow: ../steps/loans-return/f-asha-how-was-it.yaml

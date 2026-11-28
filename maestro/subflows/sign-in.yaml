@@ -1,19 +1,23 @@
 # Signs in from the Welcome screen with a dev test number.
 # Params: PHONE (10 digits, e.g. 9000000002) and CODE (that number's 6-digit code, from -e CODE_n).
+# A number with no profile yet (the throwaway 04) gets the name "E2E Throwaway".
 appId: com.lendshelf.app
 ---
 - extendedWaitUntil:
     visible: "Welcome to LendShelf"
     timeout: 30000
 - tapOn: "Phone number"
+- eraseText
 - inputText:
     text: ${PHONE}
     label: "Type the test phone number"
 - hideKeyboard
 - tapOn: "Send code"
+# Firebase may check the phone in a browser tab first ("Checking this phone…"); it comes back
+# by itself.
 - extendedWaitUntil:
     visible: "Enter the code"
-    timeout: 60000
+    timeout: 120000
 - tapOn: "6-digit code"
 # label keeps the code out of Maestro's console output.
 - inputText:
@@ -27,15 +31,46 @@ appId: com.lendshelf.app
       - tapOn:
           text: "Verify"
           optional: true
-# First sign-in on this phone: the Contacts step. Skip it (never open the system prompt).
 - extendedWaitUntil:
-    visible: "Find your people|Contacts are off|Home"
+    visible: "What’s your name.*|Find your people|Contacts are off|Found .* people you know|None of your contacts.*|Home"
     timeout: 60000
+# New account: the name step.
+- runFlow:
+    when:
+      visible: "What’s your name.*"
+    commands:
+      - tapOn: "e.g. Asha Rao"
+      - inputText: "E2E Throwaway"
+      - hideKeyboard
+      - tapOn: "Continue"
+      - extendedWaitUntil:
+          visible: "Find your people|Contacts are off|Found .* people you know|None of your contacts.*|Home"
+          timeout: 60000
+# First sign-in on this phone: the Contacts step. With access already granted it checks the
+# address book by itself; wait for that, then leave without inviting anyone. Never tap
+# "Allow access to contacts" (it opens a system prompt).
+- runFlow:
+    when:
+      visible: "Checking…"
+    commands:
+      - extendedWaitUntil:
+          notVisible: "Checking…"
+          timeout: 60000
 - runFlow:
     when:
       visible: "Skip for now"
     commands:
       - tapOn: "Skip for now"
+- runFlow:
+    when:
+      visible: "Continue without"
+    commands:
+      - tapOn: "Continue without"
+- runFlow:
+    when:
+      visible: "Found .* people you know|None of your contacts.*"
+    commands:
+      - tapOn: "Continue"
 - extendedWaitUntil:
     visible:
       text: "Home"

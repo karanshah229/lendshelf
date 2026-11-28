@@ -1,0 +1,96 @@
+# Asha asks Ravi for Sapiens (with a note), The Alchemist and The Hobbit, and asks for
+# Siddhartha then cancels it (F3).
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-asha.yaml
+
+# Sapiens, with a note.
+- runFlow:
+    file: ../../subflows/open-book.yaml
+    env:
+      TITLE: "Sapiens"
+      AUTHOR: "Yuval Noah Harari.*"
+- tapOn: "Ask Ravi Menon to borrow it"
+- extendedWaitUntil:
+    visible: "Ravi Menon gets a request in LendShelf.*"
+    timeout: 10000
+- assertVisible: "Pickup: .*"
+- tapOn: "Note to the owner"
+- inputText: "E2E note, weekend pick-up"
+- hideKeyboard
+- tapOn: "Send request"
+- runFlow: ../../subflows/back-to-app.yaml
+- runFlow: ../../subflows/dismiss-push-ask.yaml
+- extendedWaitUntil:
+    visible: "Ravi Menon’s copy, Requested"
+    timeout: 15000
+
+# The Alchemist: Meera has a copy too, so ask on Ravi's row.
+- runFlow:
+    file: ../../subflows/open-book.yaml
+    env:
+      TITLE: "The Alchemist"
+      AUTHOR: "Paulo Coelho.*"
+- tapOn: "Ask Ravi Menon to borrow it"
+- tapOn: "Send request"
+- runFlow: ../../subflows/back-to-app.yaml
+- runFlow: ../../subflows/dismiss-push-ask.yaml
+- extendedWaitUntil:
+    visible: "Ravi Menon’s copy, Requested"
+    timeout: 15000
+
+# The Hobbit.
+- runFlow:
+    file: ../../subflows/open-book.yaml
+    env:
+      TITLE: "The Hobbit"
+      AUTHOR: ".*Tolkien.*"
+- tapOn: "Ask Ravi Menon to borrow it"
+- tapOn: "Send request"
+- runFlow: ../../subflows/back-to-app.yaml
+- runFlow: ../../subflows/dismiss-push-ask.yaml
+- extendedWaitUntil:
+    visible: "Ravi Menon’s copy, Requested"
+    timeout: 15000
+
+# Siddhartha: ask, then cancel from the Copy page ("Not now" first).
+- runFlow:
+    file: ../../subflows/open-book.yaml
+    env:
+      TITLE: "Siddhartha"
+      AUTHOR: "Hermann Hesse.*"
+- tapOn: "Ask Ravi Menon to borrow it"
+- tapOn: "Send request"
+- runFlow: ../../subflows/back-to-app.yaml
+- runFlow: ../../subflows/dismiss-push-ask.yaml
+- extendedWaitUntil:
+    visible: "Ravi Menon’s copy, Requested"
+    timeout: 15000
+- tapOn: "Ravi Menon’s copy.*"
+- extendedWaitUntil:
+    visible: "Request sent"
+    timeout: 15000
+- assertVisible: "Message Ravi again"
+- tapOn: "Cancel request"
+- extendedWaitUntil:
+    visible: "Cancel your request\\?"
+    timeout: 10000
+- tapOn:
+    text: "Not now"
+    below: "Ravi Menon won’t see your request.*"
+- extendedWaitUntil:
+    notVisible: "Ravi Menon won’t see your request.*"
+    timeout: 10000
+- assertVisible: "Request sent"
+- tapOn: "Cancel request"
+- extendedWaitUntil:
+    visible: "Cancel your request\\?"
+    timeout: 10000
+# Two "Cancel request" buttons are on screen: the page's (first) and the dialog's (second).
+- tapOn:
+    text: "Cancel request"
+    index: 1
+- extendedWaitUntil:
+    visible: "Available to borrow"
+    timeout: 20000
+- assertVisible: "Ask to borrow"

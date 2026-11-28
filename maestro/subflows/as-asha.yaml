@@ -1,0 +1,9 @@
+# Opens the app signed in as Asha (+91 90000 00001), switching accounts if needed.
+appId: com.lendshelf.app
+---
+- runFlow:
+    file: as-user.yaml
+    env:
+      PHONE: "9000000001"
+      SHOWN: ".*90000 00001"
+      CODE: ${CODE_1}

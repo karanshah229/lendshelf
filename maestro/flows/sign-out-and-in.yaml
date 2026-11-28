@@ -1,17 +1,49 @@
-# Flow 4: sign out from Me, then sign back in with the same number (Ravi, +91 90000 00002).
+# F1 sign-in and F15 sign out for a returning user (Ravi, +91 90000 00002): sign out from Me,
+# an invalid number, a wrong code, Back from the code screen, then the right code brings back
+# the same account (straight to Home: the Contacts step is remembered on this phone).
 appId: com.lendshelf.app
 name: Sign out and back in
 tags:
   - auth
 ---
-- runFlow:
-    file: ../subflows/as-user.yaml
-    env:
-      PHONE: "9000000002"
-      SHOWN: ".*90000 00002"
-      CODE: ${CODE_2}
+- runFlow: ../subflows/as-ravi.yaml
 - runFlow: ../subflows/sign-out.yaml
-- assertVisible: "Send code"
+- assertVisible: "People who have your number saved will be able to see the books you share."
+
+# Invalid number.
+- tapOn: "Phone number"
+- inputText: "12345"
+- hideKeyboard
+- tapOn: "Send code"
+- extendedWaitUntil:
+    visible: "Enter a valid mobile number."
+    timeout: 15000
+
+# Wrong code, then Back to the Welcome screen.
+- tapOn: "Phone number"
+- eraseText: 20
+- inputText:
+    text: "9000000002"
+    label: "Type Ravi's number"
+- hideKeyboard
+- tapOn: "Send code"
+- extendedWaitUntil:
+    visible: "Enter the code"
+    timeout: 120000
+- assertVisible: "Resend code in .*"
+- tapOn: "6-digit code"
+- inputText:
+    text: "${CODE_2 == '000000' ? '111111' : '000000'}"
+    label: "Type a wrong code"
+- extendedWaitUntil:
+    visible: "That code isn’t right.*"
+    timeout: 30000
+- tapOn: "Go back"
+- extendedWaitUntil:
+    visible: "Welcome to LendShelf"
+    timeout: 15000
+
+# The right code.
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:

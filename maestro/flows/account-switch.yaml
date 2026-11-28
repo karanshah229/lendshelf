@@ -1,0 +1,53 @@
+# S15 switching accounts on one phone, S0 one-way visibility, S18 a loan link that isn't yours.
+# Meera signs in where Ravi was: nothing of Ravi's shows, and she doesn't see Ravi's books
+# (she hasn't saved him). Back as Ravi, his data is all there, and Meera's copy of a book on
+# his wishlist stays invisible to him. Read-only.
+appId: com.lendshelf.app
+name: Account switch and visibility
+tags:
+  - auth
+  - visibility
+---
+- runFlow: ../subflows/as-meera.yaml
+- assertVisible: "1 friend on LendShelf"
+- assertNotVisible: "Ravi"
+- tapOn: "Me"
+- assertVisible: "Meera Iyer"
+- assertNotVisible: "Ravi Menon"
+- tapOn: "Loans"
+- assertNotVisible: "Animal Farm"
+- assertNotVisible: "with Asha.*"
+# Ravi's Sapiens is not in Meera's circle.
+- tapOn: "Home"
+- tapOn: "Does anyone have…?.*"
+- eraseText
+- inputText: "Sapiens"
+- extendedWaitUntil:
+    visible: "No one in your circle has it"
+    timeout: 20000
+- hideKeyboard
+- tapOn: "Clear search"
+
+# A link to a loan that doesn't exist (or isn't hers) shows a plain screen.
+- openLink: "lendshelf://loan/e2e-not-a-loan"
+- extendedWaitUntil:
+    visible: "This isn’t shared with you any more"
+    timeout: 20000
+- back
+
+# Back to Ravi: his loans and wishlist are there.
+- runFlow: ../subflows/as-ravi.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "with Asha.*"
+    timeout: 20000
+- tapOn: "Home"
+- tapOn: "Wishlist"
+- extendedWaitUntil:
+    visible: "Project Hail Mary"
+    timeout: 15000
+# Meera has Project Hail Mary, but Ravi hasn't saved Meera's number.
+- assertVisible:
+    text: "No one in your circle has it yet"
+    below: "Project Hail Mary"
+- back

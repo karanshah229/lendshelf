@@ -1,0 +1,63 @@
+# Asha has Sapiens from Ravi (S10: it shows under With you, no pick-up window). She says she
+# returned it ("Not yet" first). On Ravi's Alchemist, which is out with E2E Friend, she taps
+# "Notify me when it's back" and sees it on her wishlist (F11, S12).
+appId: com.lendshelf.app
+---
+- runFlow: ../../subflows/as-asha.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "from Ravi · due .*"
+    timeout: 20000
+- tapOn:
+    text: "Sapiens"
+    below: "WITH YOU"
+- extendedWaitUntil:
+    visible: "With you"
+    timeout: 15000
+- assertVisible: "From Ravi · due .*"
+- assertVisible: "Ask for more time"
+- assertVisible: "Ravi lent it to you \\(due .*\\)"
+- tapOn: "I’ve returned it"
+- extendedWaitUntil:
+    visible: "Did you give “Sapiens” back to Ravi\\?"
+    timeout: 10000
+- assertVisible: "Ravi will be asked to confirm they have it."
+- tapOn: "Not yet"
+- extendedWaitUntil:
+    notVisible: "Did you give “Sapiens” back to Ravi\\?"
+    timeout: 10000
+- tapOn: "I’ve returned it"
+- extendedWaitUntil:
+    visible: "Did you give “Sapiens” back to Ravi\\?"
+    timeout: 10000
+- tapOn: "Yes, I’ve returned it"
+- extendedWaitUntil:
+    visible: "Waiting for Ravi to confirm"
+    timeout: 20000
+- assertVisible: "You said you returned it."
+- assertVisible: "Message Ravi"
+
+# Notify me when it's back, on a copy that is out with someone else.
+- runFlow:
+    file: ../../subflows/open-book.yaml
+    env:
+      TITLE: "Alchemist"
+      AUTHOR: "Paulo Coelho.*"
+- tapOn: "Ravi Menon’s copy, Lent.*"
+- extendedWaitUntil:
+    visible: "Notify me when it’s back"
+    timeout: 15000
+- assertVisible: "Lent"
+- tapOn: "Notify me when it’s back"
+- runFlow: ../../subflows/dismiss-push-ask.yaml
+- extendedWaitUntil:
+    visible: "Stop notifying me"
+    timeout: 15000
+- runFlow: ../../subflows/to-tabs.yaml
+- tapOn: "Home"
+- tapOn: "Wishlist"
+- extendedWaitUntil:
+    visible: "WAITING FOR IT TO COME BACK"
+    timeout: 15000
+- assertVisible: "Stop waiting for The Alchemist"
+- back

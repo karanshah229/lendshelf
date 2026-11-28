@@ -1,10 +1,20 @@
-# Runs every flow in this folder, in this order (`npm run e2e`).
+# Runs every flow in this folder, in this order (`npm run e2e`). Flows that only need Ravi come
+# first; the ones that switch accounts follow. Each flow also runs on its own.
 flows:
   - "*"
 executionOrder:
   continueOnFailure: true
   flowsOrder:
+    - Sign out and back in
+    - Find a book
     - Reading
     - Wishlist Ask button
     - Long confirm label
-    - Sign out and back in
+    - Add books and manage the library
+    - Profile and export
+    - Loans - requests
+    - Loans - lend and return
+    - Loans - competing requests
+    - Reviews
+    - Account switch and visibility
+    - New user and delete account
