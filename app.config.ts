@@ -104,7 +104,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     package: APP_ID,
     googleServicesFile: firebaseFile('google-services.json'),
     adaptiveIcon: {
-      backgroundColor: '#FFFFFF',
+      backgroundColor: '#F4EBD9',
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -122,10 +122,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: '#F4EBD9',
         image: './assets/images/splash-icon.png',
-        imageWidth: 76,
-        dark: { backgroundColor: '#0A0A0A', image: './assets/images/splash-icon.png' },
+        imageWidth: 160,
+        dark: { backgroundColor: '#0A0A0A', image: './assets/images/splash-icon-dark.png' },
       },
     ],
     '@react-native-firebase/app',
