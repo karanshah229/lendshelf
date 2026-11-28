@@ -169,7 +169,7 @@ tags:
     timeout: 15000
 - tapOn: "Move E2E Shelf up"
 - tapOn: "Move E2E Shelf down"
-# The name field has focus; tapping it can put the cursor before the text.
+# The name field has focus with the cursor at the end, so eraseText clears it.
 - tapOn: "Rename E2E Shelf"
 - extendedWaitUntil:
     visible: "Rename collection"

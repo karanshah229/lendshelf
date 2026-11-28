@@ -18,11 +18,35 @@ tags:
     below: "PICKUP NOTE"
 - evalScript: ${output.pickup = maestro.copiedText}
 
-# Edit: a new pickup note shows on Me.
-# Typing in the middle of a field puts each character before the last one (bug, see
-# maestro/README.md), so tap the field's bottom right corner to put the cursor after the text
-# (screen position tuned for the Pixel 6a), and check the field before saving: a garbled value
-# stops the flow with nothing saved.
+# Typing in the middle of a prefilled field keeps the characters in order. It once came out
+# reversed ("abc" as "cba") in dialogs, fixed in src/components/ui/shown-value.ts. Tap inside the
+# first line of the note (screen position tuned for the Pixel 6a), type, check, then Cancel so
+# nothing is saved.
+- tapOn: "Edit profile"
+- extendedWaitUntil:
+    visible: "Save"
+    timeout: 10000
+- tapOn:
+    point: "23%,53%"
+- waitForAnimationToEnd
+- inputText: "xyz"
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*xyz.*"
+    label: "Typed mid-text, the characters stay in order"
+- assertNotVisible:
+    text: ".*zyx.*"
+    label: "Typed mid-text, the characters are not reversed"
+- tapOn: "Cancel"
+- extendedWaitUntil:
+    notVisible: "Save"
+    timeout: 10000
+- assertVisible:
+    text: ${output.pickup}
+    below: "PICKUP NOTE"
+
+# Edit: a new pickup note shows on Me. Tap the field's bottom right corner to put the cursor
+# after the text so eraseText clears all of it, and check the field before saving.
 - tapOn: "Edit profile"
 - extendedWaitUntil:
     visible: "Save"

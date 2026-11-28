@@ -555,7 +555,7 @@ export function useLoanSheets() {
             <Text className="text-sm font-medium">Where can they pick it up?</Text>
             <Input
               value={pickupDraft}
-              onChangeText={(t) => setPickupDraft(t.slice(0, LIMITS.pickupNote))}
+              onChangeText={setPickupDraft}
               placeholder="e.g. Koramangala, weekends"
               accessibilityLabel="Where can they pick it up?"
               maxLength={LIMITS.pickupNote}

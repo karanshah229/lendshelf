@@ -1,3 +1,4 @@
+import { useShownValue } from '@/components/ui/shown-value';
 import { cn } from '@/lib/utils';
 import { Platform, TextInput } from 'react-native';
 
@@ -6,8 +7,11 @@ function Textarea({
   multiline = true,
   numberOfLines = Platform.select({ web: 2, native: 8 }), // On web, numberOfLines also determines initial height. On native, it determines the maximum height.
   placeholderClassName,
+  value,
+  onChangeText,
   ...props
 }: React.ComponentProps<typeof TextInput> & React.RefAttributes<TextInput>) {
+  const shown = useShownValue(value, onChangeText);
   return (
     <TextInput
       className={cn(
@@ -23,6 +27,8 @@ function Textarea({
       numberOfLines={numberOfLines}
       textAlignVertical="top"
       {...props}
+      value={shown.value}
+      onChangeText={shown.onChangeText}
     />
   );
 }

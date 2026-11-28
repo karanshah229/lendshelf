@@ -177,7 +177,7 @@ export function AskDialog({
         <View className="gap-1.5">
           <Textarea
             value={note}
-            onChangeText={(t) => setNote(t.slice(0, MESSAGE_LIMIT))}
+            onChangeText={setNote}
             placeholder="Add a note (optional), e.g. when you could pick it up"
             numberOfLines={3}
             maxLength={MESSAGE_LIMIT}

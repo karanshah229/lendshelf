@@ -1,10 +1,15 @@
+import { useShownValue } from '@/components/ui/shown-value';
 import { cn } from '@/lib/utils';
 import { Platform, TextInput } from 'react-native';
 
+/** A text field; it shows typed text at once, even inside a dialog (see `useShownValue`). */
 function Input({
   className,
+  value,
+  onChangeText,
   ...props
 }: React.ComponentProps<typeof TextInput> & React.RefAttributes<TextInput>) {
+  const shown = useShownValue(value, onChangeText);
   return (
     <TextInput
       className={cn(
@@ -25,6 +30,8 @@ function Input({
         className
       )}
       {...props}
+      value={shown.value}
+      onChangeText={shown.onChangeText}
     />
   );
 }

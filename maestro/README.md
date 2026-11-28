@@ -109,9 +109,9 @@ A locked phone or a crash can leave a turn unfinished. `npm run e2e` always sign
 
 2026-11-28, Pixel 6a (Android 17), CLI 2.12.1: 82 minutes for all 13 flows plus finish. The three loan flows take 12 to 14 minutes each, because every turn signs in as another person. Reviews failed on a wrong assumption about dev data (Meera's own review). That was fixed and Reviews passed on its own; the other 12 passed in the run. Per flow: sign out and in 3m, find a book 2.5m, reading 2m, wishlist 1.5m, long confirm 1m, library 9m, profile 3.5m, reviews 7.5m, account switch 3m, new user and delete 9.5m.
 
-## Known app bug found by the flows
+## App bug found by the flows (fixed)
 
-Typing in the middle of a prefilled text field on Android inserts each character before the previous one (tap mid-way into Me › Edit profile › Pickup note, type a, b, c: you get "cba"). Collections › Rename does the same; typing at the end works. Both use the shared `Input` (`src/components/ui/input.tsx`, a controlled `TextInput`). The flows avoid it: Rename relies on the field's autofocus (cursor at the end), and the pickup note is tapped at its bottom-right corner, with the field checked before Save so a garbled value is never saved.
+Typing in the middle of a prefilled text field inside a dialog came out reversed on Android (tap mid-way into Me › Edit profile › Pickup note, type a, b, c: you got "cba"; Collections › Rename too). Dialogs draw their content through a portal that passes each new value on one render late, so React Native wrote the old text back and the cursor returned to where you tapped. `Input` and `Textarea` now show typed text at once (`src/components/ui/shown-value.ts`). The profile flow types in the middle of the pickup note to check it, then cancels.
 
 ## 1. Install the Maestro CLI on Windows
 
