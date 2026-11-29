@@ -1,7 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { MessageSquareText } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { FieldError } from '@/components/field-error';
 import { AuthShell } from '@/components/auth-shell';
@@ -96,15 +96,17 @@ export default function CodeScreen() {
             {verifying ? <ActivityIndicator size="small" /> : null}
             <Text>{verifying ? 'Verifying…' : 'Verify'}</Text>
           </Button>
-          <Button variant="ghost" onPress={resend} disabled={secondsLeft > 0 || resending}>
-            <Text>
-              {secondsLeft > 0
-                ? `Resend code in ${secondsLeft}s`
-                : resending
-                  ? 'Sending…'
-                  : 'Resend code'}
-            </Text>
-          </Button>
+          {secondsLeft > 0 ? (
+            // Plain text while counting down: as a disabled button it was dimmed to 3.7:1, and
+            // the wait is something people need to read (Accessibility Scanner, light mode).
+            <View className="min-h-12 items-center justify-center">
+              <Text className="text-sm text-muted-foreground">Resend code in {secondsLeft}s</Text>
+            </View>
+          ) : (
+            <Button variant="ghost" onPress={resend} disabled={resending}>
+              <Text>{resending ? 'Sending…' : 'Resend code'}</Text>
+            </Button>
+          )}
         </>
       }
     >

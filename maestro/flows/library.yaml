@@ -22,8 +22,9 @@ tags:
 - tapOn: "Title, author or ISBN"
 - inputText: "Atomic Habits James Clear"
 - hideKeyboard
+# Wait for the result row itself: "Atomic Habits.*" also matches the search box text.
 - extendedWaitUntil:
-    visible: "Atomic Habits.*"
+    visible: "Atomic Habits by James Clear"
     timeout: 30000
 - tapOn: "Atomic Habits by James Clear"
 - extendedWaitUntil:
