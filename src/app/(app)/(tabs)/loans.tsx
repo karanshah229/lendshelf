@@ -30,7 +30,7 @@ import {
   type HistoryFilter,
 } from '@/features/loans/buckets';
 import { loansEmptyCopy, type LoansEmptyAction } from '@/features/first-run/first-run';
-import { goFindABook } from '@/features/home/search-focus';
+import { goFindABook } from '@/features/search/search-focus';
 import { useInvite } from '@/features/invite/use-invite';
 import { useLoanSheets } from '@/features/loans/loan-sheets';
 import { notBackYetReplyMessage, openWhatsApp } from '@/features/loans/messages';
@@ -59,7 +59,14 @@ const HISTORY_FILTERS: { value: HistoryFilter; label: string }[] = [
 
 function SectionTitle({ children, count }: { children: string; count?: number }) {
   return (
-    <View className="flex-row items-center gap-2 px-1 pb-1 pt-4" accessibilityRole="header">
+    // `accessible`: one focusable heading ("Needs you, 3"). A header role on a View that TalkBack
+    // can't focus is skipped by heading navigation (WCAG 1.3.1).
+    <View
+      className="flex-row items-center gap-2 px-1 pb-1 pt-4"
+      accessible
+      accessibilityRole="header"
+      accessibilityLabel={count ? `${children}, ${count}` : children}
+    >
       <Text className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         {children}
       </Text>
@@ -99,7 +106,8 @@ export default function LoansScreen() {
   let body: ReactNode;
   if (loading) {
     body = (
-      <View className="gap-3">
+      // Skeletons say nothing to a screen reader on their own (WCAG 4.1.3).
+      <View className="gap-3" accessible accessibilityLabel="Loading your loans">
         {[0, 1, 2].map((i) => (
           <Skeleton key={i} className="h-28 w-full rounded-xl" />
         ))}
@@ -285,7 +293,7 @@ function LedgerRow({
   trailing?: ReactNode;
 }) {
   return (
-    <View className={cn('flex-row items-center gap-2 rounded-lg', muted && 'opacity-60')}>
+    <View className="flex-row items-center gap-2 rounded-lg">
       <Pressable
         onPress={() => openLoan(loan.id)}
         accessibilityRole="button"
@@ -294,7 +302,12 @@ function LedgerRow({
         accessibilityHint="Opens the loan"
         className="min-h-12 flex-1 flex-row items-center gap-3 rounded-lg px-1 py-2 active:bg-accent"
       >
-        <BookCover uri={loan.coverUrl} title={loan.title} size="xs" />
+        {/* Only the cover is dimmed for a muted row (returned, waiting for the owner): the row
+            still opens the loan, and dimming its text took it to 2.3:1 (WCAG 1.4.3). The line
+            says the state in words. */}
+        <View className={cn(muted && 'opacity-60')}>
+          <BookCover uri={loan.coverUrl} title={loan.title} size="xs" />
+        </View>
         <View className="flex-1 gap-0.5">
           <Text className="text-sm font-semibold" numberOfLines={2}>
             {loan.title}
@@ -374,8 +387,10 @@ function HistorySection({ loans, uid, name }: { loans: L[]; uid: string; name(l:
         <Icon as={open ? ChevronUp : ChevronDown} size={16} className="text-muted-foreground" />
       </Pressable>
       {open ? (
-        <View className="gap-1 border-t border-border px-3 py-2">
-          <View className="flex-row flex-wrap gap-2 pb-1" accessibilityRole="tablist">
+        <View className="gap-1 border-t border-border px-3 pb-2">
+          {/* py-2: the chips' 8 dp hitSlop must land inside this row, because on Android a
+              touch outside a parent's bounds never arrives (48 dp target, F8). */}
+          <View className="flex-row flex-wrap gap-2 py-2" accessibilityRole="tablist">
             {HISTORY_FILTERS.map((f) => {
               const selected = f.value === filter;
               return (

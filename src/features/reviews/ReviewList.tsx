@@ -72,7 +72,11 @@ function ReviewCard({
           onPress={() => setExpanded((e) => !e)}
           disabled={!truncatable && !expanded}
           accessibilityRole={truncatable ? 'button' : undefined}
-          accessibilityHint={truncatable ? 'Shows the whole review' : undefined}
+          accessibilityHint={
+            truncatable ? (expanded ? 'Shows less' : 'Shows the whole review') : undefined
+          }
+          // Expanded or collapsed, said by the screen reader (WCAG 4.1.2).
+          accessibilityState={truncatable ? { expanded } : undefined}
         >
           <Text
             className="text-sm leading-5 text-foreground/90"
@@ -131,7 +135,8 @@ export function ReviewList({ workId, reviews, className }: ReviewListProps) {
         }
       />
       {loading && !count ? (
-        <Card className="gap-3 px-4 py-4">
+        // Skeletons say nothing to a screen reader on their own (WCAG 4.1.3).
+        <Card className="gap-3 px-4 py-4" accessible accessibilityLabel="Loading reviews">
           <Skeleton className="h-6 w-24" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-2/3" />
@@ -165,11 +170,18 @@ export function ReviewList({ workId, reviews, className }: ReviewListProps) {
               {[5, 4, 3, 2, 1].map((star) => {
                 const n = distribution[star - 1] ?? 0;
                 return (
-                  <View key={star} className="flex-row items-center gap-2">
+                  // The bars only show counts as lengths: each row is read as words instead
+                  // ("5 stars: 2 reviews"), not just the digit (WCAG 1.1.1).
+                  <View
+                    key={star}
+                    className="flex-row items-center gap-2"
+                    accessible
+                    accessibilityLabel={`${star} ${star === 1 ? 'star' : 'stars'}: ${n} ${n === 1 ? 'review' : 'reviews'}`}
+                  >
                     <Text className="w-3 text-xs text-muted-foreground">{star}</Text>
                     <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                       <View
-                        className="h-full rounded-full bg-amber-500"
+                        className="h-full rounded-full bg-amber-600 dark:bg-amber-500"
                         style={{ width: `${(n / maxBucket) * 100}%` }}
                       />
                     </View>

@@ -25,10 +25,12 @@ const toggleVariants = cva(
         ),
       },
       size: {
-        // min-h, not h: labels wrap at 200 % font (UX §F8).
-        default: 'min-h-10 min-w-10 px-2.5 sm:min-h-9 sm:min-w-9 sm:px-2',
-        sm: 'min-h-9 min-w-9 px-2 sm:min-h-8 sm:min-w-8 sm:px-1.5',
-        lg: 'min-h-11 min-w-11 px-3 sm:min-h-10 sm:min-w-10 sm:px-2.5',
+        // min-h, not h: labels wrap at 200 % font (UX §F8). Every size is a real 48 dp target:
+        // toggles sit in a group with no padding, so hitSlop would be cut off by its bounds. No
+        // `sm:` shrink either, so tablets keep 48 dp. `sm` only has tighter side padding.
+        default: 'min-h-12 min-w-12 px-2.5',
+        sm: 'min-h-12 min-w-12 px-2',
+        lg: 'min-h-12 min-w-12 px-3',
       },
     },
     defaultVariants: {
@@ -48,8 +50,10 @@ function Toggle({
     <TextClassContext.Provider
       value={cn(
         'text-sm text-foreground font-medium',
+        // Pressed is filled (primary, 17.9:1), not `bg-accent` (1.1:1 to the page), so the state
+        // can be seen (WCAG 1.4.11).
         props.pressed
-          ? 'text-accent-foreground'
+          ? 'text-primary-foreground'
           : Platform.select({ web: 'group-hover:text-muted-foreground' })
       )}
     >
@@ -59,7 +63,7 @@ function Toggle({
           className={cn(
             toggleVariants({ variant, size }),
             props.disabled && 'opacity-50',
-            props.pressed && 'bg-accent',
+            props.pressed && 'border-primary bg-primary active:bg-primary/90',
             className
           )}
           {...props}

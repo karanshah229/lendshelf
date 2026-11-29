@@ -47,7 +47,7 @@ Where an older document and the code disagree, the code wins; those differences 
 | One-way contact matching | No friend requests, fits family and friends | Mutual friend requests | Cold start is harder ("why can't I see them?"); mitigated by invites that say "save my number" | SPEC §1, UX-FLOWS §H |
 | WhatsApp deep links instead of in-app chat | It's where these people already talk | In-app chat | The app can't know whether a message was sent; every state change also offers a WhatsApp button | SPEC §1, F7 |
 | Expo push service | One token type for Android and iOS; no FCM/APNs server code | FCM/APNs directly | Delivery needs EAS credentials (not set up yet) | D6 |
-| Home is the discovery feed with up to 2 Needs-you cards; 4 tabs; one badge, on Loans | Modelled about 30 fewer taps per 100 opens than a dashboard Home | Needs-you dashboard + Circle tab; app-icon badge | No app-icon badge in v1.1 | UX-FLOWS §D1, R7, R13, R23 |
+| Home is the discovery feed with up to 2 Needs-you cards; 5 tabs (Search added in the centre, 29 Nov 2026); one badge, on Loans | Modelled about 30 fewer taps per 100 opens than a dashboard Home | Needs-you dashboard + Circle tab; app-icon badge | No app-icon badge in v1.1 | UX-FLOWS §D1, R7, R13, R23 |
 | A Loan screen for every loan, opened by every loan push | One notification, one screen, one timeline | Loans only as rows | `/loan/[loanId]` route; timeline fields on loans | UX-FLOWS §D4 |
 | Saved contact name on screen, profile first name in WhatsApp greetings | Greeting a friend by a saved nickname ("Hi Dr.!") reads badly | Saved name everywhere | Two name sources per person | SPEC §1, R21 |
 | Short names fall back to the full name when two people would collide | Two contacts both showed as the same first word | First word always | Labels can be long for some contact names | QA-ANDROID bug 4 |
@@ -105,7 +105,7 @@ Where an older document and the code disagree, the code wins; those differences 
 | App Check | Off in both projects; the app has no provider | Add the App Check SDK, register providers, set `ENFORCE_APP_CHECK=true`, deploy | functions/README "App Check" |
 | Old due dates | Loans saved on dev before the fix keep 05:30 IST times; prod data not checked | Check or migrate before prod use | QA-ANDROID bug D |
 | iOS | Never built, signed or run | Mac or EAS build, TestFlight, Apple Developer account | HANDOFF "Not verified yet" |
-| Accessibility | TalkBack and 200 % font never tested on a device | Device pass (C14) | QA-ANDROID "Not tested" |
+| Accessibility | A WCAG 2.1 AA code audit on 29 Nov 2026 found 24 issues, all fixed (contrast, dialog focus for TalkBack, toasts, announced field errors, 48 dp targets, text that grows at 200 %). TalkBack and 200 % font still never tested on a device | Device pass (C14) | QA-ANDROID "Not tested" |
 | Invite link (H1) | Invite text says "Ask me for the app link" | A landing page; set `EXPO_PUBLIC_INVITE_URL` | UX-FLOWS H1, [invite-text.ts:12](../../src/features/invite/invite-text.ts#L12) |
 | Privacy policy | Screen exists but hasn't been reviewed | Review before wider release | README "Going live" |
 | Push receipts | Only tickets are read; FCM/APNs errors in receipts are missed | Poll receipts if delivery problems appear | [push.ts:136](../../functions/src/lib/push.ts#L136) |

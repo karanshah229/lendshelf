@@ -119,7 +119,9 @@ function DueDateBody({
 
       {children}
 
-      <View className="flex-row flex-wrap gap-2">
+      {/* `-my-2 py-2`: same layout, but the row's bounds reach 8 dp above and below the chips, so
+          their hitSlop lands inside it (on Android a touch outside the parent never arrives). */}
+      <View className="-my-2 flex-row flex-wrap gap-2 py-2">
         {chips.map((c) => {
           const selected = sameDay(c.date, date);
           return (

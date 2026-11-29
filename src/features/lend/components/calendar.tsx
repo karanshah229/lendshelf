@@ -61,13 +61,15 @@ export function Calendar({ value, onChange, min, max, today = new Date() }: Cale
       {weeks.map((week, wi) => (
         <View key={wi} className="flex-row">
           {week.map((date, di) => {
-            if (!date) return <View key={di} className="h-9 flex-1" />;
+            if (!date) return <View key={di} className="min-h-11 flex-1" />;
             const t = date.getTime();
             const disabled = t < minDay || t > maxDay;
             const selected = isSameDay(date, value);
             const isToday = isSameDay(date, today);
             return (
-              <View key={di} className="h-9 flex-1 items-center justify-center">
+              // min-h, not h: the date grows at 200 % font instead of clipping (1.4.4). The day fills
+              // its column up to 48 dp, so the target is 44 dp tall and as wide as the column (F8).
+              <View key={di} className="min-h-11 flex-1 items-center justify-center">
                 <Pressable
                   onPress={() => onChange(date)}
                   disabled={disabled}
@@ -75,7 +77,7 @@ export function Calendar({ value, onChange, min, max, today = new Date() }: Cale
                   accessibilityState={{ selected, disabled }}
                   accessibilityLabel={`${date.getDate()} ${MONTH_NAMES[date.getMonth()]}`}
                   className={cn(
-                    'size-9 items-center justify-center rounded-md',
+                    'min-h-11 w-full max-w-12 items-center justify-center rounded-md',
                     selected ? 'bg-primary' : 'active:bg-accent',
                     !selected && isToday && 'bg-accent',
                     disabled && 'opacity-30'
@@ -117,7 +119,8 @@ function NavButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       className={cn(
-        'size-8 items-center justify-center rounded-md border border-border active:bg-accent',
+        // A real 48 dp box (F8), not hitSlop: the header row is only as tall as these buttons.
+        'size-12 items-center justify-center rounded-md border border-border active:bg-accent',
         disabled && 'opacity-30'
       )}
     >

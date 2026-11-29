@@ -40,7 +40,9 @@ export function Chip({
           ? `${accessibilityLabel}, ${count}`
           : accessibilityLabel
       }
-      // 32 dp pill, 48 dp touch target (F8); min-h so it grows at large font sizes.
+      // 32 dp pill, 48 dp touch target (F8); min-h so it grows at large font sizes. The parent
+      // needs 8 dp of room above and below (e.g. `py-2` on a chip scroll view): on Android a
+      // touch outside the parent's bounds never reaches the chip.
       hitSlop={{ top: 8, bottom: 8 }}
       className={cn(
         'min-h-8 flex-row items-center gap-1.5 rounded-full border px-3',
@@ -61,8 +63,9 @@ export function Chip({
           className={selected ? 'text-primary-foreground' : 'text-muted-foreground'}
         />
       ) : null}
+      {/* No numberOfLines: a long collection name wraps at large font sizes instead of being
+          cut to "Kids’ r…" (WCAG 1.4.4). */}
       <Text
-        numberOfLines={1}
         className={cn(
           'text-sm font-medium',
           selected ? 'text-primary-foreground' : 'text-foreground'

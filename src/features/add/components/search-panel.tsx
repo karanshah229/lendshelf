@@ -41,7 +41,9 @@ export function SearchPanel({
   return (
     <View className="flex-1">
       <View className="px-4 pb-3">
-        <View className="relative justify-center">
+        {/* min-h-12: the clear button's 48 dp target must fit inside this box, because touches
+            outside it never reach the button on Android. */}
+        <View className="relative min-h-12 justify-center">
           <View className="absolute left-3 z-10" pointerEvents="none">
             <Icon as={Search} size={16} className="text-muted-foreground" />
           </View>
@@ -52,15 +54,15 @@ export function SearchPanel({
             autoFocus={Platform.OS === 'web'}
             autoCorrect={false}
             returnKeyType="search"
-            className="pl-9 pr-9"
+            className="pl-9 pr-11"
             accessibilityLabel="Search for a book"
           />
           {text ? (
             <Pressable
               onPress={() => setText('')}
-              className="absolute right-1 size-8 items-center justify-center rounded-full active:bg-accent"
-              // 32 dp circle, 48 dp touch target (F8).
-              hitSlop={8}
+              className="absolute right-0.5 size-10 items-center justify-center rounded-full active:bg-accent"
+              // 40 dp circle, 48 dp touch target (F8), inside the 48 dp box above.
+              hitSlop={4}
               accessibilityRole="button"
               accessibilityLabel="Clear search"
             >
@@ -120,7 +122,13 @@ export function SearchPanel({
             </Button>
           </EmptyState>
         ) : (
-          <View className={cn('gap-0.5', search.loading && 'opacity-60')}>
+          <View
+            className={cn('gap-0.5', search.loading && 'opacity-60')}
+            // Dimmed rows are old results: while new ones load they can't be tapped, so the faded
+            // text is inactive content rather than a control below contrast minimums (WCAG 1.4.3).
+            pointerEvents={search.loading ? 'none' : 'auto'}
+            aria-busy={search.loading}
+          >
             {search.results.map((r) => (
               <ResultRow
                 key={r.workKey}

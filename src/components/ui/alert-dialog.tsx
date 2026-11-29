@@ -2,6 +2,7 @@ import { buttonLabelClass, buttonVariants } from '@/components/ui/button';
 import { DialogKeyboardFrame } from '@/components/ui/dialog-keyboard-frame';
 import { NativeOnlyAnimatedView } from '@/components/ui/native-only-animated-view';
 import { PressableLabel, TextClassContext } from '@/components/ui/text';
+import { ModalLayer } from '@/stores/modal-layer';
 import { cn } from '@/lib/utils';
 import * as AlertDialogPrimitive from '@rn-primitives/alert-dialog';
 import * as React from 'react';
@@ -70,7 +71,10 @@ function AlertDialogContent({
             className
           )}
           {...props}
-        />
+        >
+          <ModalLayer />
+          {props.children}
+        </AlertDialogPrimitive.Content>
       </AlertDialogOverlay>
     </AlertDialogPortal>
   );

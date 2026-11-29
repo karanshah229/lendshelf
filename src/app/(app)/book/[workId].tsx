@@ -44,6 +44,8 @@ function Description({ text }: { text: string }) {
       accessibilityHint={
         long ? (expanded ? 'Shows less' : 'Shows the full description') : undefined
       }
+      // Expanded or collapsed, said by the screen reader (WCAG 4.1.2).
+      accessibilityState={long ? { expanded } : undefined}
     >
       <Text
         className="text-sm leading-6 text-foreground/90"

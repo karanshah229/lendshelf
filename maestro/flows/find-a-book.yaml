@@ -1,4 +1,5 @@
 # F2 Find a book: Home feed sections, search with and without circle matches, the catalogue,
+# the Search tab,
 # the Book page, a Person page with its filter, and Copy page states (available, not lending).
 # Read-only (the catalogue result opened is a book already in the circle).
 appId: com.lendshelf.app
@@ -43,6 +44,22 @@ tags:
     timeout: 30000
 - hideKeyboard
 - tapOn: "Clear search"
+
+# Search tab: the same search, one tap away from any tab.
+- tapOn: "Search"
+- extendedWaitUntil:
+    visible: "Find a book"
+    timeout: 10000
+- tapOn: "Does anyone have…?.*"
+- inputText: "Atomic"
+- extendedWaitUntil:
+    visible: "IN YOUR CIRCLE"
+    timeout: 20000
+- assertVisible: "Available from Asha Rao"
+- hideKeyboard
+- tapOn: "Clear search"
+- assertVisible: "Find a book"
+- tapOn: "Home"
 
 # Book page: Who has it, Ask, About.
 - runFlow:

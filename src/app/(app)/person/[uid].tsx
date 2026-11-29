@@ -172,7 +172,9 @@ export default function PersonScreen() {
           <View className="gap-4">
             <View className="gap-3">
               {items.length > 8 ? (
-                <View className="relative justify-center">
+                // min-h-12: the clear button's hitSlop (to 48 dp) must fall inside this box,
+                // because touches outside it never reach the button on Android (F8).
+                <View className="relative min-h-12 justify-center">
                   <Icon
                     as={Search}
                     size={16}

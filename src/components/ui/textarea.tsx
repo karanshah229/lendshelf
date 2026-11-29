@@ -9,8 +9,13 @@ function Textarea({
   placeholderClassName,
   value,
   onChangeText,
+  errorText,
   ...props
-}: React.ComponentProps<typeof TextInput> & React.RefAttributes<TextInput>) {
+}: React.ComponentProps<typeof TextInput> &
+  React.RefAttributes<TextInput> & {
+    /** The field's current error; read with the field (WCAG 3.3.1). Show it with FieldError. */
+    errorText?: string | null | false;
+  }) {
   const shown = useShownValue(value, onChangeText);
   return (
     <TextInput
@@ -26,6 +31,7 @@ function Textarea({
       multiline={multiline}
       numberOfLines={numberOfLines}
       textAlignVertical="top"
+      accessibilityHint={errorText || undefined}
       {...props}
       value={shown.value}
       onChangeText={shown.onChangeText}

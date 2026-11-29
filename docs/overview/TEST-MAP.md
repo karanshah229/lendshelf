@@ -64,6 +64,8 @@ Re-run on 2026-11-28 after the reading feature (F16): `npm test` 45 suites, 439 
 
 Re-run on 2026-11-28 after the reversed-typing fix: `npm test` 46 suites, 459 tests (the stretched-button regex tests and shown-value are new); typecheck and lint exit 0.
 
+Re-run on 2026-11-29 after the Search tab and the WCAG 2.1 AA fixes: `npm test` 47 suites, 467 tests (contrast is new); typecheck and lint exit 0.
+
 Maestro, 2026-11-28, Pixel 6a (Android 17), Maestro CLI 2.12.1, release APK against `lendshelf-dev`: the full `npm run e2e` run took 82 minutes (13 flows, 81 min, plus signing Ravi back in). 12 flows passed. Reviews failed only because it expected Meera to have no reviews of Atomic Habits, and dev has one of hers. The check was fixed and Reviews passed when run again on its own. Longest flows: Loans - lend and return 13m 44s, Loans - requests 12m 37s, Loans - competing requests 12m 24s.
 
 ## Test inventory
@@ -75,6 +77,7 @@ Counts are tests per file as reported by the runners (Jest and Vitest JSON outpu
 | File | Tests | Covers | Flows |
 |---|---|---|---|
 | [pressable-label.test.ts](../../src/components/ui/__tests__/pressable-label.test.ts) | 27 | Button labels pass touches through (Android dead-zone bug); lone labels fill stretched buttons; stretched-button classes | F3, F4, F8, F9 |
+| [contrast.test.ts](../../src/lib/__tests__/contrast.test.ts) | 8 | Theme colours from global.css meet WCAG contrast: text 4.5:1, field outlines 3:1, red text and white on red; native theme matches | All |
 | [shown-value.test.ts](../../src/components/ui/__tests__/shown-value.test.ts) | 6 | Text fields in dialogs keep typed characters in order (Android reversed-typing bug) | F3, F4, F7, F9, F13 |
 | [catalogue.test.ts](../../src/features/__tests__/catalogue.test.ts) | 5 | Catalogue search URL, parsing, search | F2 |
 | [circle-copies.test.ts](../../src/features/__tests__/circle-copies.test.ts) | 5 | Ranking copies on the Book page, borrowed by me | F2 |

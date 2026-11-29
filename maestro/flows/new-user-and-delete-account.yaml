@@ -33,7 +33,7 @@ tags:
     when:
       visible: "What’s your name.*"
     commands:
-      - assertVisible: "People see this on your requests until they save your number.*"
+      - assertVisible: "Your name"
       - tapOn: "Use a different number"
       - extendedWaitUntil:
           visible: "Welcome to LendShelf"

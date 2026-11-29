@@ -2,6 +2,7 @@ import { LogOut, UserRound } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
+import { FieldError } from '@/components/field-error';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -40,7 +41,6 @@ export default function NameScreen() {
     <AuthShell
       icon={UserRound}
       title="What’s your name?"
-      description="People see this on your requests until they save your number. Friends who have your number see the name they saved."
       step={{ current: 3, total: 4 }}
       back={false}
       footer={
@@ -59,7 +59,7 @@ export default function NameScreen() {
       <View className="gap-2">
         <Label nativeID="name-label">Your name</Label>
         <Input
-          className="h-12 text-base"
+          className="min-h-12 text-base"
           value={name}
           onChangeText={(t) => {
             setName(t);
@@ -76,9 +76,10 @@ export default function NameScreen() {
           editable={!saving}
           aria-labelledby="name-label"
           aria-invalid={!!error}
+          errorText={error}
         />
         <View className="flex-row justify-between">
-          {error ? <Text className="text-sm text-destructive">{error}</Text> : <View />}
+          <FieldError>{error}</FieldError>
           <Text className="text-xs text-muted-foreground">
             {trimmed.length}/{LIMITS.profileName}
           </Text>

@@ -1,6 +1,7 @@
 import { DialogKeyboardFrame } from '@/components/ui/dialog-keyboard-frame';
 import { Icon } from '@/components/ui/icon';
 import { NativeOnlyAnimatedView } from '@/components/ui/native-only-animated-view';
+import { ModalLayer } from '@/stores/modal-layer';
 import { cn } from '@/lib/utils';
 import * as DialogPrimitive from '@rn-primitives/dialog';
 import { X } from 'lucide-react-native';
@@ -89,6 +90,7 @@ function DialogContent({
           )}
           {...props}
         >
+          <ModalLayer />
           <>{children}</>
           <DialogPrimitive.Close
             className={cn(

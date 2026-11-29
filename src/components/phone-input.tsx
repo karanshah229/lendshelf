@@ -41,6 +41,8 @@ export interface PhoneInputProps {
   autoFocus?: boolean;
   editable?: boolean;
   invalid?: boolean;
+  /** Read with the field (WCAG 3.3.1); show it with FieldError. */
+  errorText?: string | null;
   className?: string;
 }
 
@@ -54,6 +56,7 @@ export function PhoneInput({
   autoFocus,
   editable = true,
   invalid,
+  errorText,
   className,
 }: PhoneInputProps) {
   const insets = useSafeAreaInsets();
@@ -75,7 +78,7 @@ export function PhoneInput({
         onValueChange={(opt) => opt && onCountryChange(opt.value as CountryCode)}
         disabled={!editable}
       >
-        <SelectTrigger className="h-12 w-28" aria-label="Country code">
+        <SelectTrigger className="min-h-12 min-w-28" aria-label="Country code">
           {/* Short label in the trigger; the list shows full country names. */}
           <Text className="text-base">{selected.label}</Text>
         </SelectTrigger>
@@ -93,7 +96,7 @@ export function PhoneInput({
         </SelectContent>
       </Select>
       <Input
-        className="h-12 flex-1 text-base"
+        className="min-h-12 flex-1 text-base"
         value={value}
         onChangeText={onChangeText}
         placeholder="98765 43210"
@@ -103,6 +106,7 @@ export function PhoneInput({
         autoFocus={autoFocus}
         editable={editable}
         onSubmitEditing={onSubmitEditing}
+        errorText={errorText}
         returnKeyType="go"
         aria-invalid={invalid}
         accessibilityLabel="Phone number"

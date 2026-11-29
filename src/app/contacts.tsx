@@ -17,6 +17,7 @@ import {
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, AppState, View } from 'react-native';
 
+import { FieldError } from '@/components/field-error';
 import { AuthShell } from '@/components/auth-shell';
 import { PhoneInput } from '@/components/phone-input';
 import { Badge } from '@/components/ui/badge';
@@ -180,8 +181,7 @@ export default function ContactsScreen() {
       : null;
 
   // F8: the result that replaces "Checking…" is announced (it changes the title and body).
-  const resultSummary =
-    onboarding && result ? sentences([result.title, result.names]) : null;
+  const resultSummary = onboarding && result ? sentences([result.title, result.names]) : null;
   useEffect(() => {
     if (resultSummary) announce(resultSummary);
   }, [resultSummary]);
@@ -265,9 +265,7 @@ export default function ContactsScreen() {
       description={description}
       step={onboarding ? { current: 4, total: 4 } : undefined}
       // A web deep link (reload) has no history: Back goes to Me instead of vanishing (QA B22).
-      back={
-        onboarding ? false : () => (router.canGoBack() ? router.back() : router.replace('/me'))
-      }
+      back={onboarding ? false : () => (router.canGoBack() ? router.back() : router.replace('/me'))}
       footer={
         <>
           {primary}
@@ -442,8 +440,9 @@ function ManualContacts() {
           }}
           onSubmitEditing={add}
           invalid={!!error}
+          errorText={error}
         />
-        {error ? <Text className="text-sm text-destructive">{error}</Text> : null}
+        <FieldError>{error}</FieldError>
         <Button variant="secondary" onPress={add} disabled={!number.trim()}>
           <Icon as={Plus} size={16} />
           <Text>Add contact</Text>

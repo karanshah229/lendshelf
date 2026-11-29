@@ -127,7 +127,8 @@ export function WhatsAppButton({
     <Button
       size={size}
       onPress={onPress}
-      className={cn('bg-[#25D366] active:bg-[#1ebe5b]', className)}
+      // WhatsApp's darker green: white text on it is 4.9:1 (on #25D366 it is 2:1).
+      className={cn('bg-[#008069] active:bg-[#006e5a]', className)}
     >
       <Icon as={MessageCircle} size={16} className="text-white" />
       <Text className="text-white">{label}</Text>

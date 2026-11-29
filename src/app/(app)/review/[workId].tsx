@@ -3,6 +3,7 @@ import { Star, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 
+import { FieldError } from '@/components/field-error';
 import { BookCover } from '@/components/book-cover';
 import { EmptyState } from '@/components/empty-state';
 import { Screen } from '@/components/screen';
@@ -178,7 +179,7 @@ export default function ReviewScreen() {
                 </Text>
               ) : null}
             </View>
-            {error ? <Text className="text-xs text-destructive">{error}</Text> : null}
+            <FieldError className="text-xs">{error}</FieldError>
           </View>
 
           <View className="gap-2">

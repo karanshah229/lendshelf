@@ -44,14 +44,17 @@ export function ScreenHeader({
   if (large) {
     return (
       <View
-        className={cn('gap-1 bg-background px-4 pb-3 pt-3', className)}
-        style={safeTop ? { paddingTop: insets.top + 12 } : undefined}
+        className={cn('gap-1 bg-background px-4 pb-2 pt-2', className)}
+        style={safeTop ? { paddingTop: insets.top + 8 } : undefined}
       >
-        <View className="min-h-10 flex-row items-center justify-between gap-2">
+        {/* 48 dp row with a full-height right slot: a 40 dp icon button's hitSlop must fall inside
+            its parent, because touches outside a parent never arrive on Android (F8). The padding
+            above and below is 4 dp less each, so the header stays the same height. */}
+        <View className="min-h-12 flex-row items-center justify-between gap-2">
           <Text className="text-3xl font-bold tracking-tight" numberOfLines={1} role="heading">
             {title}
           </Text>
-          {right ? <View className="flex-row items-center gap-1">{right}</View> : null}
+          {right ? <View className="flex-row items-center gap-1 self-stretch">{right}</View> : null}
         </View>
         {subtitle ? <Text className="text-sm text-muted-foreground">{subtitle}</Text> : null}
       </View>
@@ -63,8 +66,12 @@ export function ScreenHeader({
       className={cn('border-b border-border bg-background', className)}
       style={safeTop ? { paddingTop: insets.top } : undefined}
     >
-      <View className="h-14 flex-row items-center gap-1 px-2">
-        <View className="w-12 items-start">
+      {/* min-h, not h: the title and subtitle grow at 200 % font instead of spilling out of a
+          fixed 56 dp bar (WCAG 1.4.4). The side slots stretch to the bar's full height, so the
+          40 dp buttons' hitSlop (to 48 dp) stays inside them (touches outside a parent never
+          arrive on Android, F8). */}
+      <View className="min-h-14 flex-row items-center gap-1 px-2 py-1">
+        <View className="w-12 items-start justify-center self-stretch">
           {showBack ? (
             <Button
               variant="ghost"
@@ -82,12 +89,13 @@ export function ScreenHeader({
             {title}
           </Text>
           {subtitle ? (
-            <Text className="text-xs text-muted-foreground" numberOfLines={1}>
-              {subtitle}
-            </Text>
+            // Wraps rather than truncating: the subtitle is said nowhere else on the screen.
+            <Text className="text-center text-xs text-muted-foreground">{subtitle}</Text>
           ) : null}
         </View>
-        <View className="min-w-12 flex-row items-center justify-end gap-1">{right}</View>
+        <View className="min-w-12 flex-row items-center justify-end gap-1 self-stretch">
+          {right}
+        </View>
       </View>
     </View>
   );

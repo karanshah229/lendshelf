@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { FieldError } from '@/components/field-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
@@ -82,10 +83,9 @@ function EditProfileBody({ onOpenChange, name: initialName, pickupNote }: EditPr
           maxLength={LIMITS.profileName + 10}
           aria-labelledby="profile-name"
           aria-invalid={!!nameError && name.length > 0}
+          errorText={name.length > 0 && nameError}
         />
-        {nameError && name.length > 0 ? (
-          <Text className="text-xs text-destructive">{nameError}</Text>
-        ) : null}
+        <FieldError className="text-xs">{name.length > 0 && nameError}</FieldError>
       </View>
 
       <View className="gap-2">
@@ -102,9 +102,15 @@ function EditProfileBody({ onOpenChange, name: initialName, pickupNote }: EditPr
           onChangeText={setNote}
           placeholder="e.g. My place in Indiranagar, weekends are best"
           numberOfLines={3}
+          // The limit is enforced while typing, so the note can't silently disable Save (WCAG 3.3.1).
+          maxLength={LIMITS.pickupNote}
           aria-labelledby="pickup-note"
           aria-invalid={noteTooLong}
+          errorText={noteTooLong && `Keep it under ${LIMITS.pickupNote} characters.`}
         />
+        <FieldError className="text-xs">
+          {noteTooLong && `Keep it under ${LIMITS.pickupNote} characters.`}
+        </FieldError>
         <Text className="text-xs text-muted-foreground">
           Shown on your books so borrowers know where and when to pick them up.
         </Text>

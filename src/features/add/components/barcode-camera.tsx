@@ -10,6 +10,7 @@ import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { announce } from '@/lib/a11y';
 import { cn } from '@/lib/utils';
 
 export type ScanOutcome = 'added' | 'duplicate' | 'notIsbn';
@@ -26,10 +27,12 @@ export const CAMERA_SCANNING = true;
 
 const REPEAT_MS = 2500;
 
+// Pill colours carry white 12 sp text: emerald-700 (5.5:1) and amber-700 (5.0:1), not -600
+// (3.8:1 and 3.2:1), so the words pass WCAG 1.4.3.
 const FEEDBACK: Record<ScanOutcome, { text: string; icon: typeof Check; tone: string }> = {
-  added: { text: 'Got it', icon: Check, tone: 'bg-emerald-600' },
+  added: { text: 'Got it', icon: Check, tone: 'bg-emerald-700' },
   duplicate: { text: 'Already scanned', icon: Info, tone: 'bg-neutral-700' },
-  notIsbn: { text: 'Not a book barcode', icon: CircleAlert, tone: 'bg-amber-600' },
+  notIsbn: { text: 'Not a book barcode', icon: CircleAlert, tone: 'bg-amber-700' },
 };
 
 export function BarcodeCamera({ onBarcode, active }: BarcodeCameraProps) {
@@ -56,6 +59,9 @@ export function BarcodeCamera({ onBarcode, active }: BarcodeCameraProps) {
     lastSeen.current.set(data, now);
     const outcome = onBarcode(data);
     setFeedback(outcome);
+    // The pill is visual and gone in 1.4 s: say it too, so TalkBack users know each scan landed
+    // (WCAG 4.1.3).
+    announce(FEEDBACK[outcome].text);
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     feedbackTimer.current = setTimeout(() => setFeedback(null), 1400);
   };
@@ -117,6 +123,9 @@ export function BarcodeCamera({ onBarcode, active }: BarcodeCameraProps) {
         className="absolute right-3 top-3 size-9 items-center justify-center rounded-full bg-black/50"
         accessibilityRole="button"
         accessibilityLabel={torch ? 'Turn off the light' : 'Turn on the light'}
+        // 36 dp circle, 48 dp touch target (F8); it sits 12 dp inside the camera frame, so the
+        // extra area stays within its parent.
+        hitSlop={6}
       >
         <Icon as={torch ? FlashlightOff : Flashlight} size={18} className="text-white" />
       </Pressable>

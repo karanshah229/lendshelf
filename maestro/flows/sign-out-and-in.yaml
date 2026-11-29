@@ -8,7 +8,7 @@ tags:
 ---
 - runFlow: ../subflows/as-ravi.yaml
 - runFlow: ../subflows/sign-out.yaml
-- assertVisible: "People who have your number saved will be able to see the books you share."
+- assertVisible: "Send code"
 
 # Invalid number.
 - tapOn: "Phone number"

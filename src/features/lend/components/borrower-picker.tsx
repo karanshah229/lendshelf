@@ -2,6 +2,7 @@ import { BookUser, Check, Search, UserPlus, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 
+import { FieldError } from '@/components/field-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -262,9 +263,10 @@ function ManualBorrower({
         <Text className="text-sm font-semibold">Someone else</Text>
         <Pressable
           onPress={onCancel}
-          className="size-8 items-center justify-center rounded-full active:bg-accent"
-          // 32 dp circle, 48 dp touch target (F8).
-          hitSlop={8}
+          className="-my-2 size-11 items-center justify-center rounded-full active:bg-accent"
+          // A real 44 dp box (negative margin keeps the row height): a hitSlop past the 32 dp
+          // row never got touches on Android (WCAG 2.5.5).
+          hitSlop={2}
           accessibilityRole="button"
           accessibilityLabel="Back to the list"
         >
@@ -284,8 +286,9 @@ function ManualBorrower({
           maxLength={70}
           className={cn(error.name && 'border-destructive')}
           accessibilityLabel="Borrower name"
+          errorText={error.name}
         />
-        {error.name ? <Text className="text-xs text-destructive">{error.name}</Text> : null}
+        <FieldError className="text-xs">{error.name}</FieldError>
       </View>
       <View className="gap-1.5">
         <Input
@@ -299,10 +302,10 @@ function ManualBorrower({
           onSubmitEditing={submit}
           className={cn(error.phone && 'border-destructive')}
           accessibilityLabel="Borrower phone number"
+          errorText={error.phone}
         />
-        {error.phone ? (
-          <Text className="text-xs text-destructive">{error.phone}</Text>
-        ) : (
+        <FieldError className="text-xs">{error.phone}</FieldError>
+        {error.phone ? null : (
           <Text className="text-xs text-muted-foreground">
             With a number you can message them on WhatsApp, and if they’re on LendShelf they’ll see
             the loan too.

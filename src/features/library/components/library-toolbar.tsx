@@ -46,11 +46,14 @@ export function LibraryToolbar({
   onViewChange,
 }: LibraryToolbarProps) {
   return (
-    <View className="gap-3 pb-3">
+    // The chip rows carry `py-2` (and the gaps shrink to match): a chip is 32 dp with 8 dp of
+    // hitSlop above and below, and on Android a touch outside the scroll view's bounds never
+    // arrives. Without the padding the scroll view was exactly 32 dp tall, so was the target (F8).
+    <View className="gap-1 pb-1">
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerClassName="gap-2 px-4"
+        contentContainerClassName="gap-2 px-4 py-2"
         keyboardShouldPersistTaps="handled"
       >
         <Chip
@@ -81,7 +84,9 @@ export function LibraryToolbar({
 
       {/* The view toggle sits next to search so the status chips fit on one row at 375 px. */}
       <View className="flex-row items-center gap-2 px-4">
-        <View className="relative flex-1 justify-center">
+        {/* min-h-12: the clear button's 48 dp target must fit inside this box, because touches
+            outside it never reach the button on Android. */}
+        <View className="relative min-h-12 flex-1 justify-center">
           <View className="absolute left-3 z-10" pointerEvents="none">
             <Icon as={Search} size={16} className="text-muted-foreground" />
           </View>
@@ -89,7 +94,7 @@ export function LibraryToolbar({
             value={query}
             onChangeText={onQueryChange}
             placeholder="Search your books"
-            className="pl-9 pr-9"
+            className="pl-9 pr-11"
             autoCorrect={false}
             returnKeyType="search"
             accessibilityLabel="Search your books"
@@ -97,16 +102,20 @@ export function LibraryToolbar({
           {query ? (
             <Pressable
               onPress={() => onQueryChange('')}
-              className="absolute right-1 size-8 items-center justify-center rounded-full active:bg-accent"
+              className="absolute right-0.5 size-10 items-center justify-center rounded-full active:bg-accent"
               accessibilityRole="button"
               accessibilityLabel="Clear search"
-              hitSlop={8}
+              // 40 dp circle, 48 dp touch target (F8), inside the 48 dp box above.
+              hitSlop={4}
             >
               <Icon as={X} size={16} className="text-muted-foreground" />
             </Pressable>
           ) : null}
         </View>
-        <View className="h-10 flex-row rounded-md border border-border p-0.5">
+        {/* 48 dp tall so each segment's 48 dp target fits inside it (touches outside a parent
+            never arrive on Android). The selected segment is filled (primary, 17.9:1); a
+            `bg-accent` segment was 1.1:1 to the page, so the choice could not be seen (1.4.11). */}
+        <View className="min-h-12 flex-row rounded-md border border-border p-0.5">
           {(
             [
               { value: 'grid', icon: LayoutGrid, label: 'Grid view' },
@@ -119,17 +128,17 @@ export function LibraryToolbar({
               accessibilityRole="button"
               accessibilityLabel={o.label}
               accessibilityState={{ selected: view === o.value }}
-              // 36 dp segment, 48 dp touch target (F8).
-              hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+              // 44 × 42 dp segment, 48 dp touch target (F8).
+              hitSlop={{ top: 3, bottom: 3, left: 2, right: 2 }}
               className={cn(
-                'w-9 items-center justify-center rounded-sm',
-                view === o.value && 'bg-accent'
+                'w-11 items-center justify-center rounded-sm',
+                view === o.value ? 'bg-primary' : 'active:bg-accent'
               )}
             >
               <Icon
                 as={o.icon}
                 size={16}
-                className={view === o.value ? 'text-foreground' : 'text-muted-foreground'}
+                className={view === o.value ? 'text-primary-foreground' : 'text-muted-foreground'}
               />
             </Pressable>
           ))}
@@ -142,7 +151,7 @@ export function LibraryToolbar({
           horizontal
           showsHorizontalScrollIndicator={false}
           className="flex-1"
-          contentContainerClassName="gap-2"
+          contentContainerClassName="gap-2 py-2"
           keyboardShouldPersistTaps="handled"
         >
           <Chip label="All" selected={filter === 'all'} onPress={() => onFilterChange('all')} />

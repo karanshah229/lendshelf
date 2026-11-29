@@ -1,7 +1,8 @@
 import { Lock } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -89,11 +90,24 @@ export function ShelfFormDialog({
             returnKeyType="done"
             aria-labelledby="shelf-name"
             className={cn(error && 'border-destructive')}
+            errorText={error}
           />
-          {error ? <Text className="text-xs text-destructive">{error}</Text> : null}
+          <FieldError className="text-xs">{error}</FieldError>
         </View>
         {!editing ? (
-          <View className="flex-row items-center gap-3 rounded-lg border border-border p-3">
+          <Pressable
+            onPress={() => setIsPublic((v) => !v)}
+            accessibilityRole="switch"
+            accessibilityLabel="Share with contacts"
+            accessibilityHint={
+              isPublic
+                ? 'People who have your number saved can see these books.'
+                : 'Private: only you can see these books.'
+            }
+            accessibilityState={{ checked: isPublic }}
+            aria-checked={isPublic}
+            className="min-h-12 flex-row items-center gap-3 rounded-lg border border-border p-3"
+          >
             <View className="flex-1 gap-0.5">
               <Text className="text-sm font-medium">Share with contacts</Text>
               <Text className="text-xs text-muted-foreground">
@@ -102,8 +116,11 @@ export function ShelfFormDialog({
                   : 'Private: only you can see these books.'}
               </Text>
             </View>
-            <Switch checked={isPublic} onCheckedChange={setIsPublic} />
-          </View>
+            {/* The whole row is the switch (WCAG 2.5.5, 4.1.2): the Switch takes no presses. */}
+            <View pointerEvents="none" importantForAccessibility="no-hide-descendants" aria-hidden>
+              <Switch checked={isPublic} onCheckedChange={setIsPublic} />
+            </View>
+          </Pressable>
         ) : null}
         <DialogFooter>
           <Button variant="outline" onPress={() => onOpenChange(false)} disabled={saving}>

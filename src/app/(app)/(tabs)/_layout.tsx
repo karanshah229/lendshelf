@@ -1,5 +1,12 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { ArrowLeftRight, House, Library, UserRound, type LucideIcon } from 'lucide-react-native';
+import {
+  ArrowLeftRight,
+  House,
+  Library,
+  Search,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react-native';
 import type { ColorValue } from 'react-native';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -41,6 +48,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: tabIcon(House) }} />
       <Tabs.Screen name="my-books" options={{ title: 'My books', tabBarIcon: tabIcon(Library) }} />
+      <Tabs.Screen name="search" options={{ title: 'Search', tabBarIcon: tabIcon(Search) }} />
       <Tabs.Screen
         name="loans"
         options={{
@@ -50,7 +58,12 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel: cards.length
             ? `Loans, ${cards.length} need${cards.length === 1 ? 's' : ''} you`
             : 'Loans',
-          tabBarBadgeStyle: { backgroundColor: t.destructive, color: '#fff', fontSize: 10 },
+          // The light-theme red in both themes: white on it is 6.5:1 (the dark red is 3.9:1).
+          tabBarBadgeStyle: {
+            backgroundColor: THEME.light.destructive,
+            color: '#fff',
+            fontSize: 10,
+          },
         }}
       />
       <Tabs.Screen name="me" options={{ title: 'Me', tabBarIcon: tabIcon(UserRound) }} />

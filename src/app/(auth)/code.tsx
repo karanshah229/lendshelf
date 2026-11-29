@@ -3,6 +3,7 @@ import { MessageSquareText } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 
+import { FieldError } from '@/components/field-error';
 import { AuthShell } from '@/components/auth-shell';
 import { OtpInput } from '@/components/otp-input';
 import { Button } from '@/components/ui/button';
@@ -118,8 +119,9 @@ export default function CodeScreen() {
         autoFocus
         editable={!verifying}
         invalid={!!error}
+        errorText={error}
       />
-      {error ? <Text className="text-sm text-destructive">{error}</Text> : null}
+      <FieldError>{error}</FieldError>
     </AuthShell>
   );
 }

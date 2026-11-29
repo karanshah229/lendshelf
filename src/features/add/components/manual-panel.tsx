@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FieldError } from '@/components/field-error';
 import { BookCover } from '@/components/book-cover';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -203,10 +204,11 @@ export function ManualPanel({
               {Platform.OS !== 'web' ? (
                 <Pressable
                   onPress={() => void pick('camera')}
-                  className="size-8 items-center justify-center rounded-full border border-border active:bg-accent"
+                  className="size-11 items-center justify-center rounded-full border border-border active:bg-accent"
                   accessibilityRole="button"
                   accessibilityLabel="Take a cover photo"
-                  hitSlop={8}
+                  // A real 44 dp box: a hitSlop past the row's edge never gets touches on Android.
+                  hitSlop={2}
                 >
                   <Icon as={Camera} size={15} className="text-foreground" />
                 </Pressable>
@@ -214,10 +216,10 @@ export function ManualPanel({
               {photo ? (
                 <Pressable
                   onPress={() => setPhoto(null)}
-                  className="size-8 items-center justify-center rounded-full border border-border active:bg-accent"
+                  className="size-11 items-center justify-center rounded-full border border-border active:bg-accent"
                   accessibilityRole="button"
                   accessibilityLabel="Remove cover photo"
-                  hitSlop={8}
+                  hitSlop={2}
                 >
                   <Icon as={Trash2} size={15} className="text-muted-foreground" />
                 </Pressable>
@@ -239,10 +241,10 @@ export function ManualPanel({
               maxLength={MAX_TITLE}
               aria-labelledby="manual-title"
               className={cn(errors.title && 'border-destructive')}
+              errorText={errors.title}
             />
-            {errors.title ? (
-              <Text className="text-xs text-destructive">{errors.title}</Text>
-            ) : (
+            <FieldError className="text-xs">{errors.title}</FieldError>
+            {errors.title ? null : (
               <Text className="text-xs leading-4 text-muted-foreground">
                 As printed on the cover. Tap the box to add a photo of it.
               </Text>
@@ -278,8 +280,9 @@ export function ManualPanel({
             keyboardType="number-pad"
             aria-labelledby="manual-isbn"
             className={cn(errors.isbn && 'border-destructive')}
+            errorText={errors.isbn}
           />
-          {errors.isbn ? <Text className="text-xs text-destructive">{errors.isbn}</Text> : null}
+          <FieldError className="text-xs">{errors.isbn}</FieldError>
         </View>
       </ScrollView>
 

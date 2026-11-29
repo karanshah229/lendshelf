@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookX, Check, CircleAlert, Clock, MessageCircle, UserPlus } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Linking, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,6 +11,7 @@ import { ScreenHeader } from '@/components/screen-header';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { announce } from '@/lib/a11y';
 import { lentMessage, type Borrower } from '@/features/lend/borrowers';
 import { BorrowerPicker } from '@/features/lend/components/borrower-picker';
 import { DueDatePicker } from '@/features/lend/components/due-date-picker';
@@ -91,13 +92,7 @@ export default function LendScreen() {
   );
 }
 
-function LendForm({
-  item,
-  onLent,
-}: {
-  item: WithId<Item>;
-  onLent(r: Lent): void;
-}) {
+function LendForm({ item, onLent }: { item: WithId<Item>; onLent(r: Lent): void }) {
   const insets = useSafeAreaInsets();
   const [borrower, setBorrower] = useState<Borrower | null>(null);
   const [due, setDue] = useState(() => defaultDueDate());
@@ -167,12 +162,16 @@ function LendForm({
         ) : null}
 
         <View className="gap-2.5">
-          <Text className="text-sm font-semibold">Who’s borrowing it?</Text>
+          <Text role="heading" className="text-sm font-semibold">
+            Who’s borrowing it?
+          </Text>
           <BorrowerPicker value={borrower} onChange={setBorrower} />
         </View>
 
         <View className="gap-2.5">
-          <Text className="text-sm font-semibold">When should it come back?</Text>
+          <Text role="heading" className="text-sm font-semibold">
+            When should it come back?
+          </Text>
           <DueDatePicker value={due} onChange={setDue} />
         </View>
       </ScrollView>
@@ -198,6 +197,8 @@ function LendForm({
 
 function LentSuccess({ borrower, due, title, onApp }: Lent) {
   const insets = useSafeAreaInsets();
+  // The form TalkBack was on is gone: say what happened (WCAG 4.1.3).
+  useEffect(() => announce(`Lent to ${borrower.name}`), [borrower.name]);
   const invite = useInvite();
   const firstName = shortName(borrower.name) || borrower.name;
   // Greet by their profile name (R21); someone not on the app gets "Hi!".
@@ -222,7 +223,7 @@ function LentSuccess({ borrower, due, title, onApp }: Lent) {
           <Icon as={Check} size={30} className="text-emerald-600 dark:text-emerald-400" />
         </View>
         <View className="items-center gap-1.5">
-          <Text className="text-center text-xl font-bold tracking-tight">
+          <Text role="heading" className="text-center text-xl font-bold tracking-tight">
             Lent to {borrower.name}
           </Text>
           <Text className="text-center text-sm text-muted-foreground">
@@ -250,7 +251,7 @@ function LentSuccess({ borrower, due, title, onApp }: Lent) {
       </View>
       <View className="gap-2">
         {borrower.phone ? (
-          <Button size="lg" className="bg-[#25D366] active:bg-[#1ebe5b]" onPress={openWhatsApp}>
+          <Button size="lg" className="bg-[#008069] active:bg-[#006e5a]" onPress={openWhatsApp}>
             <Icon as={MessageCircle} size={18} className="text-white" />
             <Text className="text-white">Tell them on WhatsApp</Text>
           </Button>

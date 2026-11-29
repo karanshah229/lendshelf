@@ -29,7 +29,7 @@ Related documents in this folder: [ARCHITECTURE.md](ARCHITECTURE.md) (how the pa
 
 ## Site map
 
-The app has four tabs. Every other screen is pushed on the root stack above the tabs, so the tab bar is hidden there and each screen has a header Back button. Add books, Lend a book (copy picker), Lend and Review open as modals.
+The app has five tabs: Home, My books, Search, Loans and Me. Search (centre) is the same search as at the top of Home. Every other screen is pushed on the root stack above the tabs, so the tab bar is hidden there and each screen has a header Back button. Add books, Lend a book (copy picker), Lend and Review open as modals.
 
 ```mermaid
 flowchart TD
@@ -41,6 +41,7 @@ flowchart TD
     subgraph Tabs["Tabs"]
         H["Home"]
         MB["My books"]
+        SE["Search"]
         LO["Loans<br/>(the only badge)"]
         ME["Me"]
     end
@@ -50,6 +51,7 @@ flowchart TD
     H --> PERSON["Person<br/>/person/[uid]"]
     H --> LOAN["Loan<br/>/loan/[loanId]"]
     H --> WISH["Wishlist<br/>/wishlist"]
+    SE --> BOOK
     H --> ADD["Add books (modal)<br/>/add"]
 
     MB --> COPY
@@ -165,9 +167,9 @@ flowchart TD
 
 | # | Screen | What the user does | Labels and notes |
 |---|---|---|---|
-| 1 | Welcome to LendShelf (step 1 of 4) | Enters a mobile number (country picker defaults to India) and taps **Send code**. | Button shows "Sending code…", then "Checking this phone…" after 4 s. Footer: "People who have your number saved will be able to see the books you share." |
+| 1 | Welcome to LendShelf (step 1 of 4) | Enters a mobile number (country picker defaults to India) and taps **Send code**. | Button shows "Sending code…", then "Checking this phone…" after 4 s. |
 | 2 | Enter the code (step 2 of 4) | Types the 6-digit SMS code; it submits on the sixth digit, or taps **Verify**. | **Resend code in Ns**, then **Resend code** after 30 s (toast "New code sent"). Back clears the pending code and returns to Phone. |
-| 3 | What's your name? (step 3 of 4) | Enters a name (max 60 characters) and taps **Continue**. | Calls `completeProfile`. Help text: "People see this on your requests until they save your number. Friends who have your number see the name they saved." **Use a different number** signs out. |
+| 3 | What's your name? (step 3 of 4) | Enters a name (max 60 characters) and taps **Continue**. | Calls `completeProfile`. **Use a different number** signs out. |
 | 4 | Find your people (step 4 of 4) | Taps **Allow access to contacts** (or **Check my contacts** if already allowed). | Three privacy points ("Only numbers are checked", "Owners don't see who saved them", "Names you know"). **Skip for now** leaves without syncing. |
 | 4a | Result, nobody found | **Invite friends on WhatsApp** (primary) or **Continue**. | Title "None of your contacts are on LendShelf yet". |
 | 4b | Result, people found | **Continue** (primary); **Invite more friends** while 2 or fewer were found. | Title "Found n people you know", up to 3 names, "You'll see the books they share: n so far." |
@@ -938,7 +940,7 @@ sequenceDiagram
 
 **Who and goal.** Anyone can take their data out as a file, generated on the device. There is no import.
 
-**Entry points.** Me › **Export** ("Share a CSV or JSON file"; web: "Download CSV or JSON"); the delete-account pre-check **Export your books and loan history first**.
+**Entry points.** Me › **Export** ("Share a CSV or JSON file"; web: "Download CSV or JSON"); the delete-account pre-check ("Export your books and loan history first." above an **Export** button).
 
 ```mermaid
 flowchart LR
@@ -994,7 +996,7 @@ sequenceDiagram
 
 | # | Dialog | Labels and behaviour |
 |---|---|---|
-| 1 | Before you delete your account | Built from live data: "n books are out with friends. They'll see that you left LendShelf, without your number. Tell them first?" with a row per book and **Tell `<name>`** (WhatsApp); "You have `<title>` from `<name>`…" per borrowed book; a line about loans to people not on LendShelf being deleted with **Export your books and loan history first**; "Your n open requests will be cancelled." **Cancel** / **Continue**. |
+| 1 | Before you delete your account | Built from live data: "n books are out with friends. They'll see that you left LendShelf, without your number. Tell them first?" with a row per book and **Tell `<name>`** (WhatsApp); "You have `<title>` from `<name>`…" per borrowed book; a line about loans to people not on LendShelf being deleted; "Export your books and loan history first." above an **Export** button; "Your n open requests will be cancelled." **Cancel** / **Continue**. |
 | 2 | Delete your account? | Type `DELETE` to confirm; **Cancel** / **Delete everything** ("Deleting…"). |
 | 3 | Done | Toast "Your account and data were deleted"; back to the Phone screen. |
 

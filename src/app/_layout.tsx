@@ -16,6 +16,7 @@ import { useNotificationRouting } from '@/hooks/use-notification-routing';
 import { useKeepPendingLink } from '@/hooks/use-pending-href';
 import { NAV_THEME } from '@/lib/theme';
 import { isOnboarded, useContactsHydrated, useContactsStore } from '@/stores/contacts';
+import { useModalLayerStore } from '@/stores/modal-layer';
 import { appGuardRedirect, selectStatus, useSessionStore } from '@/stores/session';
 
 const WEB_TOAST_ANIMATION =
@@ -28,6 +29,7 @@ void SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   useApplyTheme();
   const { colorScheme, isDark } = useColorScheme();
+  const modalOpen = useModalLayerStore((s) => s.open > 0);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -35,7 +37,13 @@ export default function RootLayout() {
         <ThemeProvider value={NAV_THEME[colorScheme]}>
           <StatusBar style={isDark ? 'light' : 'dark'} />
           <SessionBootstrap />
-          <RootNavigator />
+          {/* While a dialog is open, TalkBack stays inside it (see stores/modal-layer.ts). */}
+          <View
+            style={{ flex: 1 }}
+            importantForAccessibility={modalOpen ? 'no-hide-descendants' : 'auto'}
+          >
+            <RootNavigator />
+          </View>
           <Toaster
             position="top-center"
             // Below the screen header, so a toast never covers Back (QA B24).
@@ -43,7 +51,13 @@ export default function RootLayout() {
             // Reanimated on web only runs predefined layout animations; sonner's custom worklets
             // log "Couldn't load entering/exiting animation" for every toast (QA B23).
             animation={WEB_TOAST_ANIMATION}
-            richColors
+            // No richColors: its tinted titles are 3.1 to 4.4:1 in the light theme; the icon keeps
+            // the colour cue. Every toast can be closed, and action buttons reach 48 dp (WCAG).
+            closeButton
+            toastOptions={{
+              actionButtonStyle: { minHeight: 48, justifyContent: 'center' },
+              closeButtonStyle: { minWidth: 48, minHeight: 48 },
+            }}
             theme={isDark ? 'dark' : 'light'}
             duration={3500}
           />

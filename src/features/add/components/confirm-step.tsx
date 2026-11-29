@@ -229,7 +229,7 @@ export function ConfirmStep({
             {shelvesLoading ? (
               <ActivityIndicator className="self-start" />
             ) : (
-              <View className="flex-row flex-wrap gap-2">
+              <View className="-my-2 flex-row flex-wrap gap-2 py-2">
                 {shelves.map((s) => (
                   <Chip
                     key={s.id}
@@ -321,7 +321,7 @@ export function ConfirmStep({
         {showDetails ? (
           <>
             <Section title="Format" hint="Optional">
-              <View className="flex-row flex-wrap gap-2">
+              <View className="-my-2 flex-row flex-wrap gap-2 py-2">
                 {FORMATS.map((f) => (
                   <Chip
                     key={f.value}
@@ -338,8 +338,10 @@ export function ConfirmStep({
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerClassName="gap-2"
-                className="-mx-4"
-                contentContainerStyle={{ paddingHorizontal: 16 }}
+                // Vertical padding keeps the chips' 48 dp touch area inside the scroll view, which
+                // drops touches outside its bounds on Android (WCAG 2.5.5).
+                className="-mx-4 -my-2"
+                contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8 }}
                 keyboardShouldPersistTaps="handled"
               >
                 {batch ? (
@@ -377,6 +379,7 @@ export function ConfirmStep({
                     setLanguage(normaliseLanguageInput(t) ?? (batch ? 'auto' : null));
                   }}
                   placeholder="e.g. Konkani"
+                  accessibilityLabel="Other language"
                   maxLength={20}
                   autoFocus
                   autoCapitalize="words"
@@ -423,7 +426,9 @@ function Section({
   return (
     <View className="gap-2.5">
       <View className="flex-row items-baseline gap-2">
-        <Text className="text-sm font-semibold">{title}</Text>
+        <Text role="heading" className="text-sm font-semibold">
+          {title}
+        </Text>
         {hint ? <Text className="text-xs text-muted-foreground">{hint}</Text> : null}
       </View>
       {children}

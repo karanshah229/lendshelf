@@ -58,13 +58,16 @@ function ToggleGroupItem({
   }) {
   const context = useToggleGroupContext();
   const { value } = ToggleGroupPrimitive.useRootContext();
+  // The selected item is filled (primary, 17.9:1), not `bg-accent` (1.1:1 to the page), so which
+  // one is on can be seen (WCAG 1.4.11), like the chips.
+  const selected = ToggleGroupPrimitive.utils.getIsSelected(value, props.value);
 
   return (
     <TextClassContext.Provider
       value={cn(
         'text-sm text-foreground font-medium',
-        ToggleGroupPrimitive.utils.getIsSelected(value, props.value)
-          ? 'text-accent-foreground'
+        selected
+          ? 'text-primary-foreground'
           : Platform.select({ web: 'group-hover:text-muted-foreground' })
       )}
     >
@@ -76,7 +79,7 @@ function ToggleGroupItem({
               size: context.size || size,
             }),
             props.disabled && 'opacity-50',
-            ToggleGroupPrimitive.utils.getIsSelected(value, props.value) && 'bg-accent',
+            selected && 'border-primary bg-primary active:bg-primary/90',
             'min-w-0 shrink-0 rounded-none shadow-none',
             isFirst && 'rounded-l-md',
             isLast && 'rounded-r-md',

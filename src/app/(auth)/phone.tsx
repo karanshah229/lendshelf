@@ -3,6 +3,7 @@ import { BookHeart } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
+import { FieldError } from '@/components/field-error';
 import { AuthShell } from '@/components/auth-shell';
 import { PhoneInput } from '@/components/phone-input';
 import { Button } from '@/components/ui/button';
@@ -61,15 +62,10 @@ export default function PhoneScreen() {
       step={{ current: 1, total: 4 }}
       back={false}
       footer={
-        <>
-          <Button size="lg" onPress={submit} disabled={sending || !number.trim()}>
-            {sending ? <ActivityIndicator size="small" /> : null}
-            <Text>{sending ? (slow ? 'Checking this phone…' : 'Sending code…') : 'Send code'}</Text>
-          </Button>
-          <Text className="text-center text-xs leading-4 text-muted-foreground">
-            People who have your number saved will be able to see the books you share.
-          </Text>
-        </>
+        <Button size="lg" onPress={submit} disabled={sending || !number.trim()}>
+          {sending ? <ActivityIndicator size="small" /> : null}
+          <Text>{sending ? (slow ? 'Checking this phone…' : 'Sending code…') : 'Send code'}</Text>
+        </Button>
       }
     >
       <View className="gap-2">
@@ -89,8 +85,9 @@ export default function PhoneScreen() {
           autoFocus
           editable={!sending}
           invalid={!!error}
+          errorText={error}
         />
-        {error ? <Text className="text-sm text-destructive">{error}</Text> : null}
+        <FieldError>{error}</FieldError>
       </View>
     </AuthShell>
   );

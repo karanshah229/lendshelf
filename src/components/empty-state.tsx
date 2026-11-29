@@ -26,7 +26,11 @@ export function EmptyState({ icon, title, description, children, className }: Em
         </View>
       ) : null}
       <View className="items-center gap-1.5">
-        <Text className="text-center text-lg font-semibold">{title}</Text>
+        {/* A heading, so "Book not found" or "Nothing here yet" can be found by heading
+            navigation (WCAG 1.3.1). */}
+        <Text className="text-center text-lg font-semibold" role="heading">
+          {title}
+        </Text>
         {description ? (
           <Text className="max-w-sm text-center text-sm leading-5 text-muted-foreground">
             {description}

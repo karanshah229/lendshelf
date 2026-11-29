@@ -1,6 +1,6 @@
 import { BookOpen, Search } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { BookRow } from '@/components/book-row';
 import { EmptyState } from '@/components/empty-state';
@@ -16,7 +16,7 @@ import { useMyReadings } from '@/hooks/use-readings';
 import { toastError } from '@/lib/toast';
 import { MAX_READING, type Reading, type WithId } from '@/types/model';
 
-import { goFindABook } from '@/features/home/search-focus';
+import { goFindABook } from '@/features/search/search-focus';
 import { setShareReading } from '@/features/reading/mutations';
 import {
   finishedLabel,
@@ -110,24 +110,43 @@ export default function ReadingScreen() {
           </>
         )}
 
-        <Card className="flex-row items-center gap-3 px-4 py-4">
-          <View className="flex-1 gap-0.5">
-            <Text className="font-semibold">Show my reading to contacts</Text>
-            <Text className="text-sm text-muted-foreground">
-              {shared
+        <Card className="gap-0 py-0">
+          {/* The whole card is the switch (48 dp target, F8): the visual Switch is 18 × 32 dp
+              and takes no presses of its own. */}
+          <Pressable
+            onPress={() => void toggleShare(!shared)}
+            disabled={saving}
+            accessibilityRole="switch"
+            accessibilityLabel="Show my reading to contacts"
+            accessibilityHint={
+              shared
                 ? 'People who have your number saved see what you’re reading and have read.'
-                : 'Only you can see what you’re reading and have read.'}
-            </Text>
-          </View>
-          {saving ? (
-            <ActivityIndicator size="small" />
-          ) : (
-            <Switch
-              checked={shared}
-              onCheckedChange={(on) => void toggleShare(on)}
-              accessibilityLabel="Show my reading to contacts"
-            />
-          )}
+                : 'Only you can see what you’re reading and have read.'
+            }
+            accessibilityState={{ checked: shared, disabled: saving }}
+            aria-checked={shared}
+            className="flex-row items-center gap-3 rounded-xl px-4 py-4 active:bg-accent"
+          >
+            <View className="flex-1 gap-0.5">
+              <Text className="font-semibold">Show my reading to contacts</Text>
+              <Text className="text-sm text-muted-foreground">
+                {shared
+                  ? 'People who have your number saved see what you’re reading and have read.'
+                  : 'Only you can see what you’re reading and have read.'}
+              </Text>
+            </View>
+            {saving ? (
+              <ActivityIndicator size="small" />
+            ) : (
+              <View
+                pointerEvents="none"
+                importantForAccessibility="no-hide-descendants"
+                aria-hidden
+              >
+                <Switch checked={shared} onCheckedChange={(on) => void toggleShare(on)} />
+              </View>
+            )}
+          </Pressable>
         </Card>
       </View>
     </Screen>

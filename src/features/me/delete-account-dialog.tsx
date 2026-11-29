@@ -88,9 +88,7 @@ export function DeleteAccountButton() {
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Before you delete your account</AlertDialogTitle>
-              <AlertDialogDescription>
-                {deleteCheckIntro(check)}
-              </AlertDialogDescription>
+              <AlertDialogDescription>{deleteCheckIntro(check)}</AlertDialogDescription>
             </AlertDialogHeader>
             {/* pr-2: the web scrollbar must not cover the text (QA B21). */}
             <ScrollView
@@ -161,17 +159,21 @@ export function DeleteAccountButton() {
               {check.openRequests ? (
                 <Text className="text-sm">{openRequestsLine(check.openRequests)}</Text>
               ) : null}
-              <Button
-                variant="outline"
-                className="min-h-11 self-start"
-                onPress={() => {
-                  setOpen(false);
-                  setExporting(true);
-                }}
-              >
-                <Icon as={Download} size={15} />
-                <Text>Export your books and loan history first</Text>
-              </Button>
+              <View className="gap-2">
+                <Text className="text-sm">Export your books and loan history first.</Text>
+                <Button
+                  variant="outline"
+                  className="min-h-11 self-start"
+                  accessibilityLabel="Export your books and loan history"
+                  onPress={() => {
+                    setOpen(false);
+                    setExporting(true);
+                  }}
+                >
+                  <Icon as={Download} size={15} />
+                  <Text>Export</Text>
+                </Button>
+              </View>
             </ScrollView>
             <AlertDialogFooter>
               <AlertDialogCancel>

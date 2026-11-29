@@ -50,9 +50,9 @@ export function OwnerStatusLine({
   return (
     <View className={cn('flex-row items-center gap-1', className)}>
       <Icon as={ICONS[status.kind]} size={12} className={tone} />
-      <Text numberOfLines={1} className={cn('flex-shrink text-xs font-medium', tone)}>
-        {status.short}
-      </Text>
+      {/* Wraps instead of truncating: "Out · back 12 Dec" cut to "Out · b…" at large font sizes
+          loses the date (WCAG 1.4.4). */}
+      <Text className={cn('flex-shrink text-xs font-medium', tone)}>{status.short}</Text>
     </View>
   );
 }

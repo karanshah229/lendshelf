@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FieldError } from '@/components/field-error';
 import { BookCover } from '@/components/book-cover';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -166,6 +167,7 @@ function IsbnEntry({
           autoCorrect={false}
           className={cn('flex-1', error && 'border-destructive')}
           accessibilityLabel="ISBN"
+          errorText={error}
         />
         <Button variant={prominent ? 'default' : 'outline'} onPress={submit}>
           <Icon
@@ -176,7 +178,7 @@ function IsbnEntry({
           <Text>Add</Text>
         </Button>
       </View>
-      {error ? <Text className="text-xs text-destructive">{error}</Text> : null}
+      <FieldError className="text-xs">{error}</FieldError>
     </View>
   );
 }

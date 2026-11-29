@@ -348,19 +348,26 @@ function ShelfCard({
       </View>
       <Separator />
       <View className="flex-row items-center gap-2 py-2 pl-4 pr-2">
-        <View className="flex-1 flex-row items-center gap-2.5">
+        {/* The whole row is the switch (48 dp target, F8): the visual Switch is 18 × 32 dp and
+            takes no presses of its own, and the words beside it toggle it too. */}
+        <Pressable
+          onPress={() => onTogglePublic(!shelf.isPublic)}
+          disabled={!!busy}
+          accessibilityRole="switch"
+          accessibilityLabel={`Share ${shelf.name} with contacts`}
+          accessibilityState={{ checked: shelf.isPublic, disabled: !!busy }}
+          aria-checked={shelf.isPublic}
+          className="min-h-12 flex-1 flex-row items-center gap-2.5 rounded-lg active:opacity-70"
+        >
           {busy === 'visibility' ? (
             <ActivityIndicator size="small" />
           ) : (
-            <Switch
-              checked={shelf.isPublic}
-              onCheckedChange={onTogglePublic}
-              disabled={!!busy}
-              accessibilityLabel={`Share ${shelf.name} with contacts`}
-            />
+            <View pointerEvents="none" importantForAccessibility="no-hide-descendants" aria-hidden>
+              <Switch checked={shelf.isPublic} onCheckedChange={onTogglePublic} disabled={!!busy} />
+            </View>
           )}
           <Text className="text-sm text-muted-foreground">Share with contacts</Text>
-        </View>
+        </Pressable>
         <Button
           variant="ghost"
           size="sm"
@@ -402,8 +409,10 @@ function OrderButton({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
+      // A real 48 dp box (F8), not hitSlop: on Android, touches outside the parent row's bounds
+      // never arrive, and the row is only as tall as these buttons.
       className={cn(
-        'size-9 items-center justify-center rounded-full active:bg-accent',
+        'size-12 items-center justify-center rounded-full active:bg-accent',
         disabled && 'opacity-30'
       )}
     >

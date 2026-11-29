@@ -13,6 +13,8 @@ export interface OtpInputProps {
   autoFocus?: boolean;
   editable?: boolean;
   invalid?: boolean;
+  /** Read with the field (WCAG 3.3.1); show it with FieldError. */
+  errorText?: string | null;
 }
 
 /**
@@ -27,6 +29,7 @@ export function OtpInput({
   autoFocus,
   editable = true,
   invalid,
+  errorText,
 }: OtpInputProps) {
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
@@ -76,6 +79,7 @@ export function OtpInput({
         editable={editable}
         caretHidden
         accessibilityLabel={`${length}-digit code`}
+        accessibilityHint={errorText || undefined}
         // Covers the boxes so taps focus it, but stays invisible.
         className="absolute inset-0 opacity-0"
         style={

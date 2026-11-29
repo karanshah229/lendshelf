@@ -7,7 +7,8 @@
  *
  * Toasts only repeat what is already visible inline (UX §F4, §F8). They are read out by screen
  * readers: sonner's live region covers Android and web; on iOS (no live regions) each toast is
- * also announced through VoiceOver.
+ * also announced through VoiceOver. A toast with an action button stays until it is used or
+ * closed (WCAG 2.2.1): someone using TalkBack needs time to reach the button.
  */
 import { Platform } from 'react-native';
 import { toast as sonner } from 'sonner-native';
@@ -22,18 +23,27 @@ function say(title: unknown, options?: { description?: unknown }) {
 }
 
 type Variant = 'success' | 'error' | 'warning' | 'info';
+type Options = { description?: unknown; action?: unknown; duration?: number };
+
+/** No timer while the toast offers an action. */
+function untimedWithAction<O extends Options | undefined>(options: O): O {
+  return options?.action ? ({ ...options, duration: Infinity } as O) : options;
+}
 
 function wrap<K extends Variant>(kind: K): (typeof sonner)[K] {
-  const fn = sonner[kind] as (title: string, options?: { description?: unknown }) => unknown;
-  return ((title: string, options?: { description?: unknown }) => {
+  const fn = sonner[kind] as (title: string, options?: Options) => unknown;
+  return ((title: string, options?: Options) => {
     say(title, options);
-    return fn(title, options);
+    return fn(title, untimedWithAction(options));
   }) as (typeof sonner)[K];
 }
 
-const plain = ((title: string, options?: { description?: unknown }) => {
+const plain = ((title: string, options?: Options) => {
   say(title, options);
-  return (sonner as unknown as (t: string, o?: unknown) => unknown)(title, options);
+  return (sonner as unknown as (t: string, o?: unknown) => unknown)(
+    title,
+    untimedWithAction(options)
+  );
 }) as unknown as typeof sonner;
 
 export const toast: typeof sonner = Object.assign(plain, sonner, {

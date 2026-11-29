@@ -7,6 +7,15 @@ import type { Rating } from '@/types/model';
 
 import { starFills } from '@/features/reviews/review-logic';
 
+/**
+ * Star colours (WCAG 1.4.11: a rating shown only as stars must be seen at 3:1).
+ * - Filled: amber-600 in light (3.2:1 on white; amber-500 was 2.2:1), amber-500 in dark (9.2:1).
+ * - Empty: an outline in muted-foreground (4.7:1 light, 7.9:1 dark), not a faint grey fill, so an
+ *   empty star still reads as a star and differs from a filled one by shape as well as colour.
+ */
+const FILLED = 'text-amber-600 dark:text-amber-500';
+const EMPTY = 'text-muted-foreground';
+
 /** Read-only star row; supports half stars for averages. */
 export function Stars({
   value,
@@ -29,22 +38,16 @@ export function Stars({
           <Icon
             as={Star}
             size={size}
-            className="absolute text-muted-foreground/30"
-            fill="currentColor"
-            strokeWidth={0}
+            className={cn('absolute', EMPTY)}
+            fill="transparent"
+            strokeWidth={1.5}
           />
           {fill > 0 ? (
             <View
               className="absolute left-0 top-0 h-full overflow-hidden"
               style={{ width: fill === 1 ? size : size / 2 }}
             >
-              <Icon
-                as={Star}
-                size={size}
-                className="text-amber-500"
-                fill="currentColor"
-                strokeWidth={0}
-              />
+              <Icon as={Star} size={size} className={FILLED} fill="currentColor" strokeWidth={0} />
             </View>
           ) : null}
         </View>
@@ -66,7 +69,9 @@ export function StarPicker({
   disabled?: boolean;
 }) {
   return (
-    <View className="flex-row items-center gap-2" accessibilityRole="radiogroup">
+    // py-1: each star's 4 dp hitSlop (40 → 48 dp, F8) must fall inside this row, because on
+    // Android a touch outside a parent's bounds never arrives.
+    <View className="flex-row items-center gap-2 py-1" accessibilityRole="radiogroup">
       {([1, 2, 3, 4, 5] as const).map((n) => {
         const on = n <= value;
         return (
@@ -84,7 +89,7 @@ export function StarPicker({
               as={Star}
               size={size}
               strokeWidth={1.5}
-              className={on ? 'text-amber-500' : 'text-muted-foreground/40'}
+              className={on ? FILLED : EMPTY}
               fill={on ? 'currentColor' : 'transparent'}
             />
           </Pressable>

@@ -23,7 +23,8 @@ const badgeVariants = cva(
           Platform.select({ web: '[a&]:hover:bg-secondary/90' })
         ),
         destructive: cn(
-          'bg-destructive border-transparent',
+          // Dark: the bright red under white text is 3.9:1; 60 % keeps it above 4.5:1.
+          'bg-destructive dark:bg-destructive/60 border-transparent',
           Platform.select({ web: '[a&]:hover:bg-destructive/90' })
         ),
         outline: Platform.select({ web: '[a&]:hover:bg-accent [a&]:hover:text-accent-foreground' }),
@@ -46,7 +47,8 @@ const badgeTextVariants = cva('text-xs font-medium', {
       destructive: 'text-white',
       outline: 'text-foreground',
       success: 'text-emerald-700 dark:text-emerald-400',
-      warning: 'text-amber-700 dark:text-amber-400',
+      // amber-700 on the amber tint is 4.48:1 for 12 sp text; amber-800 is 6.3:1.
+      warning: 'text-amber-800 dark:text-amber-400',
     },
   },
   defaultVariants: {

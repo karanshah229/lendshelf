@@ -10,7 +10,10 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
         Platform.select({
           web: 'peer inline-flex outline-none transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed',
         }),
-        props.checked ? 'bg-primary' : 'bg-input dark:bg-input/80',
+        // Off track: neutral-500 (#737373), not `bg-input`. Against the page it is 4.7:1 (light)
+        // and 4.2:1 (dark), and the thumb on it 4.7:1 / 4.6:1, so an off switch stays visible
+        // (WCAG 1.4.11). `bg-input` was 1.3:1 and the white thumb vanished into it.
+        props.checked ? 'bg-primary' : 'bg-neutral-500',
         props.disabled && 'opacity-50',
         className
       )}

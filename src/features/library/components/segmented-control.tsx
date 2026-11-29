@@ -19,7 +19,15 @@ export interface SegmentedControlProps<T extends string> {
   size?: 'sm' | 'default';
 }
 
-/** shadcn-style tabs list: muted track with the active segment raised. */
+/**
+ * shadcn-style tabs list: muted track with the active segment filled.
+ *
+ * Accessibility (UX §F8):
+ * - The active segment is filled with primary (17.9:1 to the track). A raised white segment on
+ *   the muted track was 1.1:1, so which tab is on could not be seen (WCAG 1.4.11).
+ * - Each segment is at least 48 dp tall (`min-h-12`), and the track has no fixed height, so labels
+ *   wrap and the control grows at 200 % font instead of clipping.
+ */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -30,11 +38,7 @@ export function SegmentedControl<T extends string>({
   return (
     <View
       accessibilityRole="tablist"
-      className={cn(
-        'flex-row rounded-lg bg-muted p-[3px]',
-        size === 'sm' ? 'h-8' : 'h-10',
-        className
-      )}
+      className={cn('flex-row rounded-lg bg-muted p-[3px]', className)}
     >
       {options.map((o) => {
         const active = o.value === value;
@@ -45,23 +49,22 @@ export function SegmentedControl<T extends string>({
             accessibilityState={{ selected: active }}
             onPress={() => onChange(o.value)}
             className={cn(
-              'flex-1 flex-row items-center justify-center gap-1.5 rounded-md px-2',
-              active && 'bg-background shadow-sm shadow-black/10 dark:bg-input/40'
+              'min-h-12 flex-1 flex-row items-center justify-center gap-1.5 rounded-md px-2 py-1',
+              active ? 'bg-primary shadow-sm shadow-black/10' : 'active:bg-accent'
             )}
           >
             {o.icon ? (
               <Icon
                 as={o.icon}
                 size={size === 'sm' ? 14 : 16}
-                className={active ? 'text-foreground' : 'text-muted-foreground'}
+                className={active ? 'text-primary-foreground' : 'text-muted-foreground'}
               />
             ) : null}
             <Text
-              numberOfLines={1}
               className={cn(
-                'font-medium',
+                'shrink text-center font-medium',
                 size === 'sm' ? 'text-xs' : 'text-sm',
-                active ? 'text-foreground' : 'text-muted-foreground'
+                active ? 'text-primary-foreground' : 'text-muted-foreground'
               )}
             >
               {o.label}
