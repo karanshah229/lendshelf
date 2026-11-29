@@ -40,6 +40,33 @@ export function useRefreshReviewsOnFocus(reviews: Pick<VisibleReviews, 'refresh'
   );
 }
 
+/** A short review is plain text; only a long one is a button (Read more / Show less). A disabled
+ * Pressable around one line of text was still a 20 dp tap target to Accessibility Scanner. */
+function ReviewText({
+  truncatable,
+  expanded,
+  onToggle,
+  children,
+}: {
+  truncatable: boolean;
+  expanded: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  if (!truncatable) return <View>{children}</View>;
+  return (
+    <Pressable
+      onPress={onToggle}
+      accessibilityRole="button"
+      accessibilityHint={expanded ? 'Shows less' : 'Shows the whole review'}
+      // Expanded or collapsed, said by the screen reader (WCAG 4.1.2).
+      accessibilityState={{ expanded }}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
 function ReviewCard({
   review,
   name,
@@ -68,15 +95,10 @@ function ReviewCard({
         </View>
       </View>
       {review.text ? (
-        <Pressable
-          onPress={() => setExpanded((e) => !e)}
-          disabled={!truncatable && !expanded}
-          accessibilityRole={truncatable ? 'button' : undefined}
-          accessibilityHint={
-            truncatable ? (expanded ? 'Shows less' : 'Shows the whole review') : undefined
-          }
-          // Expanded or collapsed, said by the screen reader (WCAG 4.1.2).
-          accessibilityState={truncatable ? { expanded } : undefined}
+        <ReviewText
+          truncatable={truncatable}
+          expanded={expanded}
+          onToggle={() => setExpanded((e) => !e)}
         >
           <Text
             className="text-sm leading-5 text-foreground/90"
@@ -92,7 +114,7 @@ function ReviewCard({
               {expanded ? 'Show less' : 'Read more'}
             </Text>
           ) : null}
-        </Pressable>
+        </ReviewText>
       ) : null}
     </View>
   );

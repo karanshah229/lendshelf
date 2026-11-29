@@ -52,7 +52,8 @@ appId: com.lendshelf.app
     element: "Someone else"
     direction: DOWN
 - tapOn: "Someone else"
-- tapOn: "Borrower name"
+- tapOn:
+    id: "borrower-name"
 - inputText: "E2E Friend"
 - hideKeyboard
 - tapOn: "Use this person"

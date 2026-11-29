@@ -2,7 +2,7 @@ import { PressableLabel, Text, TextClassContext } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
-import { Platform, Pressable, type Insets } from 'react-native';
+import { Platform, Pressable } from 'react-native';
 
 const buttonVariants = cva(
   cn(
@@ -41,17 +41,16 @@ const buttonVariants = cva(
         link: '',
       },
       size: {
-        // min-h, not h: labels wrap and the button grows at 200 % font (UX §F8).
-        default: cn('min-h-10 px-4 py-2 sm:min-h-9', Platform.select({ web: 'has-[>svg]:px-3' })),
+        // min-h, not h: labels wrap and the button grows at 200 % font (UX §F8). Every size is a
+        // real 48 dp: Android's accessibility checks (and Accessibility Scanner) measure the view
+        // itself, not React Native's hitSlop, so a 40 dp button with a 48 dp hitSlop still fails.
+        default: cn('min-h-12 px-4 py-2', Platform.select({ web: 'has-[>svg]:px-3' })),
         sm: cn(
-          'min-h-9 gap-1.5 rounded-md px-3 py-1 sm:min-h-8',
+          'min-h-12 gap-1.5 rounded-md px-3 py-1',
           Platform.select({ web: 'has-[>svg]:px-2.5' })
         ),
-        lg: cn(
-          'min-h-11 rounded-md px-6 py-2 sm:min-h-10',
-          Platform.select({ web: 'has-[>svg]:px-4' })
-        ),
-        icon: 'h-10 w-10 sm:h-9 sm:w-9',
+        lg: cn('min-h-12 rounded-md px-6 py-2', Platform.select({ web: 'has-[>svg]:px-4' })),
+        icon: 'h-12 w-12',
       },
     },
     defaultVariants: {
@@ -136,17 +135,6 @@ type ButtonProps = React.ComponentProps<typeof Pressable> &
     fillLabel?: boolean;
   };
 
-/**
- * Extra hit area so every button reaches a 48 dp touch target (UX §F8) while keeping its visual
- * size. A `hitSlop` prop overrides it.
- */
-const HIT_SLOP: Record<NonNullable<ButtonProps['size']>, Insets> = {
-  default: { top: 4, bottom: 4, left: 4, right: 4 },
-  sm: { top: 6, bottom: 6, left: 4, right: 4 },
-  lg: { top: 2, bottom: 2 },
-  icon: { top: 4, bottom: 4, left: 4, right: 4 },
-};
-
 function Button({ className, variant, size, fillLabel, ...props }: ButtonProps) {
   const fill = fillLabel ?? FILL_CLASS.test(className ?? '');
   return (
@@ -159,7 +147,6 @@ function Button({ className, variant, size, fillLabel, ...props }: ButtonProps) 
             className
           )}
           role="button"
-          hitSlop={HIT_SLOP[size ?? 'default']}
           {...props}
         />
       </PressableLabel>

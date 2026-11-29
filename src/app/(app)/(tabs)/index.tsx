@@ -154,7 +154,7 @@ export default function HomeScreen() {
             <Button
               variant="ghost"
               size="icon"
-              className="h-11 w-11 rounded-full"
+              className="h-12 w-12 rounded-full"
               onPress={() => router.push('/wishlist')}
               accessibilityLabel="Wishlist"
               hitSlop={4}

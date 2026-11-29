@@ -69,9 +69,8 @@ export function StarPicker({
   disabled?: boolean;
 }) {
   return (
-    // py-1: each star's 4 dp hitSlop (40 → 48 dp, F8) must fall inside this row, because on
-    // Android a touch outside a parent's bounds never arrives.
-    <View className="flex-row items-center gap-2 py-1" accessibilityRole="radiogroup">
+    // Each star is a real 48 dp box (Android's checks ignore hitSlop, F8).
+    <View className="flex-row items-center" accessibilityRole="radiogroup">
       {([1, 2, 3, 4, 5] as const).map((n) => {
         const on = n <= value;
         return (
@@ -79,11 +78,10 @@ export function StarPicker({
             key={n}
             onPress={() => onChange(n)}
             disabled={disabled}
-            hitSlop={4}
             accessibilityRole="radio"
             accessibilityState={{ checked: n === value }}
             accessibilityLabel={`${n} ${n === 1 ? 'star' : 'stars'}`}
-            className="active:scale-90"
+            className="size-12 items-center justify-center active:scale-90"
           >
             <Icon
               as={Star}

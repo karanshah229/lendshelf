@@ -246,7 +246,7 @@ export function OwnerPanel({ item, state }: { item: WithId<Item>; state: OwnerCo
         {requests.length ? (
           <Button
             variant="secondary"
-            className="min-h-11"
+            className="min-h-12"
             onPress={() =>
               requests.length === 1 ? openLoan(requests[0]!.id) : router.push('/loans')
             }

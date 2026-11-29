@@ -33,7 +33,7 @@ export function StatusStrip({
       // 40 dp strip, 48 dp touch target (F8).
       hitSlop={{ top: 4, bottom: 4 }}
       className={cn(
-        'min-h-10 flex-row items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 active:bg-accent',
+        'min-h-12 flex-row items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 active:bg-accent',
         className
       )}
     >

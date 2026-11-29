@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { Platform, Pressable } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
@@ -40,49 +40,51 @@ export function Chip({
           ? `${accessibilityLabel}, ${count}`
           : accessibilityLabel
       }
-      // 32 dp pill, 48 dp touch target (F8); min-h so it grows at large font sizes. The parent
-      // needs 8 dp of room above and below (e.g. `py-2` on a chip scroll view): on Android a
-      // touch outside the parent's bounds never reaches the chip.
-      hitSlop={{ top: 8, bottom: 8 }}
-      className={cn(
-        'min-h-8 flex-row items-center gap-1.5 rounded-full border px-3',
-        selected
-          ? 'border-primary bg-primary'
-          : cn(
-              'border-border bg-background active:bg-accent dark:bg-input/30',
-              Platform.select({ web: 'hover:bg-accent' })
-            ),
-        disabled && 'opacity-50',
-        className
-      )}
+      // The pressable is a real 48 dp tall (F8; Android's checks measure the view, not hitSlop);
+      // the 32 dp pill inside it is what you see. min-h so it grows at large font sizes.
+      className="group min-h-12 min-w-12 justify-center"
     >
-      {icon ? (
-        <Icon
-          as={icon}
-          size={14}
-          className={selected ? 'text-primary-foreground' : 'text-muted-foreground'}
-        />
-      ) : null}
-      {/* No numberOfLines: a long collection name wraps at large font sizes instead of being
-          cut to "Kids’ r…" (WCAG 1.4.4). */}
-      <Text
+      <View
         className={cn(
-          'text-sm font-medium',
-          selected ? 'text-primary-foreground' : 'text-foreground'
+          'min-h-8 flex-row items-center gap-1.5 rounded-full border px-3',
+          selected
+            ? 'border-primary bg-primary'
+            : cn(
+                'border-border bg-background group-active:bg-accent dark:bg-input/30',
+                Platform.select({ web: 'hover:bg-accent' })
+              ),
+          disabled && 'opacity-50',
+          className
         )}
       >
-        {label}
-      </Text>
-      {count !== undefined ? (
+        {icon ? (
+          <Icon
+            as={icon}
+            size={14}
+            className={selected ? 'text-primary-foreground' : 'text-muted-foreground'}
+          />
+        ) : null}
+        {/* No numberOfLines: a long collection name wraps at large font sizes instead of being
+            cut to "Kids’ r…" (WCAG 1.4.4). */}
         <Text
           className={cn(
-            'text-xs tabular-nums',
-            selected ? 'text-primary-foreground/70' : 'text-muted-foreground'
+            'text-sm font-medium',
+            selected ? 'text-primary-foreground' : 'text-foreground'
           )}
         >
-          {count}
+          {label}
         </Text>
-      ) : null}
+        {count !== undefined ? (
+          <Text
+            className={cn(
+              'text-xs tabular-nums',
+              selected ? 'text-primary-foreground/70' : 'text-muted-foreground'
+            )}
+          >
+            {count}
+          </Text>
+        ) : null}
+      </View>
     </Pressable>
   );
 }

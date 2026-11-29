@@ -10,7 +10,9 @@
  * also announced through VoiceOver. A toast with an action button stays until it is used or
  * closed (WCAG 2.2.1): someone using TalkBack needs time to reach the button.
  */
-import { Platform } from 'react-native';
+import { X } from 'lucide-react-native';
+import { createElement } from 'react';
+import { Platform, Pressable } from 'react-native';
 import { toast as sonner } from 'sonner-native';
 
 import { announce, sentences } from '@/lib/a11y';
@@ -23,11 +25,43 @@ function say(title: unknown, options?: { description?: unknown }) {
 }
 
 type Variant = 'success' | 'error' | 'warning' | 'info';
-type Options = { description?: unknown; action?: unknown; duration?: number };
+type Options = {
+  description?: unknown;
+  action?: unknown;
+  duration?: number;
+  id?: string | number;
+  close?: unknown;
+};
 
-/** No timer while the toast offers an action. */
+let nextId = 0;
+
+/**
+ * Every toast gets a close button with a name and a 48 dp target. sonner's own close button has
+ * no label (TalkBack read "button"; Accessibility Scanner: "item may not have a label"), so it is
+ * replaced through the `close` option, which needs the toast's id to dismiss it.
+ */
+function closeButton(id: string | number) {
+  return createElement(
+    Pressable,
+    {
+      onPress: () => sonner.dismiss(id),
+      accessibilityRole: 'button',
+      accessibilityLabel: 'Dismiss',
+      style: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+    },
+    createElement(X, { size: 18, color: '#737373' })
+  );
+}
+
+/** No timer while the toast offers an action; a named close button on every toast. */
 function untimedWithAction<O extends Options | undefined>(options: O): O {
-  return options?.action ? ({ ...options, duration: Infinity } as O) : options;
+  const id = options?.id ?? `lendshelf-toast-${++nextId}`;
+  return {
+    ...options,
+    id,
+    close: options?.close ?? closeButton(id),
+    ...(options?.action ? { duration: Infinity } : {}),
+  } as O;
 }
 
 function wrap<K extends Variant>(kind: K): (typeof sonner)[K] {

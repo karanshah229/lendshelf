@@ -1,0 +1,103 @@
+# Puts Ravi's dev data back the way the flows expect it, after a run that stopped half-way
+# (maestro/README.md, "If a run stops half-way"): deletes the E2E collections and any copy of
+# Atomic Habits on Ravi"s shelf (Ravi owns none normally), and takes Atomic Habits off Ravi"s Read
+# list and wishlist. Each step runs only when there is something to undo, so it is safe any time.
+#
+# `npm run e2e` runs it before the full suite (skip with --no-reset). On its own:
+#   npm run e2e -- maestro/reset.yaml
+appId: com.lendshelf.app
+name: Reset Ravi's test data
+---
+- runFlow: subflows/as-ravi.yaml
+
+# Collections the library flow makes.
+- runFlow: subflows/to-tabs.yaml
+- tapOn: "My books"
+- tapOn: "Collections"
+- extendedWaitUntil:
+    visible: "New collection"
+    timeout: 15000
+- repeat:
+    times: 3
+    while:
+      visible: "Delete E2E Shelf.*"
+    commands:
+      - tapOn: "Delete E2E Shelf.*"
+      - extendedWaitUntil:
+          visible: "Delete “E2E Shelf.*”\\?"
+          timeout: 10000
+      - tapOn: "Delete collection"
+      - extendedWaitUntil:
+          notVisible: "Delete collection"
+          timeout: 15000
+- back
+
+# Copies of Atomic Habits the library flow adds.
+- runFlow:
+    file: subflows/find-in-my-books.yaml
+    env:
+      QUERY: "Atomic"
+- repeat:
+    times: 4
+    while:
+      visible: "Atomic Habits, .*"
+    commands:
+      - tapOn: "Atomic Habits, .*"
+      - extendedWaitUntil:
+          visible: "SHARING"
+          timeout: 15000
+      - scrollUntilVisible:
+          element: "Delete this copy"
+          direction: DOWN
+      - tapOn: "Delete this copy"
+      - extendedWaitUntil:
+          visible: "Delete this copy\\?"
+          timeout: 10000
+      - tapOn: "Delete"
+      - extendedWaitUntil:
+          notVisible: "SHARING"
+          timeout: 15000
+      - runFlow:
+          file: subflows/find-in-my-books.yaml
+          env:
+            QUERY: "Atomic"
+- assertNotVisible: "Atomic Habits, .*"
+
+# Read list and wishlist (reading and wishlist flows).
+- runFlow:
+    file: subflows/open-book.yaml
+    env:
+      TITLE: "Atomic Habits"
+      AUTHOR: "James Clear"
+- scrollUntilVisible:
+    element: "I’m reading this|Remove from Read|Stop reading"
+    direction: DOWN
+# Reading now: Stop reading (a re-read goes back to the Read list, handled next).
+- runFlow:
+    when:
+      visible: "Stop reading"
+    commands:
+      - tapOn: "Stop reading"
+      - extendedWaitUntil:
+          visible: "I’m reading this|Remove from Read"
+          timeout: 15000
+- runFlow:
+    when:
+      visible: "Remove from Read"
+    commands:
+      - tapOn: "Remove from Read"
+      - extendedWaitUntil:
+          visible: "I’m reading this"
+          timeout: 15000
+- scrollUntilVisible:
+    element: "WHO HAS IT"
+    direction: UP
+- runFlow:
+    when:
+      visible: "On wishlist"
+    commands:
+      - tapOn: "On wishlist"
+      - extendedWaitUntil:
+          visible: "Wishlist"
+          timeout: 15000
+- runFlow: subflows/to-tabs.yaml

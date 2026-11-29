@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Switch } from '@/components/ui/switch';
+import { SwitchIndicator } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { useLoanPeople } from '@/features/loans/use-loan-people';
 import {
@@ -363,7 +363,7 @@ function ShelfCard({
             <ActivityIndicator size="small" />
           ) : (
             <View pointerEvents="none" importantForAccessibility="no-hide-descendants" aria-hidden>
-              <Switch checked={shelf.isPublic} onCheckedChange={onTogglePublic} disabled={!!busy} />
+              <SwitchIndicator checked={shelf.isPublic} disabled={!!busy} />
             </View>
           )}
           <Text className="text-sm text-muted-foreground">Share with contacts</Text>

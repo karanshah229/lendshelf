@@ -94,15 +94,13 @@ function DialogContent({
           <>{children}</>
           <DialogPrimitive.Close
             className={cn(
-              // Padding, not just hitSlop: the 16 dp icon gets a real 44 dp box, so the target holds
-              // on Android, where touches outside the parent's bounds never arrive (QA-ANDROID polish).
-              'absolute right-1 top-1 items-center justify-center rounded-full p-3.5 opacity-70 active:opacity-100',
+              // A real 48 dp box, not hitSlop: touches outside the parent's bounds never arrive on
+              // Android, and Accessibility Scanner measures the view itself.
+              'absolute right-0 top-0 size-12 items-center justify-center rounded-full opacity-70 active:opacity-100',
               Platform.select({
                 web: 'ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 data-[state=open]:bg-accent',
               })
             )}
-            // 44 dp box + 2 dp each side = 48 dp touch target (UX §F8).
-            hitSlop={2}
             accessibilityLabel="Close"
           >
             <Icon

@@ -78,7 +78,9 @@ export function OtpInput({
         autoFocus={autoFocus}
         editable={editable}
         caretHidden
-        accessibilityLabel={`${length}-digit code`}
+        // A placeholder rather than accessibilityLabel: Android reads a field's label instead of
+        // what is typed. The field is transparent, so the placeholder is never seen.
+        placeholder={`${length}-digit code`}
         accessibilityHint={errorText || undefined}
         // Covers the boxes so taps focus it, but stays invisible.
         className="absolute inset-0 opacity-0"

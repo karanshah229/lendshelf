@@ -73,16 +73,21 @@ tags:
     text: "Atomic Habits"
     below: "READ"
 
-# The share switch flips both ways and ends where it started.
+# The share switch flips both ways and ends where it started. The whole row is the switch; it is
+# matched by its label and checked state (TalkBack reads the state itself).
 - runFlow:
     when:
       visible: "People who have your number saved.*"
     commands:
-      - tapOn: "Show my reading to contacts, on"
+      - tapOn:
+          text: "Show my reading to contacts"
+          checked: true
       - extendedWaitUntil:
           visible: "Only you can see what you’re reading and have read."
           timeout: 15000
-      - tapOn: "Show my reading to contacts, off"
+      - tapOn:
+          text: "Show my reading to contacts"
+          checked: false
       - extendedWaitUntil:
           visible: "People who have your number saved.*"
           timeout: 15000
@@ -90,11 +95,15 @@ tags:
     when:
       visible: "Only you can see what you’re reading and have read."
     commands:
-      - tapOn: "Show my reading to contacts, off"
+      - tapOn:
+          text: "Show my reading to contacts"
+          checked: false
       - extendedWaitUntil:
           visible: "People who have your number saved.*"
           timeout: 15000
-      - tapOn: "Show my reading to contacts, on"
+      - tapOn:
+          text: "Show my reading to contacts"
+          checked: true
       - extendedWaitUntil:
           visible: "Only you can see what you’re reading and have read."
           timeout: 15000

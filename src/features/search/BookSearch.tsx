@@ -130,7 +130,7 @@ export function BookSearch({
           <Button
             variant="ghost"
             size="icon"
-            className="absolute right-0.5 rounded-full"
+            className="absolute right-0 rounded-full"
             onPress={() => onChangeQuery('')}
             accessibilityLabel="Clear search"
           >

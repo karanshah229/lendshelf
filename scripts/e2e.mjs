@@ -7,6 +7,7 @@
  *   npm run e2e -- --include-tags loans              one group (tags are listed in maestro/README.md)
  *   npm run e2e -- --device 32231JEGR12038           pick a phone when more than one is attached
  *   npm run e2e -- --no-finish ...                   skip signing Ravi back in at the end
+ *   npm run e2e -- --no-reset                        skip maestro/reset.yaml before the full suite
  *
  * Other options starting with "--" go to `maestro test` as they are.
  *
@@ -83,6 +84,9 @@ for (let i = 0; i < args.length; i++) {
     targets.push(args[i]);
   }
 }
+const noResetAt = options.indexOf('--no-reset');
+if (noResetAt >= 0) options.splice(noResetAt, 1);
+const reset = noResetAt < 0 && !targets.length;
 if (!targets.length) targets.push(join('maestro', 'flows'));
 
 const codes = readCodes();
@@ -127,6 +131,16 @@ function maestro(testArgs) {
     process.exit(1);
   }
   return result.status ?? 1;
+}
+
+// Before the full suite, undo what a run that stopped half-way may have left on Ravi's account.
+if (reset) {
+  console.log('Resetting Ravi’s test data (maestro/reset.yaml)…');
+  if (maestro([join('maestro', 'reset.yaml')]) !== 0) {
+    console.error(
+      'Could not reset the test data; see maestro/README.md, "If a run stops half-way".'
+    );
+  }
 }
 
 const status = maestro([...options, ...targets]);

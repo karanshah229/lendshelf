@@ -11,7 +11,8 @@ tags:
 - assertVisible: "Send code"
 
 # Invalid number.
-- tapOn: "Phone number"
+- tapOn:
+    id: "phone-number"
 - inputText: "12345"
 - hideKeyboard
 - tapOn: "Send code"
@@ -20,7 +21,8 @@ tags:
     timeout: 15000
 
 # Wrong code, then Back to the Welcome screen.
-- tapOn: "Phone number"
+- tapOn:
+    id: "phone-number"
 - eraseText: 20
 - inputText:
     text: "9000000002"

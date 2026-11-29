@@ -31,7 +31,7 @@ export function HomeNeedsYou({
           accessibilityRole="link"
           accessibilityLabel={`${seeAllLabel(seeAll)}. Opens Loans`}
           hitSlop={{ top: 4, bottom: 4 }}
-          className="min-h-10 flex-row items-center justify-end gap-0.5 self-end rounded-md px-1 active:opacity-70"
+          className="min-h-12 flex-row items-center justify-end gap-0.5 self-end rounded-md px-1 active:opacity-70"
         >
           <Text className="text-sm font-medium text-primary">{seeAllLabel(seeAll)}</Text>
           <Icon as={ChevronRight} size={16} className="text-primary" />

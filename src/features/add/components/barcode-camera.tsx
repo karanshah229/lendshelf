@@ -120,12 +120,11 @@ export function BarcodeCamera({ onBarcode, active }: BarcodeCameraProps) {
       </Text>
       <Pressable
         onPress={() => setTorch((t) => !t)}
-        className="absolute right-3 top-3 size-9 items-center justify-center rounded-full bg-black/50"
+        className="absolute right-2 top-2 size-12 items-center justify-center rounded-full bg-black/50"
         accessibilityRole="button"
         accessibilityLabel={torch ? 'Turn off the light' : 'Turn on the light'}
         // 36 dp circle, 48 dp touch target (F8); it sits 12 dp inside the camera frame, so the
         // extra area stays within its parent.
-        hitSlop={6}
       >
         <Icon as={torch ? FlashlightOff : Flashlight} size={18} className="text-white" />
       </Pressable>

@@ -110,6 +110,7 @@ export function PhoneInput({
         returnKeyType="go"
         aria-invalid={invalid}
         accessibilityLabel="Phone number"
+        testID="phone-number"
       />
     </View>
   );

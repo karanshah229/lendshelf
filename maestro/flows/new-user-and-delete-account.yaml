@@ -13,7 +13,8 @@ tags:
 # A fresh account: the name step, and "Use a different number" signs out again.
 - runFlow: ../subflows/as-ravi.yaml
 - runFlow: ../subflows/sign-out.yaml
-- tapOn: "Phone number"
+- tapOn:
+    id: "phone-number"
 - inputText:
     text: "9000000004"
     label: "Type the throwaway number"
@@ -88,9 +89,11 @@ tags:
     element: "Someone else"
     direction: DOWN
 - tapOn: "Someone else"
-- tapOn: "Borrower name"
+- tapOn:
+    id: "borrower-name"
 - inputText: "E2E Throwaway"
-- tapOn: "Borrower phone number"
+- tapOn:
+    id: "borrower-phone"
 - inputText: "9000000004"
 - hideKeyboard
 - tapOn: "Use this person"
@@ -122,7 +125,8 @@ tags:
 - extendedWaitUntil:
     visible: "Delete your account\\?"
     timeout: 10000
-- tapOn: "Type DELETE to confirm"
+- tapOn:
+    id: "delete-confirm"
 - inputText: "DELETE"
 - hideKeyboard
 - tapOn: "Delete everything"

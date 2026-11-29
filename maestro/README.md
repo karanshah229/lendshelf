@@ -96,12 +96,12 @@ They rely on this existing data:
 
 ### If a run stops half-way
 
-A locked phone or a crash can leave a turn unfinished. `npm run e2e` always signs Ravi back in afterwards; the data needs a look:
+A locked phone or a crash can leave a turn unfinished. `npm run e2e` always signs Ravi back in afterwards, and before the full suite it runs [reset.yaml](reset.yaml), which undoes the Library and Reading / wishlist items below whenever they are there (skip it with `--no-reset`; run it alone with `npm run e2e -- maestro/reset.yaml`). The rest still needs a look by hand:
 
 - **Loan flows:** open Loans as Ravi and as Asha (and Meera for competing requests). Close anything the flow opened: Got it back / Not collected for loans, Decline or Cancel request for requests. Asha's back-watch on The Alchemist clears itself when it is returned.
-- **Library:** delete any Hidden copy of Atomic Habits on Ravi's shelf and the "E2E Shelf" / "E2E Shelf 2" collection.
+- **Library (reset.yaml):** delete any Hidden copy of Atomic Habits on Ravi's shelf and the "E2E Shelf" / "E2E Shelf 2" collection. A leftover copy also hides the Wishlist button on that book, so the wishlist flow fails too.
 - **Reviews:** delete Ravi's review of Atomic Habits.
-- **Reading / wishlist:** Remove from Read and On wishlist on Atomic Habits as Ravi.
+- **Reading / wishlist (reset.yaml):** Remove from Read and On wishlist on Atomic Habits as Ravi.
 - **Profile:** Ravi's pickup note is "Indiranagar, weekday evenings after 7".
 - **Delete account:** if the throwaway (04) still exists, sign in as 04 and delete it; mark The Hobbit back as Ravi.
 
@@ -201,7 +201,7 @@ Maestro prints the failing step and the debug folder, which has a screenshot and
 
 ## Writing flows
 
-- Select by visible text or screen-reader label (`accessibilityLabel`); the app has no `testID`s. Text selectors are regular expressions that must match the whole text and ignore case, so "Pickup note" also matches the heading "PICKUP NOTE". Escape `?`, `(` and `+` as `\\?` inside double quotes, or match around them with `.*`.
+- Select by visible text or screen-reader label (`accessibilityLabel`). Text fields that Android names only by their placeholder have a `testID` (`id: "phone-number"`, `ask-note`, `borrower-name`, `borrower-phone`, `delete-confirm`); switches are matched by their row text plus `checked: true/false`. Text selectors are regular expressions that must match the whole text and ignore case, so "Pickup note" also matches the heading "PICKUP NOTE". Escape `?`, `(` and `+` as `\\?` inside double quotes, or match around them with `.*`.
 - Row and card labels are often "Title, detail" (`"Contacts, .*"`, `"Atomic Habits, .*"`); a bare title can also match a search box that holds the same text.
 - The app uses curly apostrophes (`’`): write `I’m reading this`, not `I'm`.
 - A dialog over a page with a button of the same name: wait for the dialog, then tap with `index: 1` (the page's button comes first). `below:` and `above:` compare tops, so they can pick the page's button.

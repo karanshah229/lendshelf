@@ -1,3 +1,4 @@
+import { fieldAccessibilityLabel } from '@/components/ui/field-label';
 import { useShownValue } from '@/components/ui/shown-value';
 import { cn } from '@/lib/utils';
 import { Platform, TextInput } from 'react-native';
@@ -38,6 +39,7 @@ function Input({
       )}
       accessibilityHint={errorText || undefined}
       {...props}
+      accessibilityLabel={fieldAccessibilityLabel(props)}
       value={shown.value}
       onChangeText={shown.onChangeText}
     />

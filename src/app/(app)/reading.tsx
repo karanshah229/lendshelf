@@ -9,7 +9,7 @@ import { ScreenHeader } from '@/components/screen-header';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
-import { Switch } from '@/components/ui/switch';
+import { SwitchIndicator } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { useMyProfile, useUid } from '@/hooks/use-auth';
 import { useMyReadings } from '@/hooks/use-readings';
@@ -143,7 +143,7 @@ export default function ReadingScreen() {
                 importantForAccessibility="no-hide-descendants"
                 aria-hidden
               >
-                <Switch checked={shared} onCheckedChange={(on) => void toggleShare(on)} />
+                <SwitchIndicator checked={shared} />
               </View>
             )}
           </Pressable>

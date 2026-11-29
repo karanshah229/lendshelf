@@ -116,7 +116,7 @@ export function DeleteAccountButton() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="min-h-11"
+                            className="min-h-12"
                             accessibilityLabel={`Tell ${first(name)} on WhatsApp`}
                             onPress={() =>
                               void openWhatsApp(
@@ -163,7 +163,7 @@ export function DeleteAccountButton() {
                 <Text className="text-sm">Export your books and loan history first.</Text>
                 <Button
                   variant="outline"
-                  className="min-h-11 self-start"
+                  className="min-h-12 self-start"
                   accessibilityLabel="Export your books and loan history"
                   onPress={() => {
                     setOpen(false);
@@ -207,6 +207,7 @@ export function DeleteAccountButton() {
                 autoCorrect={false}
                 editable={!deleting}
                 accessibilityLabel={`Type ${DELETE_CONFIRMATION} to confirm`}
+                testID="delete-confirm"
               />
             </View>
             <AlertDialogFooter>

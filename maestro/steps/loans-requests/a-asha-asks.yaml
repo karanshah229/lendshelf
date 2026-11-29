@@ -15,7 +15,8 @@ appId: com.lendshelf.app
     visible: "Ravi Menon gets a request in LendShelf.*"
     timeout: 10000
 - assertVisible: "Pickup: .*"
-- tapOn: "Note to the owner"
+- tapOn:
+    id: "ask-note"
 - inputText: "E2E note, weekend pick-up"
 - hideKeyboard
 - tapOn: "Send request"

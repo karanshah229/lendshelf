@@ -578,7 +578,7 @@ function Primary({
   const compact = useContext(Compact);
   return (
     <Button
-      className={cn('min-w-28 flex-1', compact ? 'min-h-10' : 'min-h-11')}
+      className={cn('min-w-28 flex-1', compact ? 'min-h-12' : 'min-h-12')}
       onPress={onPress}
       disabled={busy}
       hitSlop={HIT}
@@ -611,7 +611,7 @@ function Secondary({
   return (
     <Button
       variant="outline"
-      className={cn('min-w-28 flex-1', compact ? 'min-h-10' : 'min-h-11')}
+      className={cn('min-w-28 flex-1', compact ? 'min-h-12' : 'min-h-12')}
       onPress={onPress}
       disabled={busy}
       hitSlop={HIT}
@@ -631,12 +631,11 @@ function IconAction({
   label: string;
   onPress(): void;
 }) {
-  const compact = useContext(Compact);
   return (
     <Button
       variant="ghost"
       size="icon"
-      className={compact ? 'h-10 w-11' : 'h-11 w-11'}
+      className="h-12 w-12"
       onPress={onPress}
       accessibilityLabel={label}
       hitSlop={HIT}
@@ -705,12 +704,12 @@ function RequestChooser({
                     </Text>
                   </Pressable>
                   <View className="flex-row gap-2">
-                    <Button className="min-h-11 flex-1" onPress={() => onLend(l)} hitSlop={HIT}>
+                    <Button className="min-h-12 flex-1" onPress={() => onLend(l)} hitSlop={HIT}>
                       <Text>Lend to {first(name)}</Text>
                     </Button>
                     <Button
                       variant="outline"
-                      className="min-h-11"
+                      className="min-h-12"
                       onPress={() => onDecline(l)}
                       hitSlop={HIT}
                       accessibilityLabel={`Decline ${first(name)}’s request`}
@@ -725,7 +724,7 @@ function RequestChooser({
           {loans.length > 1 ? (
             <Button
               variant="ghost"
-              className="min-h-11 self-center"
+              className="min-h-12 self-center"
               onPress={() => onDeclineAll(loans)}
               hitSlop={HIT}
             >

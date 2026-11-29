@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 import * as SwitchPrimitives from '@rn-primitives/switch';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 
 function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitives.Root>) {
   return (
@@ -34,4 +34,32 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
   );
 }
 
-export { Switch };
+export { Switch, SwitchIndicator };
+
+/**
+ * The look of a Switch with nothing to press: for rows that are themselves the switch
+ * (`accessibilityRole="switch"` on the row). A real Switch inside such a row was still a
+ * separate 32 × 18 dp control to Android's accessibility checks.
+ */
+function SwitchIndicator({ checked, disabled }: { checked: boolean; disabled?: boolean }) {
+  return (
+    <View
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      className={cn(
+        'h-[1.15rem] w-8 shrink-0 flex-row items-center rounded-full border border-transparent shadow-sm shadow-black/5',
+        checked ? 'bg-primary' : 'bg-neutral-500',
+        disabled && 'opacity-50'
+      )}
+    >
+      <View
+        className={cn(
+          'size-4 rounded-full bg-background',
+          checked
+            ? 'translate-x-3.5 dark:bg-primary-foreground'
+            : 'translate-x-0 dark:bg-foreground'
+        )}
+      />
+    </View>
+  );
+}

@@ -125,7 +125,7 @@ export default function LoanScreen() {
       >
         <Button
           variant="outline"
-          className="min-h-11"
+          className="min-h-12"
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         >
           <Text>Back</Text>
@@ -321,7 +321,7 @@ function LoanDetails({ loan, focusReview }: { loan: L; focusReview: boolean }) {
             <Button
               variant="outline"
               size="icon"
-              className="h-11 w-11"
+              className="h-12 w-12"
               onPress={() => whatsapp(messageText())}
               accessibilityLabel={`Message ${first(name)} on WhatsApp`}
             >

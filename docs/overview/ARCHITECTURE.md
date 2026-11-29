@@ -334,7 +334,7 @@ Backend tests start their own emulator with `--project demo-lendshelf`, so they 
 
 The project uses Continuous Native Generation: `android/` comes from `npx expo prebuild` and is not committed. Notes from README "Android build":
 
-- The SDK's default CMake 3.22.1 ships ninja 1.10, which fails on react-native-reanimated's long paths. Point `cmake.dir` in `android/local.properties` at Visual Studio's newer CMake after every `prebuild --clean`.
+- The SDK's default CMake 3.22.1 ships ninja 1.10, which fails on react-native-reanimated's long paths. Point `cmake.dir` in `android/local.properties` at Visual Studio's newer CMake after every `prebuild --clean`. Visual Studio keeps its ninja (1.13) in a separate `CMake\Ninja` folder that Gradle doesn't look in, so also put that folder first on `PATH` for the build. Otherwise a native module that has to rebuild from scratch (for example react-native-worklets) still picks up the SDK's ninja and fails with `ninja: error: mkdir(...)`. If that happened once, delete that module's `android/.cxx` folder so it is configured again.
 - Set `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=...` to avoid "Unable to establish loopback connection" under the 8.3 temp path.
 - Keep `APP_ENV` set for both prebuild and Gradle; re-run prebuild when switching environment, since it copies that environment's `google-services.json`.
 - Build `-PreactNativeArchitectures=arm64-v8a` for phones. A cold build takes 30+ minutes.

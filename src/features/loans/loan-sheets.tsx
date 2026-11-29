@@ -31,7 +31,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Icon } from '@/components/ui/icon';
-import { Switch } from '@/components/ui/switch';
+import { SwitchIndicator } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { DueDateDialog } from '@/features/loans/due-date-dialog';
 import { dueDateParam } from '@/features/loans/due-dates';
@@ -564,7 +564,7 @@ export function useLoanSheets() {
             <Pressable
               onPress={() => useDismissedStore.getState().dismiss(PICKUP_PROMPT_KEY)}
               accessibilityRole="button"
-              className="min-h-11 justify-center self-start"
+              className="min-h-12 justify-center self-start"
             >
               <Text className="text-sm text-muted-foreground underline">Don’t ask again</Text>
             </Pressable>
@@ -717,7 +717,7 @@ function DeclineDialog({
                   accessibilityRole="radio"
                   accessibilityState={{ checked: selected, disabled: busy }}
                   className={cn(
-                    'min-h-11 justify-center rounded-lg border px-3.5 py-2',
+                    'min-h-12 justify-center rounded-lg border px-3.5 py-2',
                     selected
                       ? 'border-primary bg-primary'
                       : 'border-border bg-background active:bg-accent dark:bg-input/30'
@@ -743,7 +743,7 @@ function DeclineDialog({
               accessibilityLabel="Also stop lending this copy"
               accessibilityState={{ checked: stopLending }}
               aria-checked={stopLending}
-              className="min-h-11 flex-row items-center gap-3 rounded-lg px-1"
+              className="min-h-12 flex-row items-center gap-3 rounded-lg px-1"
             >
               {/* The whole row is the switch: the visual Switch takes no presses of its own. */}
               <View
@@ -751,7 +751,7 @@ function DeclineDialog({
                 importantForAccessibility="no-hide-descendants"
                 aria-hidden
               >
-                <Switch checked={stopLending} onCheckedChange={setStopLending} disabled={busy} />
+                <SwitchIndicator checked={stopLending} disabled={busy} />
               </View>
               <Text className="flex-1 text-sm">Also stop lending this copy</Text>
             </Pressable>

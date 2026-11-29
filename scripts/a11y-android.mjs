@@ -18,7 +18,7 @@
  * a11y-report/android-<date>.md and .json. Exits with 1 when there is any error-level finding.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
@@ -35,68 +35,92 @@ const device = take('--device') ?? process.env.ANDROID_SERIAL;
 const manualAt = args.indexOf('--manual');
 const manual = manualAt >= 0;
 if (manual) args.splice(manualAt, 1);
+// --report-only a.log,b.log: no phone, just build the report from saved LendShelfA11y logs.
+const reportOnly = take('--report-only');
 
 const adbArgs = (...rest) => (device ? ['-s', device, ...rest] : rest);
 const adb = (...rest) => spawnSync('adb', adbArgs(...rest), { encoding: 'utf8' });
-
-const devices = adb('get-state');
-if (devices.status !== 0) {
-  console.error('No phone found over adb (or more than one: pass --device <serial>).');
-  process.exit(2);
-}
-
-takePhoneLock('accessibility audit');
-process.env.LENDSHELF_PHONE_LOCK_HELD = '1';
 
 const outDir = join(root, 'a11y-report');
 mkdirSync(outDir, { recursive: true });
 const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);
 const rawPath = join(outDir, `android-${stamp}.log`);
-
-adb('logcat', '-c');
-adb('shell', 'setprop', 'debug.lendshelf.a11y', '1');
-// The switch is read when a screen opens: restart the app so the first screen counts too.
-adb('shell', 'am', 'force-stop', 'com.lendshelf.app');
-
-const raw = createWriteStream(rawPath);
-const logcat = spawn('adb', adbArgs('logcat', '-v', 'raw', '-s', 'LendShelfA11y:I'), {
-  stdio: ['ignore', 'pipe', 'inherit'],
-});
-logcat.stdout.pipe(raw);
-
-const stop = () => {
-  adb('shell', 'setprop', 'debug.lendshelf.a11y', '0');
-  logcat.kill();
-};
-process.on('SIGINT', () => {
-  stop();
-  process.exit(130);
-});
-
+let rawPaths = [rawPath];
 let flowsStatus = 0;
-if (manual) {
-  adb('shell', 'monkey', '-p', 'com.lendshelf.app', '-c', 'android.intent.category.LAUNCHER', '1');
-  console.log('Audit is on. Use the app on the phone; press Enter here when done.');
-  await new Promise((done) => createInterface({ input: process.stdin }).once('line', done));
-} else {
-  const e2e = spawnSync(
-    process.execPath,
-    [join(root, 'scripts', 'e2e.mjs'), ...(device ? ['--device', device] : []), ...args],
-    { stdio: 'inherit', env: process.env }
-  );
-  flowsStatus = e2e.status ?? 1;
-}
 
-// Give the last screen time to settle and log.
-await new Promise((r) => setTimeout(r, 2500));
-stop();
-await new Promise((r) => raw.end(r));
+if (reportOnly) {
+  rawPaths = reportOnly.split(',');
+} else {
+  const devices = adb('get-state');
+  if (devices.status !== 0) {
+    console.error('No phone found over adb (or more than one: pass --device <serial>).');
+    process.exit(2);
+  }
+
+  takePhoneLock('accessibility audit');
+  process.env.LENDSHELF_PHONE_LOCK_HELD = '1';
+
+  adb('logcat', '-c');
+  adb('shell', 'setprop', 'debug.lendshelf.a11y', '1');
+  // The switch is read when a screen opens: restart the app so the first screen counts too.
+  adb('shell', 'am', 'force-stop', 'com.lendshelf.app');
+
+  const raw = createWriteStream(rawPath);
+  const logcat = spawn('adb', adbArgs('logcat', '-v', 'raw', '-s', 'LendShelfA11y:I'), {
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  logcat.stdout.pipe(raw);
+
+  const stop = () => {
+    adb('shell', 'setprop', 'debug.lendshelf.a11y', '0');
+    logcat.kill();
+  };
+  process.on('SIGINT', () => {
+    stop();
+    process.exit(130);
+  });
+
+  if (manual) {
+    adb(
+      'shell',
+      'monkey',
+      '-p',
+      'com.lendshelf.app',
+      '-c',
+      'android.intent.category.LAUNCHER',
+      '1'
+    );
+    console.log('Audit is on. Use the app on the phone; press Enter here when done.');
+    await new Promise((done) => createInterface({ input: process.stdin }).once('line', done));
+  } else {
+    // Not spawnSync: blocking here would also stop the log capture above, and the phone's small
+    // log buffer would drop findings before they were saved.
+    flowsStatus = await new Promise((done) => {
+      const e2e = spawn(
+        process.execPath,
+        [join(root, 'scripts', 'e2e.mjs'), ...(device ? ['--device', device] : []), ...args],
+        { stdio: 'inherit', env: process.env }
+      );
+      e2e.on('close', (code) => done(code ?? 1));
+      e2e.on('error', () => done(1));
+    });
+  }
+
+  // Give the last screen time to settle and log.
+  await new Promise((r) => setTimeout(r, 2500));
+  stop();
+  await new Promise((r) => raw.end(r));
+}
 
 // --- Report -----------------------------------------------------------------------------------
 const findings = new Map();
+const setAside = new Map();
 let started = false;
 const errors = [];
-for (const line of readFileSync(rawPath, 'utf8').split(/\r?\n/)) {
+const lines = rawPaths.flatMap((p) =>
+  existsSync(p) ? readFileSync(p, 'utf8').split(/\r?\n/) : []
+);
+for (const line of lines) {
   if (!line.startsWith('{')) continue;
   let j;
   try {
@@ -107,6 +131,22 @@ for (const line of readFileSync(rawPath, 'utf8').split(/\r?\n/)) {
   if (j.event === 'start') started = true;
   if (j.event === 'error') errors.push(j.message);
   if (j.event !== 'finding') continue;
+  // Set aside what a screen-reader user never meets, as Accessibility Scanner effectively does:
+  // elements hidden from accessibility (the screen behind an open dialog), and contrast
+  // estimates for disabled controls (exempt in WCAG) or text only partly on screen.
+  const contrast = /Contrast/.test(j.check);
+  const why =
+    j.important === false
+      ? 'hidden from screen readers'
+      : contrast && j.enabled === false
+        ? 'disabled control'
+        : contrast && /partially visible/.test(j.message)
+          ? 'partly off screen'
+          : null;
+  if (why) {
+    setAside.set(why, (setAside.get(why) ?? 0) + 1);
+    continue;
+  }
   const key = [j.check, j.resultId, j.resourceName, j.className, j.contentDescription, j.text].join(
     '|'
   );
@@ -151,9 +191,15 @@ const md = [
   `# Android accessibility audit, ${stamp}`,
   '',
   `Engine: Google Accessibility Test Framework (Accessibility Scanner's checks), preset LATEST.`,
-  `Run: ${manual ? 'manual' : `Maestro flows ${args.length ? args.join(' ') : '(all)'}`}; flows exit code ${flowsStatus}.`,
+  `Run: ${reportOnly ? `from saved logs ${reportOnly}` : manual ? 'manual' : `Maestro flows ${args.length ? args.join(' ') : '(all)'}`}; flows exit code ${flowsStatus}.`,
   '',
   `${list.filter((f) => f.type === 'ERROR').length} errors, ${list.filter((f) => f.type === 'WARNING').length} warnings (unique).`,
+  ...(setAside.size
+    ? [
+        '',
+        `Set aside (not counted): ${[...setAside.entries()].map(([k, n]) => `${n} ${k}`).join(', ')}.`,
+      ]
+    : []),
   '',
   '## By check',
   '',

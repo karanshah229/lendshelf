@@ -183,6 +183,7 @@ export function AskDialog({
             maxLength={MESSAGE_LIMIT}
             editable={!sending}
             accessibilityLabel="Note to the owner"
+            testID="ask-note"
           />
           {note.length > MESSAGE_LIMIT - 100 ? (
             <Text className="self-end text-xs text-muted-foreground">

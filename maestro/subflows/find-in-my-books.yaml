@@ -1,0 +1,23 @@
+# Opens My books with no filter and searches it. Param: QUERY.
+appId: com.lendshelf.app
+---
+- runFlow: to-tabs.yaml
+- tapOn: "My books"
+- runFlow:
+    when:
+      visible: "Clear search"
+    commands:
+      - tapOn: "Clear search"
+- runFlow:
+    when:
+      visible: "Clear search"
+    commands:
+      - tapOn: "Clear search"
+- tapOn:
+    text: "All"
+    below: "Search your books"
+- tapOn: "Search your books"
+- inputText: ${QUERY}
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 3000

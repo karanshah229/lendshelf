@@ -204,7 +204,7 @@ export function ManualPanel({
               {Platform.OS !== 'web' ? (
                 <Pressable
                   onPress={() => void pick('camera')}
-                  className="size-11 items-center justify-center rounded-full border border-border active:bg-accent"
+                  className="size-12 items-center justify-center rounded-full border border-border active:bg-accent"
                   accessibilityRole="button"
                   accessibilityLabel="Take a cover photo"
                   // A real 44 dp box: a hitSlop past the row's edge never gets touches on Android.
@@ -216,7 +216,7 @@ export function ManualPanel({
               {photo ? (
                 <Pressable
                   onPress={() => setPhoto(null)}
-                  className="size-11 items-center justify-center rounded-full border border-border active:bg-accent"
+                  className="size-12 items-center justify-center rounded-full border border-border active:bg-accent"
                   accessibilityRole="button"
                   accessibilityLabel="Remove cover photo"
                   hitSlop={2}

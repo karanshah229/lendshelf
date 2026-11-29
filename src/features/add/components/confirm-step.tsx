@@ -229,7 +229,7 @@ export function ConfirmStep({
             {shelvesLoading ? (
               <ActivityIndicator className="self-start" />
             ) : (
-              <View className="-my-2 flex-row flex-wrap gap-2 py-2">
+              <View className="-my-2 flex-row flex-wrap gap-x-2">
                 {shelves.map((s) => (
                   <Chip
                     key={s.id}
@@ -307,7 +307,7 @@ export function ConfirmStep({
           onPress={() => setShowDetails((v) => !v)}
           accessibilityRole="button"
           accessibilityState={{ expanded: showDetails }}
-          className="min-h-11 flex-row items-center gap-2"
+          className="min-h-12 flex-row items-center gap-2"
         >
           <Icon
             as={showDetails ? ChevronUp : ChevronDown}
@@ -321,7 +321,7 @@ export function ConfirmStep({
         {showDetails ? (
           <>
             <Section title="Format" hint="Optional">
-              <View className="-my-2 flex-row flex-wrap gap-2 py-2">
+              <View className="-my-2 flex-row flex-wrap gap-x-2">
                 {FORMATS.map((f) => (
                   <Chip
                     key={f.value}
@@ -338,10 +338,9 @@ export function ConfirmStep({
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerClassName="gap-2"
-                // Vertical padding keeps the chips' 48 dp touch area inside the scroll view, which
-                // drops touches outside its bounds on Android (WCAG 2.5.5).
+                // Chips are 48 dp tall around a 32 dp pill; -my-2 keeps the old spacing.
                 className="-mx-4 -my-2"
-                contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8 }}
+                contentContainerStyle={{ paddingHorizontal: 16 }}
                 keyboardShouldPersistTaps="handled"
               >
                 {batch ? (

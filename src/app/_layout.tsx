@@ -52,12 +52,9 @@ export default function RootLayout() {
             // log "Couldn't load entering/exiting animation" for every toast (QA B23).
             animation={WEB_TOAST_ANIMATION}
             // No richColors: its tinted titles are 3.1 to 4.4:1 in the light theme; the icon keeps
-            // the colour cue. Every toast can be closed, and action buttons reach 48 dp (WCAG).
-            closeButton
-            toastOptions={{
-              actionButtonStyle: { minHeight: 48, justifyContent: 'center' },
-              closeButtonStyle: { minWidth: 48, minHeight: 48 },
-            }}
+            // the colour cue. Action buttons reach 48 dp; every toast gets a named close button
+            // from lib/toast.ts (WCAG).
+            toastOptions={{ actionButtonStyle: { minHeight: 48, justifyContent: 'center' } }}
             theme={isDark ? 'dark' : 'light'}
             duration={3500}
           />

@@ -263,7 +263,7 @@ function ManualBorrower({
         <Text className="text-sm font-semibold">Someone else</Text>
         <Pressable
           onPress={onCancel}
-          className="-my-2 size-11 items-center justify-center rounded-full active:bg-accent"
+          className="-my-2 size-12 items-center justify-center rounded-full active:bg-accent"
           // A real 44 dp box (negative margin keeps the row height): a hitSlop past the 32 dp
           // row never got touches on Android (WCAG 2.5.5).
           hitSlop={2}
@@ -286,6 +286,7 @@ function ManualBorrower({
           maxLength={70}
           className={cn(error.name && 'border-destructive')}
           accessibilityLabel="Borrower name"
+          testID="borrower-name"
           errorText={error.name}
         />
         <FieldError className="text-xs">{error.name}</FieldError>
@@ -302,6 +303,7 @@ function ManualBorrower({
           onSubmitEditing={submit}
           className={cn(error.phone && 'border-destructive')}
           accessibilityLabel="Borrower phone number"
+          testID="borrower-phone"
           errorText={error.phone}
         />
         <FieldError className="text-xs">{error.phone}</FieldError>

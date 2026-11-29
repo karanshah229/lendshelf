@@ -87,7 +87,7 @@ export default function PickCopyScreen() {
           }
         >
           {q.trim() ? null : (
-            <Button className="min-h-11" onPress={() => router.replace('/add')}>
+            <Button className="min-h-12" onPress={() => router.replace('/add')}>
               <Text>Add books</Text>
             </Button>
           )}

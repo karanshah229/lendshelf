@@ -118,7 +118,7 @@ export function SetupCard({
           <Button
             variant="ghost"
             size="icon"
-            className="h-11 w-11"
+            className="h-12 w-12"
             onPress={() => useDismissedStore.getState().dismiss(SETUP_DISMISS_KEY)}
             accessibilityLabel="Dismiss setup"
           >

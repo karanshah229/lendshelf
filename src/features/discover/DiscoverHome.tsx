@@ -90,7 +90,7 @@ function RequestReceipts({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="min-h-11"
+                    className="min-h-12"
                     onPress={() =>
                       void openWhatsApp(phone, requestFollowUpMessage(greet, target.title))
                     }
@@ -102,7 +102,7 @@ function RequestReceipts({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="min-h-11"
+                  className="min-h-12"
                   onPress={() => router.push({ pathname: '/loan/[loanId]', params: { loanId } })}
                 >
                   <Text>Open request</Text>
@@ -112,7 +112,7 @@ function RequestReceipts({
             <Button
               variant="ghost"
               size="icon"
-              className="h-11 w-11"
+              className="h-12 w-12"
               onPress={() => onDismiss(loanId)}
               accessibilityLabel={`Hide the receipt for ${target.title}`}
             >

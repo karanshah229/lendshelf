@@ -322,7 +322,7 @@ export default function ContactsScreen() {
           <Button
             variant="outline"
             size="sm"
-            className="min-h-11"
+            className="min-h-12"
             disabled={syncing}
             onPress={() => void runSync()}
           >
@@ -462,7 +462,7 @@ function ManualContacts() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-11 w-11"
+                  className="h-12 w-12"
                   accessibilityLabel={`Remove ${c.name}`}
                   onPress={() => useContactsStore.getState().removeManualContact(c.phone)}
                 >

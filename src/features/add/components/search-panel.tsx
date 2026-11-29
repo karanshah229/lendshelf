@@ -60,9 +60,8 @@ export function SearchPanel({
           {text ? (
             <Pressable
               onPress={() => setText('')}
-              className="absolute right-0.5 size-10 items-center justify-center rounded-full active:bg-accent"
+              className="absolute right-0 size-12 items-center justify-center rounded-full active:bg-accent"
               // 40 dp circle, 48 dp touch target (F8), inside the 48 dp box above.
-              hitSlop={4}
               accessibilityRole="button"
               accessibilityLabel="Clear search"
             >
@@ -141,7 +140,7 @@ export function SearchPanel({
             ))}
             <Pressable
               onPress={() => onManual({ title: search.query })}
-              className="mx-2 mt-3 flex-row items-center justify-center gap-2 rounded-lg border border-dashed border-border p-3 active:bg-accent"
+              className="mx-2 mt-3 min-h-12 flex-row items-center justify-center gap-2 rounded-lg border border-dashed border-border p-3 active:bg-accent"
               accessibilityRole="button"
             >
               <Icon as={PenLine} size={16} className="text-muted-foreground" />
@@ -217,7 +216,9 @@ export function ResultRow({
 
 function ResultsSkeleton() {
   return (
-    <View className="gap-3 px-2 pt-1">
+    // One spoken "Searching" for the placeholders; without it the results area had nothing a
+    // screen reader could say (Accessibility Scanner, SpeakableTextPresentCheck).
+    <View className="gap-3 px-2 pt-1" accessible accessibilityLabel="Searching">
       {[0, 1, 2, 3, 4].map((i) => (
         <View key={i} className="flex-row items-center gap-3">
           <Skeleton className="aspect-[2/3] w-14 rounded-md" />

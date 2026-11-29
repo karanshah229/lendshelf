@@ -92,7 +92,7 @@ export default function LoansScreen() {
       right={
         <Button
           variant="outline"
-          className="min-h-11"
+          className="min-h-12"
           onPress={() => router.push('/pick-copy')}
           accessibilityLabel="Lend a book"
         >
@@ -147,7 +147,7 @@ export default function LoansScreen() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="min-h-11"
+                        className="min-h-12"
                         disabled={sheets.busyId === l.id}
                         onPress={() => sheets.confirm('gotItBack', l)}
                         accessibilityLabel={`Got ${l.title} back`}
@@ -184,7 +184,7 @@ export default function LoansScreen() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="min-h-11"
+                          className="min-h-12"
                           onPress={() =>
                             void openWhatsApp(
                               phone,
@@ -445,7 +445,7 @@ function HistorySection({ loans, uid, name }: { loans: L[]; uid: string; name(l:
           {filtered.length > shown ? (
             <Button
               variant="ghost"
-              className="min-h-11"
+              className="min-h-12"
               onPress={() => setShown((n) => n + HISTORY_PAGE)}
             >
               <Text>Show more</Text>

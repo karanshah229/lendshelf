@@ -6,7 +6,8 @@ appId: com.lendshelf.app
 - extendedWaitUntil:
     visible: "Welcome to LendShelf"
     timeout: 30000
-- tapOn: "Phone number"
+- tapOn:
+    id: "phone-number"
 - eraseText
 - inputText:
     text: ${PHONE}

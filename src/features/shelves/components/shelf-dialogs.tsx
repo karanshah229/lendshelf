@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
+import { SwitchIndicator } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { Chip } from '@/features/library/components/chip';
 import { cleanShelfName, validateShelfName } from '@/features/shelves/logic';
@@ -118,7 +118,7 @@ export function ShelfFormDialog({
             </View>
             {/* The whole row is the switch (WCAG 2.5.5, 4.1.2): the Switch takes no presses. */}
             <View pointerEvents="none" importantForAccessibility="no-hide-descendants" aria-hidden>
-              <Switch checked={isPublic} onCheckedChange={setIsPublic} />
+              <SwitchIndicator checked={isPublic} />
             </View>
           </Pressable>
         ) : null}

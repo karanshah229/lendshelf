@@ -192,7 +192,7 @@ export default function PersonScreen() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="absolute right-0.5 rounded-full"
+                      className="absolute right-0 rounded-full"
                       onPress={() => setQuery('')}
                       accessibilityLabel="Clear search"
                     >

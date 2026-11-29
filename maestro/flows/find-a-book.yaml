@@ -45,7 +45,9 @@ tags:
 - hideKeyboard
 - tapOn: "Clear search"
 
-# Search tab: the same search, one tap away from any tab.
+# Search tab: the same search, one tap away from any tab. Clear search leaves the keyboard up,
+# and its search key is also called "Search": close it so the tab is what gets tapped.
+- hideKeyboard
 - tapOn: "Search"
 - extendedWaitUntil:
     visible: "Find a book"
@@ -58,6 +60,7 @@ tags:
 - assertVisible: "Available from Asha Rao"
 - hideKeyboard
 - tapOn: "Clear search"
+- hideKeyboard
 - assertVisible: "Find a book"
 - tapOn: "Home"
 

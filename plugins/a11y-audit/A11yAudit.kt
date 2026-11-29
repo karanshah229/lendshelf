@@ -146,7 +146,11 @@ object A11yAudit : Application.ActivityLifecycleCallbacks {
               .put("text", el?.text?.toString())
               .put("contentDescription", el?.contentDescription?.toString())
               .put("resourceName", el?.resourceName)
-              .put("bounds", bounds?.let { "${it.left},${it.top},${it.right},${it.bottom}" }),
+              .put("bounds", bounds?.let { "${it.left},${it.top},${it.right},${it.bottom}" })
+              // Lets the report set aside what TalkBack can't reach (e.g. the screen behind an
+              // open dialog), disabled controls, and text only partly on screen.
+              .put("important", el?.isImportantForAccessibility ?: true)
+              .put("enabled", el?.isEnabled ?: true),
           )
         }
       }

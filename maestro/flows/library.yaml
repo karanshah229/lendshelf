@@ -159,13 +159,22 @@ tags:
     visible: "E2E Shelf"
     timeout: 15000
 - assertVisible: "0 books · Shared"
-- tapOn: "Share E2E Shelf with contacts, on"
+# The share row is a switch, matched by its label and checked state.
+- tapOn:
+    text: "Share E2E Shelf with contacts"
+    checked: true
 - extendedWaitUntil:
-    visible: "Share E2E Shelf with contacts, off"
+    visible:
+      text: "Share E2E Shelf with contacts"
+      checked: false
     timeout: 15000
-- tapOn: "Share E2E Shelf with contacts, off"
+- tapOn:
+    text: "Share E2E Shelf with contacts"
+    checked: false
 - extendedWaitUntil:
-    visible: "Share E2E Shelf with contacts, on"
+    visible:
+      text: "Share E2E Shelf with contacts"
+      checked: true
     timeout: 15000
 - tapOn: "Move E2E Shelf up"
 - tapOn: "Move E2E Shelf down"
