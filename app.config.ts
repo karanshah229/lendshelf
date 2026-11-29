@@ -129,6 +129,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     '@react-native-firebase/app',
+    // On-device accessibility audit, only with LENDSHELF_A11Y_AUDIT=1 (scripts/a11y-android.mjs).
+    './plugins/with-a11y-audit.js',
     '@react-native-firebase/auth',
     [
       'expo-build-properties',

@@ -14,6 +14,9 @@
  * from the git-ignored firebase-config/TEST-NUMBERS.md. They are handed to Maestro as -e values
  * and never printed by this script.
  *
+ * The phone is shared with other projects: this takes ../.phone-lock first (scripts/phone-lock.mjs)
+ * and stops if another project holds it.
+ *
  * After the flows, pass or fail, maestro/finish.yaml signs Ravi (+91 90000 00002) back in, so
  * the phone is left as the flows expect to find it.
  */
@@ -22,6 +25,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { takePhoneLock } from './phone-lock.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const isWindows = process.platform === 'win32';
@@ -89,6 +94,8 @@ if (missing.length) {
   );
   process.exit(1);
 }
+
+if (process.env.LENDSHELF_PHONE_LOCK_HELD !== '1') takePhoneLock('maestro e2e flows');
 
 // A locked phone fails every flow half-way through, leaving loans open; stop before starting.
 const adbArgs = [...(device ? ['-s', device] : []), 'shell', 'dumpsys', 'window'];

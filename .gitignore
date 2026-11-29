@@ -59,3 +59,6 @@ coverage/
 
 # Firebase service-account keys (FCM V1 for EAS): never commit them
 *-firebase-adminsdk-*.json
+
+# Accessibility audit reports (npm run a11y:android, npm run a11y:web)
+/a11y-report

@@ -18,7 +18,9 @@
     "deploy:dev": "npm --prefix functions run deploy:dev",
     "deploy:dev:dry-run": "npm --prefix functions run deploy:dev:dry-run",
     "deploy:prod": "npm --prefix functions run deploy:prod",
-    "deploy:prod:dry-run": "npm --prefix functions run deploy:prod:dry-run"
+    "deploy:prod:dry-run": "npm --prefix functions run deploy:prod:dry-run",
+    "a11y:android": "node scripts/a11y-android.mjs",
+    "a11y:web": "node scripts/a11y-web.mjs"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -83,6 +85,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "cross-env": "^10.1.0",
@@ -90,6 +93,7 @@
     "eslint-config-expo": "^58.0.4",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.15",
+    "playwright-core": "^1.49.1",
     "prettier-plugin-tailwindcss": "^0.6.14",
     "tailwindcss": "^3.4.19",
     "typescript": "~6.0.3"

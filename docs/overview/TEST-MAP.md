@@ -47,6 +47,17 @@ flowchart LR
 - **Maestro UI flows** tap through the installed release app by visible text and screen-reader labels ([maestro/README.md](../../maestro/README.md)). Two-person flows run on one phone: each person's turn starts with an `as-<user>` subflow that signs out and in as that dev account. Every flow undoes what it changes (loans end declined, cancelled, not collected or returned; added copies, collections, reviews, wishlist entries, reading marks, the pickup note and the theme are put back), and relies on a little existing dev data listed in the README. The long dialog label is checked by width (tuned for the Pixel 6a), because a clipped label still reports its full text. Full run on 2026-11-28 on the Pixel 6a (CLI 2.12.1): see Latest results.
 - **There is no CI.** The repository has no `.github` workflow; the checks are run by hand.
 
+### Accessibility audits
+
+Two repeatable audits; neither needs anyone to judge results while it runs. Reports go to the git-ignored `a11y-report/` folder.
+
+| Command | Engine | Covers | Needs |
+|---|---|---|---|
+| `npm run a11y:android` | Google Accessibility Test Framework, the checks behind the Accessibility Scanner app (preset LATEST: touch target size, labels, text and image contrast, duplicate labels, editable fields, and more) | Every screen the Maestro flows reach: it runs `npm run e2e` with the audit on. `--manual` audits while you use the app; a flow file or `--include-tags` narrows it | An APK built after `LENDSHELF_A11Y_AUDIT=1 APP_ENV=dev npx expo prebuild -p android --no-install` (see [plugins/with-a11y-audit.js](../../plugins/with-a11y-audit.js); keep `android/local.properties`). The audit stays off until the script sets `debug.lendshelf.a11y=1`. Store builds never include it |
+| `npm run a11y:web` | axe-core, WCAG 2.1 A and AA rules | Sign-in screens, every tab, the main secondary screens, the first Book, Copy and Person pages, the Edit profile and Delete account dialogs | `npm run dev:web` running; the Chrome on this computer. Firebase shows a reCAPTCHA challenge to automated browsers, so past the Welcome screen it needs `--headed` and a person to answer it |
+
+Both exit with 1 on any error-level finding, so they can gate a release. Both scripts, and `npm run e2e`, take the shared phone lock `../.phone-lock` first ([scripts/phone-lock.mjs](../../scripts/phone-lock.mjs)).
+
 ### Latest results
 
 Run on 2026-11-27 for this document, on a clean working tree at `de15c0b`.
