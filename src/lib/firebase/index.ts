@@ -16,7 +16,7 @@ import { getFirestore } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { getDownloadURL, getStorage, ref as storageRef, uploadBytes } from 'firebase/storage';
 
-import { FUNCTIONS_REGION, requireWebFirebaseConfig } from './config';
+import { APP_ENV, FUNCTIONS_REGION, requireWebFirebaseConfig } from './config';
 import type { AuthUser, CallableFn, PhoneSignIn, Unsubscribe } from './types';
 
 export type { AuthUser, CallableFn, PhoneSignIn, Unsubscribe } from './types';
@@ -76,8 +76,25 @@ function freshRecaptchaVerifier(): RecaptchaVerifier {
   return recaptcha;
 }
 
+/**
+ * True only for the automated web checks (`npm run a11y:web`): a dev build on localhost whose
+ * browser the script has flagged. Firebase's invisible reCAPTCHA challenges an automated browser,
+ * and Firebase can skip app verification for its fictional test numbers only (real numbers then
+ * fail), so a person signing in on localhost is not affected.
+ */
+function automatedTestSignIn(): boolean {
+  if (APP_ENV !== 'dev' || typeof window === 'undefined') return false;
+  if (!['localhost', '127.0.0.1'].includes(window.location.hostname)) return false;
+  try {
+    return window.localStorage.getItem('lendshelf.testSignIn') === '1';
+  } catch {
+    return false;
+  }
+}
+
 /** Sends an SMS code to `phone` (E.164). Resolve the returned handle with the code. */
 export async function startPhoneSignIn(phone: string): Promise<PhoneSignIn> {
+  if (automatedTestSignIn()) auth.settings.appVerificationDisabledForTesting = true;
   const confirmation = await signInWithPhoneNumber(auth, phone, freshRecaptchaVerifier());
   return {
     async confirm(code: string) {

@@ -164,7 +164,11 @@ export function ListRow({
  * Skeletons say nothing to a screen reader on their own, so each group is one focusable
  * "Loading" element (WCAG 4.1.3).
  */
-const LOADING = { accessible: true, accessibilityLabel: 'Loading' } as const;
+const LOADING = {
+  accessible: true,
+  accessibilityRole: 'progressbar',
+  accessibilityLabel: 'Loading',
+} as const;
 
 /** Skeleton rows matching BookRow. */
 export function BookRowSkeletons({ count = 3 }: { count?: number }) {

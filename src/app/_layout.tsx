@@ -100,7 +100,7 @@ function RootNavigator() {
   if (loading) {
     return (
       <View className="flex-1 items-center justify-center bg-background">
-        <ActivityIndicator />
+        <ActivityIndicator accessibilityLabel="Loading" />
       </View>
     );
   }

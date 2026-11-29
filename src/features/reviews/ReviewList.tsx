@@ -158,7 +158,12 @@ export function ReviewList({ workId, reviews, className }: ReviewListProps) {
       />
       {loading && !count ? (
         // Skeletons say nothing to a screen reader on their own (WCAG 4.1.3).
-        <Card className="gap-3 px-4 py-4" accessible accessibilityLabel="Loading reviews">
+        <Card
+          className="gap-3 px-4 py-4"
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel="Loading reviews"
+        >
           <Skeleton className="h-6 w-24" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-2/3" />

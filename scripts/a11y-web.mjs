@@ -7,9 +7,10 @@
  *   npm run a11y:web -- --url http://localhost:8082 --user 2
  *
  * Uses the Chrome installed on this computer (Playwright's `chrome` channel; nothing is
- * downloaded). Scans the sign-in screens, every tab, the main secondary screens, the first book,
- * copy and person pages linked from Home, and the Edit profile and Delete account dialogs
- * (closed again with Cancel). The sign-in code for +91 90000 0000<user> comes from CODE_<user>
+ * downloaded). Scans the sign-in screens, every tab, the main secondary screens, a book page from
+ * the search results, a copy on it and that copy's owner, and the Edit profile and Delete account
+ * dialogs (closed again with Cancel). A dev build on localhost skips reCAPTCHA for the test numbers
+ * because the script flags the browser (src/lib/firebase/index.ts). The sign-in code for +91 90000 0000<user> comes from CODE_<user>
  * or the git-ignored firebase-config/TEST-NUMBERS.md and is never printed.
  *
  * Writes a11y-report/web-<date>.md and .json; exits with 1 when axe reports any violation.
@@ -56,6 +57,14 @@ const context = await browser.newContext({
   viewport: { width: 412, height: 915 },
   deviceScaleFactor: 2,
 });
+// Tells a dev build on localhost to skip reCAPTCHA for the test numbers (src/lib/firebase/index.ts).
+await context.addInitScript(() => {
+  try {
+    localStorage.setItem('lendshelf.testSignIn', '1');
+  } catch {
+    // Storage blocked: sign-in falls back to reCAPTCHA (use --headed).
+  }
+});
 const page = await context.newPage();
 let stoppedEarly = null;
 
@@ -85,7 +94,7 @@ try {
   await page.getByText('Send code', { exact: true }).click();
   await text('Enter the code').waitFor({ timeout: 120000 });
   await scan('Enter the code');
-  await page.getByLabel('6-digit code').fill(signInCode);
+  await page.getByPlaceholder('6-digit code').fill(signInCode);
 
   // A fresh browser is a new device: get through the contacts step.
   await page
@@ -120,29 +129,55 @@ try {
 
   // Search with a query (circle results and the catalogue).
   await go('/search', 'Search tab');
-  await page.getByPlaceholder('Does anyone have…?').fill('the');
+  const searchBox = page.getByPlaceholder('Does anyone have…?');
+  await searchBox.fill('the');
   await scan('Search results');
+  // A seeded book another person owns (maestro/README.md, test data): Asha's Atomic Habits.
+  await searchBox.fill('Atomic Habits');
+  await page
+    .getByText('In your circle')
+    .first()
+    .waitFor({ timeout: 30000 })
+    .catch(() => {});
 
-  // Detail pages linked from Home.
-  await go('/', 'Home');
-  for (const [prefix, name] of [
-    ['/book/', 'Book page'],
-    ['/copy/', 'Copy page'],
-    ['/person/', 'Person page'],
-  ]) {
-    const href = await page
-      .locator(`a[href^="${prefix}"]`)
-      .first()
-      .getAttribute('href')
-      .catch(() => null);
-    if (href) await go(href, name);
-    else console.log(`${name}: no link on Home, skipped`);
-    if (href) await go('/', 'Home');
+  // Detail pages, reached the way a person does (the rows are buttons, not links): a search
+  // result, a copy on its book page, then that copy's owner.
+  async function open(target, url, name) {
+    try {
+      // Screens visited earlier stay in the page, hidden: click only what is on screen.
+      await target.and(page.locator('*:visible')).first().click({ timeout: 15000 });
+      await page.waitForURL(url, { timeout: 30000 });
+      await scan(name);
+      return true;
+    } catch (e) {
+      const shot = `web-skipped-${name.toLowerCase().replace(/\W+/g, '-')}.png`;
+      mkdirSync(join(root, 'a11y-report'), { recursive: true });
+      await page.screenshot({ path: join(root, 'a11y-report', shot) }).catch(() => {});
+      console.log(`${name}: skipped (${e.message.split('\n')[0]}); see a11y-report/${shot}`);
+      return false;
+    }
   }
+  // The circle result is a button that starts with the title.
+  const bookResult = page.getByRole('button').filter({ hasText: /^Atomic Habits/ });
+  (await open(bookResult, /\/book\//, 'Book page')) &&
+    (await open(
+      page
+        .getByRole('button', { name: /’s copy/ })
+        .or(page.getByRole('button', { name: /^Your copy/ })),
+      /\/copy\//,
+      'Copy page'
+    )) &&
+    (await open(
+      // The owner row: its subtitle is the pickup note or See their other books.
+      page.getByRole('button').filter({ hasText: /See their other books|Pickup:/ }),
+      /\/person\//,
+      'Person page'
+    ));
 
   // Dialogs: open, scan, Cancel.
   await go('/me', 'Me');
-  await page.getByText('Edit profile', { exact: true }).first().click();
+  // The button shows Edit; Edit profile is its accessible name.
+  await page.getByRole('button', { name: 'Edit profile' }).first().click();
   await scan('Edit profile dialog');
   await page.getByText('Cancel', { exact: true }).last().click();
   await page.getByText('Delete account', { exact: true }).last().click();
@@ -151,6 +186,11 @@ try {
 } catch (e) {
   stoppedEarly = e.message.split('\n')[0];
   console.error(`Stopped early: ${stoppedEarly}`);
+  mkdirSync(join(root, 'a11y-report'), { recursive: true });
+  await page
+    .screenshot({ path: join(root, 'a11y-report', 'web-stopped.png') })
+    .then(() => console.error('Screenshot: a11y-report/web-stopped.png'))
+    .catch(() => {});
   const challenge = await Promise.race([
     page.locator('iframe[title*="challenge" i]').count(),
     new Promise((r) => setTimeout(() => r(0), 5000)),

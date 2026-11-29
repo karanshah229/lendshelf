@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cn } from '@/lib/utils';
@@ -14,6 +14,11 @@ export interface ScreenProps {
   keyboard?: boolean;
   /** Pad the bottom safe area (default true; tabs already handle it). */
   safeBottom?: boolean;
+  /**
+   * Web: let the keyboard focus the scroll view, for text-only screens with nothing else to tab
+   * to (WCAG 2.1.1, axe scrollable-region-focusable).
+   */
+  focusableScroll?: boolean;
   /** Classes for the content container. */
   className?: string;
 }
@@ -25,6 +30,7 @@ export function Screen({
   scroll = true,
   keyboard = false,
   safeBottom = true,
+  focusableScroll = false,
   className,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
@@ -36,6 +42,7 @@ export function Screen({
       contentContainerClassName={cn('px-4 py-4', className)}
       contentContainerStyle={{ paddingBottom: bottom + 24 }}
       keyboardShouldPersistTaps="handled"
+      {...(Platform.OS === 'web' && focusableScroll ? { tabIndex: 0 as const } : null)}
     >
       {children}
     </ScrollView>

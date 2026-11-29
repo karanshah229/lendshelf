@@ -125,7 +125,7 @@ App code imports only `@/lib/firebase`. Metro picks the file by platform extensi
 | Platform | File | SDK |
 |---|---|---|
 | Android, iOS | [index.native.ts](../../src/lib/firebase/index.native.ts) | React Native Firebase v27 (`@react-native-firebase/*`), config from `google-services.json` / `GoogleService-Info.plist` |
-| Web (development only) | [index.ts](../../src/lib/firebase/index.ts) | Firebase JS SDK, config from `firebase-config/<env>/web.json` passed through `extra.firebaseWeb`; invisible reCAPTCHA for phone sign-in |
+| Web (development only) | [index.ts](../../src/lib/firebase/index.ts) | Firebase JS SDK, config from `firebase-config/<env>/web.json` passed through `extra.firebaseWeb`; invisible reCAPTCHA for phone sign-in, skipped only for the automated web checks (dev build, localhost, test numbers) |
 
 Both files export the same names. [surface-check.ts](../../src/lib/firebase/surface-check.ts) makes `npm run typecheck` fail if they drift. The same `.web.ts` pattern covers contacts, push, notification routing, sharing and the barcode camera.
 

@@ -24,6 +24,9 @@ function ToggleGroup({
         variant === 'outline' && 'shadow-sm shadow-black/5',
         className
       )}
+      {...(Platform.OS === 'web' && props.type === 'single'
+        ? { role: 'radiogroup' as const }
+        : null)}
       {...props}
     >
       <ToggleGroupContext.Provider value={{ variant, size }}>
@@ -57,7 +60,7 @@ function ToggleGroupItem({
     isLast?: boolean;
   }) {
   const context = useToggleGroupContext();
-  const { value } = ToggleGroupPrimitive.useRootContext();
+  const { value, type } = ToggleGroupPrimitive.useRootContext();
   // The selected item is filled (primary, 17.9:1), not `bg-accent` (1.1:1 to the page), so which
   // one is on can be seen (WCAG 1.4.11), like the chips.
   const selected = ToggleGroupPrimitive.utils.getIsSelected(value, props.value);
@@ -90,6 +93,9 @@ function ToggleGroupItem({
             }),
             className
           )}
+          // On the web the primitive marks single-choice items aria-checked but role=button (axe
+          // aria-allowed-attr); native already uses radio.
+          {...(Platform.OS === 'web' && type === 'single' ? { role: 'radio' as const } : null)}
           {...props}
         >
           {children}

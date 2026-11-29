@@ -56,7 +56,7 @@ function Bullet({ children }: { children: ReactNode }) {
 /** Plain-English privacy policy (matches SPEC §1 and §3). */
 export default function PrivacyScreen() {
   return (
-    <Screen header={<ScreenHeader title="Privacy policy" />} className="gap-4">
+    <Screen header={<ScreenHeader title="Privacy policy" />} className="gap-4" focusableScroll>
       <View className="gap-2 px-1">
         <Text className="text-2xl font-bold tracking-tight">Your data on LendShelf</Text>
         <P>

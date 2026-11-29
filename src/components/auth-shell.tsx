@@ -47,7 +47,15 @@ export function AuthShell({
         {step ? (
           <View
             className="mb-6 flex-row gap-1.5"
-            accessibilityLabel={`Step ${step.current} of ${step.total}`}
+            // A label needs a role on the web (axe aria-prohibited-attr): this is a step meter.
+            accessibilityRole="progressbar"
+            accessibilityLabel="Sign-in steps"
+            accessibilityValue={{
+              min: 1,
+              max: step.total,
+              now: step.current,
+              text: `Step ${step.current} of ${step.total}`,
+            }}
           >
             {Array.from({ length: step.total }, (_, i) => (
               <View

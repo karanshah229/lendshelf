@@ -218,7 +218,12 @@ function ResultsSkeleton() {
   return (
     // One spoken "Searching" for the placeholders; without it the results area had nothing a
     // screen reader could say (Accessibility Scanner, SpeakableTextPresentCheck).
-    <View className="gap-3 px-2 pt-1" accessible accessibilityLabel="Searching">
+    <View
+      className="gap-3 px-2 pt-1"
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Searching"
+    >
       {[0, 1, 2, 3, 4].map((i) => (
         <View key={i} className="flex-row items-center gap-3">
           <Skeleton className="aspect-[2/3] w-14 rounded-md" />

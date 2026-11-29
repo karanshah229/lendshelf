@@ -47,9 +47,21 @@ function SelectTrigger({
   children?: React.ReactNode;
   size?: 'default' | 'sm';
 }) {
+  // Web: the primitive renders a role=button (and drops any role passed in) but keeps Radix's
+  // combobox-only aria-autocomplete, which a button may not carry (axe aria-allowed-attr).
+  const triggerRef = React.useCallback(
+    (node: React.ComponentRef<typeof SelectPrimitive.Trigger> | null) => {
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+      if (Platform.OS === 'web' && node) {
+        (node as unknown as HTMLElement).removeAttribute?.('aria-autocomplete');
+      }
+    },
+    [ref]
+  );
   return (
     <SelectPrimitive.Trigger
-      ref={ref}
+      ref={triggerRef}
       className={cn(
         'flex min-h-12 flex-row items-center justify-between gap-2 rounded-md border border-input bg-background px-3 py-2 shadow-sm shadow-black/5 dark:bg-input/30 dark:active:bg-input/50 sm:min-h-9',
         Platform.select({

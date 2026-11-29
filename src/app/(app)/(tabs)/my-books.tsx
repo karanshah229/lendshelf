@@ -197,7 +197,12 @@ function emptyDescription(filter: QuickFilter): string {
 function LibrarySkeleton({ columns }: { columns: number }) {
   return (
     // Skeletons say nothing to a screen reader on their own (WCAG 4.1.3).
-    <View className="gap-4 px-4 pt-1" accessible accessibilityLabel="Loading your books">
+    <View
+      className="gap-4 px-4 pt-1"
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Loading your books"
+    >
       <View className="flex-row gap-2">
         {[64, 96, 80].map((w) => (
           <Skeleton key={w} className="h-8 rounded-full" style={{ width: w }} />

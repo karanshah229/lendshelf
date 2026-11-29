@@ -67,3 +67,15 @@
     --chart-5: 340 75% 55%;
   }
 }
+
+/*
+ * Web only: the preflight colours an empty field's own text gray-400 (2.5:1, axe color-contrast),
+ * and its selector outranks `text-foreground`. The placeholder itself keeps react-native-web's
+ * placeholderTextColor (muted-foreground, 4.5:1 or more).
+ */
+@layer base {
+  input:placeholder-shown,
+  textarea:placeholder-shown {
+    color: hsl(var(--foreground));
+  }
+}

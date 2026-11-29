@@ -107,7 +107,12 @@ export default function LoansScreen() {
   if (loading) {
     body = (
       // Skeletons say nothing to a screen reader on their own (WCAG 4.1.3).
-      <View className="gap-3" accessible accessibilityLabel="Loading your loans">
+      <View
+        className="gap-3"
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel="Loading your loans"
+      >
         {[0, 1, 2].map((i) => (
           <Skeleton key={i} className="h-28 w-full rounded-xl" />
         ))}
