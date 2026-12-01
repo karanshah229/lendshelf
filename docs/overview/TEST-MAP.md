@@ -79,6 +79,8 @@ Re-run on 2026-11-29 after the Search tab and the WCAG 2.1 AA fixes: `npm test` 
 
 Re-run on 2026-12-01 after the Home redesign and the Browse tab: `npm test` 47 suites, 469 tests; typecheck and lint exit 0; `npm run a11y:web` 0 violations on 22 screens.
 
+Re-run on 2026-12-01 after the Lend screen Got it back (G13): `npm test` 48 suites, 471 tests (lent-out is new); typecheck and lint exit 0. The Lend screen for a copy that is out was checked on web with Playwright (Got it back, then lend again) and axe (WCAG 2.1 A and AA): 0 violations.
+
 Maestro, 2026-11-28, Pixel 6a (Android 17), Maestro CLI 2.12.1, release APK against `lendshelf-dev`: the full `npm run e2e` run took 82 minutes (13 flows, 81 min, plus signing Ravi back in). 12 flows passed. Reviews failed only because it expected Meera to have no reviews of Atomic Habits, and dev has one of hers. The check was fixed and Reviews passed when run again on its own. Longest flows: Loans - lend and return 13m 44s, Loans - requests 12m 37s, Loans - competing requests 12m 24s.
 
 ## Test inventory
@@ -109,6 +111,7 @@ Counts are tests per file as reported by the runners (Jest and Vitest JSON outpu
 | [home.test.ts](../../src/features/home/__tests__/home.test.ts) | 9 | Home Needs-you slice (1 card), the summary line under it, status text, setup card | F1, F5, F6 |
 | [invite-text.test.ts](../../src/features/invite/__tests__/invite-text.test.ts) | 5 | Invite message | F1, F13 |
 | [lend.test.ts](../../src/features/lend/__tests__/lend.test.ts) | 12 | Lend due presets, calendar, borrower options, lent message | F7 |
+| [lent-out.test.ts](../../src/features/lend/__tests__/lent-out.test.ts) | 4 | Lend screen copy for a copy that is out ("Already with `<name>`", says it's back, loading) | F7 |
 | [filter.test.ts](../../src/features/library/__tests__/filter.test.ts) | 6 | My books filters, counts, owner status | F9 |
 | [buckets.test.ts](../../src/features/loans/__tests__/buckets.test.ts) | 16 | Loans ledger, history filter, row lines, expiry labels | F3 to F7 |
 | [due-dates.test.ts](../../src/features/loans/__tests__/due-dates.test.ts) | 15 | Accept and extend chips, clamping, hints | F4, F5 |
