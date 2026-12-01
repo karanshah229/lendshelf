@@ -39,7 +39,7 @@ Cloud Functions in [functions/src/index.ts](../../functions/src/index.ts) (19 in
 | Circle search ("Does anyone have…?") with edition grouping | F2 | Home | [search.ts](../../src/lib/search.ts), [availability.ts](../../src/features/wishlist/availability.ts) | none (on device) | done | Copies under different catalogue records with the same title and first author show as "n editions". Subtitle variants are not merged. |
 | Catalogue fallback search | F2, F11 | Home | [CatalogueResults.tsx](../../src/features/discover/CatalogueResults.tsx), [catalogue.ts](../../src/features/discover/catalogue.ts), [use-catalogue-search.ts](../../src/features/discover/use-catalogue-search.ts) | Open Library from the device; `resolveBook` on tap; `works`, `isbnIndex` | done | Heart adds to the wishlist. |
 | Book page with "Who has it" first, other editions merged | F2 | `/book/[workId]` | [book/[workId].tsx](<../../src/app/(app)/book/[workId].tsx>), [CircleCopiesList.tsx](../../src/features/book/CircleCopiesList.tsx), [circle-copies.ts](../../src/features/book/circle-copies.ts) | reads `works`, `items`, `reviews` | done | Wishlist toggle hidden when I own a copy. |
-| Person page | F2 | `/person/[uid]` | [person/[uid].tsx](<../../src/app/(app)/person/[uid].tsx>), [group-by-shelf.ts](../../src/features/person/group-by-shelf.ts) | reads `shelves`, `items`, `profiles`, `links` | partly | "Nudge `<name>`" for someone who shares nothing (UX-FLOWS E2) not built. |
+| Person page | F2 | `/person/[uid]` | [person/[uid].tsx](<../../src/app/(app)/person/[uid].tsx>), [group-by-shelf.ts](../../src/features/person/group-by-shelf.ts) | reads `shelves`, `items`, `profiles`, `links` | done | Someone who shares nothing gets **Nudge `<name>`** (UX-FLOWS E2): opens WhatsApp to them with "Hi `<first name>`! Add a few books on LendShelf? …" ([whatsapp.ts](../../src/lib/whatsapp.ts) `addBooksMessage`). |
 | Copy page, viewer side | F2, F3 | `/copy/[itemId]` | [copy/[itemId].tsx](<../../src/app/(app)/copy/[itemId].tsx>), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [copy-actions.ts](../../src/features/copy/copy-actions.ts) | reads `items`, `profiles`, `loans`, `watches` | done | Viewers still see the ISBN (UX-FLOWS G15 backlog). |
 | "This copy isn't shared any more" fallback | F2, F9 | `/copy/[itemId]` | [copy/[itemId].tsx](<../../src/app/(app)/copy/[itemId].tsx>) | none | done | Verified live on two phones (S8). |
 | Home status strip | F5, F6 | Home | [status-strip.tsx](../../src/features/home/status-strip.tsx), [home.ts](../../src/features/home/home.ts) | reads `loans` | done | |
@@ -136,7 +136,6 @@ Cloud Functions in [functions/src/index.ts](../../functions/src/index.ts) (19 in
 | Spec item | Where in the spec | What the code does instead |
 |---|---|---|
 | "Welcome back. Re-check your contacts on this phone" for a returning user | E1 edge cases | The normal Find your people screen. |
-| "Nudge `<name>`" on a Person page of someone who shares nothing | E2 edge cases | "No shared books yet" with no button. |
 | Invite download link | E2, H1 | "Ask me for the app link" until `EXPO_PUBLIC_INVITE_URL` is set. |
 | Ask disabled with "You're offline" | E3, E4 failure exits | A toast after the call fails. |
 | Viewer Edition card collapsed, no ISBN | D4 Copy page viewer, G15 | Format, language and ISBN shown to everyone. |

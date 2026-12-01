@@ -112,3 +112,11 @@ export function borrowerGreetName(
   if (profileName?.trim()) return profileName;
   return loan.requestedAt ? loan.borrowerName : null;
 }
+
+/**
+ * Me → someone in my circle who shares no books yet (UX E2: "Nudge Zoya" on their Person page).
+ * Greets them by profile first name; null greets with "Hi!".
+ */
+export function addBooksMessage(profileName: string | null | undefined): string {
+  return `${greeting(profileName)} Add a few books on LendShelf? I'd love to see what you'd lend.`;
+}

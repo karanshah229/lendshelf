@@ -250,7 +250,7 @@ flowchart TD
 | Copy becomes hidden or private while open | The Copy page switches to "This copy isn't shared any more" with **See other copies of this book** and **Go back**. |
 | Copy gets lent while open | Live update to "Lent"; Ask becomes **Notify me when it's back**. |
 | Person not in my contacts | "Not in your contacts" + **Sync contacts**. |
-| Person shares nothing | "No shared books yet · `<name>` hasn't shared any books with contacts yet." The spec's "Nudge `<name>`" button (UX-FLOWS E2) was not built. |
+| Person shares nothing | "No shared books yet · `<name>` hasn't shared any books with contacts yet." + **Nudge `<name>`** (WhatsApp green), which opens WhatsApp to them with "Hi `<first name>`! Add a few books on LendShelf? I'd love to see what you'd lend." Nothing is sent unless the user sends it in WhatsApp. |
 | Circle data fails to load | "Couldn't search your circle" / "Couldn't load your circle's books" with retry. |
 | Catalogue outage | "The book catalogue isn't responding right now. Try again in a moment, or add the book by hand." |
 | Circle empty | Home shows the setup card or the empty-circle copy instead of a feed; search still reaches the catalogue. |
