@@ -79,7 +79,9 @@ function SheetContent({
             // 16 px (not rounded-2xl) so the corners are 16 dp on native, where rem is 14 px.
             'w-full shrink rounded-t-[16px] border-x border-t border-border bg-background shadow-lg shadow-black/10',
             Platform.select({
-              web: 'max-h-[90%] duration-200 animate-in slide-in-from-bottom-full',
+              // vh, not %: the % resolved against the sheet's own wrapper (as tall as the sheet),
+              // so the body always scrolled by a tenth of its height.
+              web: 'max-h-[90vh] duration-200 animate-in slide-in-from-bottom-full',
             }),
             className
           )}

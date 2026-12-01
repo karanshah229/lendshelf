@@ -31,6 +31,8 @@ const take = (flag, fallback) => {
 const base = take('--url', 'http://localhost:8081').replace(/\/$/, '');
 const user = take('--user', '2');
 const headed = args.includes('--headed');
+// --shots <dir>: also save a screenshot of every scanned screen there.
+const shots = take('--shots', '');
 
 function code(n) {
   if (process.env[`CODE_${n}`]) return process.env[`CODE_${n}`];
@@ -78,6 +80,11 @@ async function scan(name) {
   const r = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   results.push({ name, url: page.url().replace(base, ''), violations: r.violations });
   console.log(`${name}: ${r.violations.length} rule(s) violated`);
+  if (shots) {
+    mkdirSync(shots, { recursive: true });
+    const file = `${String(results.length).padStart(2, '0')}-${name.toLowerCase().replace(/W+/g, '-')}.png`;
+    await page.screenshot({ path: join(shots, file) }).catch(() => {});
+  }
 }
 
 async function go(path, name) {
@@ -116,6 +123,10 @@ try {
     ['/search', 'Search tab'],
     ['/my-books', 'My books'],
     ['/loans', 'Loans'],
+    ['/loan-history', 'Loan history'],
+    ['/browse/available', 'Available now list'],
+    ['/browse/new', 'New this week list'],
+    ['/browse/popular', 'Popular list'],
     ['/me', 'Me'],
     ['/wishlist', 'Wishlist'],
     ['/shelves', 'Collections'],
@@ -125,6 +136,26 @@ try {
     ['/privacy', 'Privacy policy'],
   ]) {
     await go(path, name);
+  }
+
+  // The Ask sheet, opened from the Available now list. Nothing is sent: Escape closes it.
+  await go('/browse/available', 'Available now list');
+  try {
+    await page
+      .getByRole('button', { name: /^Ask/ })
+      .and(page.locator('*:visible'))
+      .first()
+      .click({ timeout: 15000 });
+    // Home's hidden "Available to borrow" heading is still in the page: wait for a visible title.
+    await page
+      .getByText(/^Ask .+ to borrow$/)
+      .and(page.locator('*:visible'))
+      .first()
+      .waitFor({ timeout: 15000 });
+    await scan('Ask sheet');
+    await page.keyboard.press('Escape');
+  } catch (e) {
+    console.log(`Ask sheet: skipped (${e.message.split('\n')[0]})`);
   }
 
   // Search with a query (circle results and the catalogue).
@@ -196,7 +227,10 @@ try {
       break;
     }
     await page.getByRole('button', { name: 'Next' }).click();
-    await page.getByRole('dialog').getByText(`${i + 1} of ${total}`).waitFor({ timeout: 15000 });
+    await page
+      .getByRole('dialog')
+      .getByText(`${i + 1} of ${total}`)
+      .waitFor({ timeout: 15000 });
   }
 } catch (e) {
   stoppedEarly = e.message.split('\n')[0];
