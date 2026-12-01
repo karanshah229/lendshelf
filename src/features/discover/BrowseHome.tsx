@@ -1,68 +1,37 @@
 /**
- * The Browse tab while nothing is typed in its search box (redesign of Dec 2026): your circle
- * (avatars and + Invite), then one full list picked with chips: Available now, New this week or
- * Popular. Home shows capped rows of the first two; "See all" there opens this tab on that list.
+ * The Browse tab while nothing is typed in its search box (Dec 2026 page structure): a summary of
+ * your circle. Your circle (avatars and + Invite), then three headed sections, each capped:
+ * Available now (6, with Ask), New this week (6) and Popular in your circle (5 rows, hidden below
+ * POPULAR_MIN_ENTRIES). "See all ›" opens the full list on /browse/<list>, with search and filters.
  */
-import { BookOpen, Sparkles, TrendingUp } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { BookOpen } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { BookRow } from '@/components/book-row';
 import { EmptyState, LoadErrorState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { useUid } from '@/hooks/use-auth';
-import { useLinks } from '@/hooks/use-links';
 import type { Item, WithId } from '@/types/model';
 
-import { circleCopiesForBook, summarizeCircleCopies } from '@/features/book/circle-copies';
-import { AskDialog, type AskTarget } from '@/features/copy/AskDialog';
+import { AskDialog } from '@/features/copy/AskDialog';
 import {
-  BROWSE_FILTERS,
-  setBrowseFilter,
-  useBrowseFilter,
-  type BrowseFilter,
-} from '@/features/discover/browse-filter';
+  BROWSE_LIST_TITLES,
+  BROWSE_POPULAR_PREVIEW_MAX,
+  BROWSE_PREVIEW_MAX,
+} from '@/features/discover/browse-list';
 import { CircleRow } from '@/features/discover/CircleRow';
+import { CoverRow } from '@/features/discover/CoverRow';
+import { openBrowseList } from '@/features/discover/open-browse-list';
 import {
-  availableToBorrow,
-  countByOwner,
-  newThisWeek,
-  POPULAR_MIN_ENTRIES,
-  popularInCircle,
-} from '@/features/discover/highlights';
+  type PopularEntry,
+  useAskTarget,
+  useBrowseLists,
+} from '@/features/discover/use-browse-lists';
 import { CoverCard } from '@/features/shared/CoverCard';
-import {
-  useBorrowedItemIds,
-  useCircleItems,
-  useNameOf,
-  useRequestedItemIds,
-} from '@/features/shared/hooks';
-import { BookRowSkeletons } from '@/features/shared/ui';
+import { BookRowSkeletons, SectionHeader } from '@/features/shared/ui';
 
-/** Lists on Browse stop here; past that, search is the faster way in. */
-const BROWSE_MAX = 60;
-
-const EMPTY: Record<BrowseFilter, { icon: typeof BookOpen; title: string; body: string }> = {
-  available: {
-    icon: BookOpen,
-    title: 'Nothing free to borrow right now',
-    body: 'Every book in your circle is lent out or yours. Check back soon.',
-  },
-  new: {
-    icon: Sparkles,
-    title: 'Nothing new this week',
-    body: 'Books your circle adds show up here for a week.',
-  },
-  popular: {
-    icon: TrendingUp,
-    title: 'Not enough to rank yet',
-    body: 'Popular shows books several friends own. It fills in as your circle adds more.',
-  },
-};
-
-function BookGrid({
+/** Covers in a 3-column grid, each with the owner's name and an optional Ask (list pages). */
+export function BookGrid({
   items,
   nameOf,
   onAsk,
@@ -102,43 +71,38 @@ function BookGrid({
   );
 }
 
-export function BrowseHome() {
-  const uid = useUid();
-  const filter = useBrowseFilter((s) => s.filter);
-  const { links, loading: linksLoading } = useLinks();
-  const { items, networkItems, loading, error, retry } = useCircleItems();
-  const requestedItemIds = useRequestedItemIds();
-  const borrowedItemIds = useBorrowedItemIds();
-  const nameOf = useNameOf();
-  const [askTarget, setAskTarget] = useState<AskTarget | null>(null);
-  const ask = (item: WithId<Item>) =>
-    setAskTarget({
-      itemId: item.id,
-      title: item.title,
-      coverUrl: item.coverUrl,
-      ownerName: nameOf(item.ownerId),
-      ownerId: item.ownerId,
-    });
-
-  const myItems = useMemo(() => items.filter((i) => i.ownerId === uid), [items, uid]);
-  const counts = useMemo(() => countByOwner(networkItems), [networkItems]);
-  const available = useMemo(
-    () =>
-      availableToBorrow(networkItems, {
-        exclude: myItems,
-        requestedItemIds,
-        borrowedItemIds,
-        limit: BROWSE_MAX,
-      }),
-    [networkItems, myItems, requestedItemIds, borrowedItemIds]
+/** One Popular book: "3 friends have it · 1 available". */
+export function PopularRow({ entry }: { entry: PopularEntry }) {
+  return (
+    <BookRow
+      title={entry.title}
+      authors={entry.authors}
+      coverUrl={entry.copies.find((c) => c.coverUrl)?.coverUrl}
+      href={{ pathname: '/book/[workId]', params: { workId: entry.workId } }}
+      meta={`${entry.ownerCount} friends have it${entry.availableCount ? ` · ${entry.availableCount} available` : ''}`}
+    />
   );
-  const fresh = useMemo(() => newThisWeek(networkItems).slice(0, BROWSE_MAX), [networkItems]);
-  const popular = useMemo(() => {
-    const list = popularInCircle(networkItems, { limit: 20, exclude: myItems });
-    return list.length >= POPULAR_MIN_ENTRIES ? list : [];
-  }, [networkItems, myItems]);
+}
 
-  if (linksLoading || loading) return <BookRowSkeletons count={4} />;
+export function BrowseHome() {
+  const {
+    links,
+    loading,
+    error,
+    retry,
+    items,
+    networkItems,
+    counts,
+    available,
+    fresh,
+    popular,
+    requestedItemIds,
+    borrowedItemIds,
+    nameOf,
+  } = useBrowseLists();
+  const { target, ask, close } = useAskTarget(nameOf);
+
+  if (loading) return <BookRowSkeletons count={4} />;
   if (!links.length) {
     // Home and Contacts walk a new user through finding people; here, just the way there.
     return (
@@ -153,87 +117,75 @@ export function BrowseHome() {
     );
   }
 
-  const count =
-    filter === 'available' ? available.length : filter === 'new' ? fresh.length : popular.length;
-  const empty = EMPTY[filter];
-
   return (
-    <View className="gap-6">
+    <View className="gap-8">
       <CircleRow links={links} counts={counts} />
-
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        size="sm"
-        value={filter}
-        onValueChange={(v) => v && setBrowseFilter(v as BrowseFilter)}
-        className="w-full"
-        accessibilityLabel="Which books to show"
-      >
-        {BROWSE_FILTERS.map((f, i) => (
-          <ToggleGroupItem
-            key={f.value}
-            value={f.value}
-            aria-label={f.label}
-            isFirst={i === 0}
-            isLast={i === BROWSE_FILTERS.length - 1}
-            className="min-h-12 flex-1 px-2"
-          >
-            <Text className="text-[13px]">{f.label}</Text>
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
 
       {error ? (
         <LoadErrorState
           title={items.length ? 'Some books couldn’t load' : 'Couldn’t load your circle’s books'}
           onRetry={retry}
         />
-      ) : !count ? (
-        <EmptyState icon={empty.icon} title={empty.title} description={empty.body} />
-      ) : filter === 'popular' ? (
-        <View className="gap-1">
-          <Text className="px-1 pb-1 text-xs text-muted-foreground">
-            Books several friends own that you don’t
-          </Text>
-          {popular.map((p) => {
-            const summary = summarizeCircleCopies(
-              circleCopiesForBook(p.workId, null, p.copies, {
-                uid,
-                requestedItemIds,
-                borrowedItemIds,
-              })
-            );
-            return (
-              <BookRow
-                key={p.workId}
-                title={p.title}
-                authors={p.authors}
-                coverUrl={p.copies.find((c) => c.coverUrl)?.coverUrl}
-                href={{ pathname: '/book/[workId]', params: { workId: p.workId } }}
-                meta={`${p.ownerCount} friends have it${summary.availableCount ? ` · ${summary.availableCount} available` : ''}`}
-              />
-            );
-          })}
-        </View>
+      ) : !networkItems.length ? (
+        <EmptyState
+          icon={BookOpen}
+          title="Nothing shared yet"
+          description="People in your circle haven’t shared any books yet. Their books show up here once they do."
+        />
       ) : (
-        <View className="gap-2">
-          <Text className="px-1 text-xs text-muted-foreground">
-            {filter === 'available'
-              ? `${count} ${count === 1 ? 'book' : 'books'} you can ask for now`
-              : `${count} ${count === 1 ? 'book' : 'books'} added in the last 7 days`}
-          </Text>
-          <BookGrid
-            items={filter === 'available' ? available : fresh}
+        <>
+          {available.length ? (
+            <CoverRow
+              title={BROWSE_LIST_TITLES.available}
+              count={available.length}
+              description="Ready now from your circle"
+              items={available}
+              max={BROWSE_PREVIEW_MAX}
+              nameOf={nameOf}
+              onAsk={ask}
+              requestedItemIds={requestedItemIds}
+              borrowedItemIds={borrowedItemIds}
+              onSeeAll={() => openBrowseList('available')}
+            />
+          ) : (
+            <SectionHeader
+              title={BROWSE_LIST_TITLES.available}
+              description="Nothing free to borrow right now. Check back soon."
+              className="mb-0"
+            />
+          )}
+
+          <CoverRow
+            title={BROWSE_LIST_TITLES.new}
+            count={fresh.length}
+            description="Just added by your circle"
+            items={fresh}
+            max={BROWSE_PREVIEW_MAX}
             nameOf={nameOf}
-            onAsk={filter === 'available' ? ask : undefined}
             requestedItemIds={requestedItemIds}
             borrowedItemIds={borrowedItemIds}
+            onSeeAll={() => openBrowseList('new')}
           />
-        </View>
+
+          {popular.length ? (
+            <View>
+              <SectionHeader
+                title={BROWSE_LIST_TITLES.popular}
+                count={popular.length}
+                description="Books several friends own that you don’t"
+                onSeeAll={() => openBrowseList('popular')}
+              />
+              <View className="gap-1">
+                {popular.slice(0, BROWSE_POPULAR_PREVIEW_MAX).map((p) => (
+                  <PopularRow key={p.workId} entry={p} />
+                ))}
+              </View>
+            </View>
+          ) : null}
+        </>
       )}
 
-      <AskDialog target={askTarget} onOpenChange={(open) => !open && setAskTarget(null)} />
+      <AskDialog target={target} onOpenChange={(open) => !open && close()} />
     </View>
   );
 }

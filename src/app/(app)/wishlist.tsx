@@ -20,10 +20,17 @@ import { itemStatus, type Watch, type WithId } from '@/types/model';
 
 import { circleCopiesForBook, summarizeCircleCopies } from '@/features/book/circle-copies';
 import { useCircleItems, useNameOf, useRequestedItemIds } from '@/features/shared/hooks';
+import { ListFilterBar } from '@/features/shared/list-filter-bar';
 import { removeWatch, setWishlisted } from '@/features/shared/mutations';
 import { BookRowSkeletons, SectionHeader } from '@/features/shared/ui';
 import { wishlistAvailability, type Availability } from '@/features/wishlist/availability';
 import { AvailabilityLine } from '@/features/wishlist/AvailabilityLine';
+import {
+  filterWishlist,
+  showWishlistSearch,
+  wishlistFilterOptions,
+  type WishlistFilter,
+} from '@/features/wishlist/filter';
 
 function RemoveButton({ label, onPress }: { label: string; onPress(): Promise<void> }) {
   const [busy, setBusy] = useState(false);
@@ -110,6 +117,28 @@ export default function WishlistScreen() {
     [wishlist, items, uid, requestedItemIds, nameOf]
   );
   const itemsById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
+  const backRows = useMemo(
+    () =>
+      back.map((watch) => {
+        const item = itemsById.get(watch.targetId);
+        return { watch, item, title: watch.title, people: item ? [nameOf(item.ownerId)] : [] };
+      }),
+    [back, itemsById, nameOf]
+  );
+
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<WishlistFilter>('all');
+  const searchable = showWishlistSearch(rows.length + backRows.length);
+  const filterOptions = useMemo(() => wishlistFilterOptions(rows, backRows), [rows, backRows]);
+  const shown = useMemo(
+    () =>
+      searchable ? filterWishlist(rows, backRows, { query, filter }) : { rows, back: backRows },
+    [searchable, rows, backRows, query, filter]
+  );
+  const clearFilters = () => {
+    setQuery('');
+    setFilter('all');
+  };
 
   const removeFromWishlist = async (watch: WithId<Watch>) => {
     await setWishlisted(uid, { workId: watch.workId, title: watch.title }, false);
@@ -144,10 +173,42 @@ export default function WishlistScreen() {
         </EmptyState>
       ) : (
         <View className="w-full max-w-2xl gap-8 self-center">
-          {rows.length ? (
+          {searchable ? (
+            <ListFilterBar<WishlistFilter>
+              className="-mb-4"
+              query={query}
+              onQueryChange={setQuery}
+              placeholder="Search your wishlist"
+              options={filterOptions}
+              selected={filter}
+              onSelect={setFilter}
+              filterLabel="Show wishlist books"
+            />
+          ) : null}
+
+          {searchable && !shown.rows.length && !shown.back.length ? (
+            <EmptyState
+              icon={Search}
+              title="No books match"
+              description={
+                query.trim()
+                  ? 'Try a different title, or a friend’s name.'
+                  : filter === 'available'
+                    ? 'None of your wishlist books are available right now.'
+                    : 'You’re not waiting for any books to come back.'
+              }
+            >
+              <Button variant="outline" onPress={clearFilters}>
+                <Text>{query.trim() ? 'Clear search' : 'Show all'}</Text>
+              </Button>
+            </EmptyState>
+          ) : null}
+
+          {shown.rows.length ? (
             <View>
               <SectionHeader
                 title="Books you want"
+                count={shown.rows.length}
                 description={
                   itemsLoading
                     ? 'Checking your circle…'
@@ -155,7 +216,7 @@ export default function WishlistScreen() {
                 }
               />
               <Card className="gap-0 py-0">
-                {rows.map(({ watch, availability }, i) => (
+                {shown.rows.map(({ watch, availability }, i) => (
                   <View key={watch.id} className={i > 0 ? 'border-t border-border' : undefined}>
                     <WishlistRow
                       watch={watch}
@@ -168,65 +229,63 @@ export default function WishlistScreen() {
             </View>
           ) : null}
 
-          {back.length ? (
+          {shown.back.length ? (
             <View>
               <SectionHeader
                 title="Waiting for it to come back"
+                count={shown.back.length}
                 description="You’ll get a notification when the owner marks it returned"
               />
               <Card className="gap-0 py-0">
-                {back.map((watch, i) => {
-                  const item = itemsById.get(watch.targetId);
-                  return (
-                    <View
-                      key={watch.id}
-                      className={
-                        i > 0
-                          ? 'flex-row items-center border-t border-border pr-2'
-                          : 'flex-row items-center pr-2'
+                {shown.back.map(({ watch, item }, i) => (
+                  <View
+                    key={watch.id}
+                    className={
+                      i > 0
+                        ? 'flex-row items-center border-t border-border pr-2'
+                        : 'flex-row items-center pr-2'
+                    }
+                  >
+                    <Pressable
+                      onPress={() =>
+                        router.push({
+                          pathname: '/copy/[itemId]',
+                          params: { itemId: watch.targetId },
+                        })
                       }
+                      className="flex-1 flex-row items-center gap-3 px-4 py-3 active:bg-accent"
+                      accessibilityRole="button"
                     >
-                      <Pressable
-                        onPress={() =>
-                          router.push({
-                            pathname: '/copy/[itemId]',
-                            params: { itemId: watch.targetId },
-                          })
-                        }
-                        className="flex-1 flex-row items-center gap-3 px-4 py-3 active:bg-accent"
-                        accessibilityRole="button"
-                      >
-                        <View className="size-10 items-center justify-center rounded-full bg-muted">
-                          <Icon as={BellRing} size={18} className="text-muted-foreground" />
-                        </View>
-                        <View className="flex-1 gap-1">
-                          <Text className="font-medium" numberOfLines={1}>
-                            {watch.title}
-                          </Text>
-                          {item ? (
-                            <View className="flex-row flex-wrap items-center gap-1.5">
-                              <Text className="text-xs text-muted-foreground">
-                                {nameOf(item.ownerId)}’s copy
-                              </Text>
-                              <StatusBadge status={itemStatus(item)} />
-                            </View>
-                          ) : (
+                      <View className="size-10 items-center justify-center rounded-full bg-muted">
+                        <Icon as={BellRing} size={18} className="text-muted-foreground" />
+                      </View>
+                      <View className="flex-1 gap-1">
+                        <Text className="font-medium" numberOfLines={1}>
+                          {watch.title}
+                        </Text>
+                        {item ? (
+                          <View className="flex-row flex-wrap items-center gap-1.5">
                             <Text className="text-xs text-muted-foreground">
-                              {itemsLoading ? 'Checking…' : 'No longer shared with you'}
+                              {nameOf(item.ownerId)}’s copy
                             </Text>
-                          )}
-                        </View>
-                      </Pressable>
-                      <RemoveButton
-                        label={`Stop waiting for ${watch.title}`}
-                        onPress={async () => {
-                          await removeWatch(watch.id);
-                          toast.success('You won’t be notified');
-                        }}
-                      />
-                    </View>
-                  );
-                })}
+                            <StatusBadge status={itemStatus(item)} />
+                          </View>
+                        ) : (
+                          <Text className="text-xs text-muted-foreground">
+                            {itemsLoading ? 'Checking…' : 'No longer shared with you'}
+                          </Text>
+                        )}
+                      </View>
+                    </Pressable>
+                    <RemoveButton
+                      label={`Stop waiting for ${watch.title}`}
+                      onPress={async () => {
+                        await removeWatch(watch.id);
+                        toast.success('You won’t be notified');
+                      }}
+                    />
+                  </View>
+                ))}
               </Card>
             </View>
           ) : null}

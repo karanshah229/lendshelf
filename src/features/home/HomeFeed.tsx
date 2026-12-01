@@ -3,14 +3,16 @@
  * that stays the same length however big the circle gets. Each section is capped and hidden when
  * empty, and a book appears in one section only:
  *
- *   From your wishlist (3, See all → Wishlist) → New this week (row of 12, See all → Browse) →
- *   Available to borrow (row of 12 with Ask, See all → Browse) → Your circle is reading (4).
+ *   From your wishlist (3, See all → /wishlist) → New this week (row of 6, See all → /browse/new)
+ *   → Available to borrow (row of 6 with Ask, See all → /browse/available) → Your circle is
+ *   reading (4).
  *
- * The circle row and Popular live on the Browse tab.
+ * "See all ›" shows only when the page it opens has more books than the section. The circle row
+ * and Popular live on the Browse tab.
  */
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { BookRow } from '@/components/book-row';
 import { Button } from '@/components/ui/button';
@@ -19,8 +21,8 @@ import { useWatches } from '@/hooks/use-watches';
 import type { Item, WithId } from '@/types/model';
 
 import { AskDialog, type AskTarget } from '@/features/copy/AskDialog';
-import { openBrowse } from '@/features/discover/browse-filter';
 import { CoverRow, HOME_ROW_MAX } from '@/features/discover/CoverRow';
+import { openBrowseList } from '@/features/discover/open-browse-list';
 import { availableToBorrow, newThisWeek } from '@/features/discover/highlights';
 import { CircleReading } from '@/features/reading/CircleReading';
 import { SectionHeader } from '@/features/shared/ui';
@@ -83,9 +85,22 @@ export function HomeFeed({
         ],
         requestedItemIds,
         borrowedItemIds,
-        limit: HOME_ROW_MAX + 1,
+        limit: HOME_ROW_MAX,
       }),
     [networkItems, fresh, wishlistShown, myItems, requestedItemIds, borrowedItemIds]
+  );
+  // The pages behind "See all" (/browse/new, /browse/available) don't leave out books shown
+  // higher up, so the link shows when the page has more books than the row.
+  const newTotal = useMemo(() => newThisWeek(networkItems).length, [networkItems]);
+  const availableTotal = useMemo(
+    () =>
+      availableToBorrow(networkItems, {
+        exclude: myItems,
+        requestedItemIds,
+        borrowedItemIds,
+        limit: Infinity,
+      }).length,
+    [networkItems, myItems, requestedItemIds, borrowedItemIds]
   );
 
   return (
@@ -94,20 +109,9 @@ export function HomeFeed({
         <View>
           <SectionHeader
             title="From your wishlist"
+            count={fromWishlist.length}
             description="Books you want that a friend can lend now"
-            action={
-              fromWishlist.length > HOME_WISHLIST_MAX ? (
-                <Pressable
-                  onPress={() => router.push('/wishlist')}
-                  accessibilityRole="link"
-                  accessibilityLabel={`See all ${fromWishlist.length} wishlist books you can borrow`}
-                  // 48 dp itself: Android's accessibility check ignores hitSlop.
-                  className="-my-3 min-h-12 min-w-12 items-end justify-center active:opacity-70"
-                >
-                  <Text className="text-sm font-medium text-primary">See all</Text>
-                </Pressable>
-              ) : undefined
-            }
+            onSeeAll={() => router.push('/wishlist')}
           />
           <View className="gap-1">
             {wishlistShown.map((m) => (
@@ -142,19 +146,21 @@ export function HomeFeed({
         title="New this week"
         description="Just added by your circle"
         items={fresh}
+        count={newTotal}
         nameOf={nameOf}
         requestedItemIds={requestedItemIds}
         borrowedItemIds={borrowedItemIds}
-        onSeeAll={() => openBrowse('new')}
+        onSeeAll={() => openBrowseList('new')}
       />
 
       <CoverRow
         title="Available to borrow"
         description="Ready now from your circle"
         items={available}
+        count={availableTotal}
         nameOf={nameOf}
         onAsk={ask}
-        onSeeAll={() => openBrowse('available')}
+        onSeeAll={() => openBrowseList('available')}
       />
 
       <CircleReading uid={uid} nameOf={nameOf} />

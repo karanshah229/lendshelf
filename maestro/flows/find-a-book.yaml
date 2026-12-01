@@ -9,15 +9,40 @@ tags:
 ---
 - runFlow: ../subflows/as-ravi.yaml
 
-# Browse: Your circle with Asha's avatar and book count, and the list chips.
+# Browse: Your circle with Asha's avatar and book count, then the headed sections.
 - tapOn: "Browse"
 - extendedWaitUntil:
     visible: "Your circle"
     timeout: 20000
 - assertVisible: "Asha Rao, .* books"
-- assertVisible: "Available now"
-- tapOn: "Popular"
-- tapOn: "Available now"
+- assertVisible: "[0-9]+ friends? on LendShelf"
+- scrollUntilVisible:
+    element: "Available now"
+    direction: DOWN
+- assertNotVisible: "Which books to show"
+
+# The full Available now page: count line, search box, Ask on each book. "See all" shows only
+# when there are more than 6 books, so open the page by its link.
+- openLink: "lendshelf://browse/available"
+- extendedWaitUntil:
+    visible: "Search by title, author or friend"
+    timeout: 20000
+- assertVisible: ".* you can ask for now"
+- assertVisible: "Ask Asha Rao for .*"
+- tapOn: "Search by title, author or friend"
+- inputText: "zzzz"
+- extendedWaitUntil:
+    visible: "No books match"
+    timeout: 10000
+- tapOn: "Show all"
+- hideKeyboard
+- assertVisible: "Ask Asha Rao for .*"
+# Back to the Browse tab (still selected under the page), at the top for the search box.
+- back
+- runFlow: ../subflows/to-tabs.yaml
+- scrollUntilVisible:
+    element: "Does anyone have…?.*"
+    direction: UP
 
 # Circle match: grouped row with availability.
 - tapOn: "Does anyone have…?.*"
@@ -104,14 +129,23 @@ tags:
 - assertVisible: ".*90000 00001"
 - assertVisible: "Message on WhatsApp"
 - assertVisible: "Main shelf"
-- scrollUntilVisible:
-    element: "Malgudi Days QA"
-    direction: DOWN
-- tapOn: "Available to borrow"
-- extendedWaitUntil:
-    notVisible: "Malgudi Days QA"
-    timeout: 10000
-- tapOn: "All"
+# Search and the All / Available now chips show above the collections only when she shares
+# more than 6 books.
+- runFlow:
+    when:
+      visible: "Search Asha.*’s books"
+    commands:
+      - tapOn: "Available now.*"
+      - tapOn: "Search Asha.*’s books"
+      - inputText: "zzzz"
+      - extendedWaitUntil:
+          visible: "No books match"
+          timeout: 10000
+      - tapOn:
+          text: "Clear search"
+          index: 0
+      - hideKeyboard
+      - tapOn: "All.*"
 - scrollUntilVisible:
     element: "Malgudi Days QA"
     direction: DOWN

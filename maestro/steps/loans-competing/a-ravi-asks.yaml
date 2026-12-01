@@ -9,7 +9,7 @@ appId: com.lendshelf.app
       AUTHOR: "James Clear.*"
 - tapOn: "Ask Asha Rao to borrow it"
 - extendedWaitUntil:
-    visible: "Asha Rao gets a request in LendShelf.*"
+    visible: "Ask Asha.* to borrow"
     timeout: 10000
 - tapOn: "Send request"
 - runFlow: ../../subflows/back-to-app.yaml

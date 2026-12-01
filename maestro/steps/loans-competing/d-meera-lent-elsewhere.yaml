@@ -9,7 +9,7 @@ appId: com.lendshelf.app
     timeout: 20000
 - tapOn:
     text: "Atomic Habits"
-    below: "RECENT"
+    below: "History"
 - extendedWaitUntil:
     visible: "We’ll tell you when it’s back."
     timeout: 15000

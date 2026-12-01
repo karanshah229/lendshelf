@@ -1,23 +1,28 @@
 /**
- * A side-scrolling row of covers for Home ("New this week", "Available to borrow"): at most
- * `HOME_ROW_MAX` books, each with the owner's name, and an optional Ask button under it. The
- * full list is one "See all" away on the Browse tab.
+ * A headed, side-scrolling row of covers (Home's New this week and Available to borrow, and the
+ * Browse tab's Available now and New this week): at most `max` books, each with the owner's name
+ * and an optional Ask button under it. "See all ›" always shows when given: the page it opens has
+ * the full list plus search and filters.
  */
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { Item, WithId } from '@/types/model';
 
+import { BROWSE_PREVIEW_MAX } from '@/features/discover/browse-list';
 import { CoverCard } from '@/features/shared/CoverCard';
 import { SectionHeader } from '@/features/shared/ui';
 
-export const HOME_ROW_MAX = 12;
+/** Books in a row on Home (the same cap as the Browse tab's sections). */
+export const HOME_ROW_MAX = BROWSE_PREVIEW_MAX;
 
 export function CoverRow({
   title,
+  count,
   description,
   items,
+  max = HOME_ROW_MAX,
   nameOf,
   onSeeAll,
   onAsk,
@@ -25,35 +30,22 @@ export function CoverRow({
   borrowedItemIds,
 }: {
   title: string;
+  /** Shown beside the title. */
+  count?: number;
   description?: string;
   items: readonly WithId<Item>[];
+  max?: number;
   nameOf(uid: string): string;
-  /** Shown when there are more books than fit, or always when the full list adds something. */
   onSeeAll?: () => void;
   onAsk?: (item: WithId<Item>) => void;
   requestedItemIds?: ReadonlySet<string>;
   borrowedItemIds?: ReadonlySet<string>;
 }) {
   if (!items.length) return null;
+  const shown = items.slice(0, max);
   return (
     <View>
-      <SectionHeader
-        title={title}
-        description={description}
-        action={
-          onSeeAll ? (
-            <Pressable
-              onPress={onSeeAll}
-              accessibilityRole="link"
-              accessibilityLabel={`See all: ${title}`}
-              // 48 dp itself: Android's accessibility check ignores hitSlop.
-              className="-my-3 min-h-12 min-w-12 items-end justify-center active:opacity-70"
-            >
-              <Text className="text-sm font-medium text-primary">See all</Text>
-            </Pressable>
-          ) : undefined
-        }
-      />
+      <SectionHeader title={title} count={count} description={description} onSeeAll={onSeeAll} />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -61,7 +53,7 @@ export function CoverRow({
         contentContainerClassName="gap-3"
         contentContainerStyle={{ paddingHorizontal: 16 }}
       >
-        {items.slice(0, HOME_ROW_MAX).map((item) => (
+        {shown.map((item) => (
           <View key={item.id} className="w-28 justify-between gap-1.5">
             <CoverCard
               item={item}

@@ -35,7 +35,8 @@ import { BookRowSkeletons } from '@/features/shared/ui';
  * Home (UX §D4, C7; redesign of Dec 2026): "Is anyone waiting on me?" and "What can I borrow
  * now?" in a page whose length doesn't grow with the circle. Needs you (the most urgent card,
  * then one line to Loans for the rest and the loan status), the setup card for new users, then
- * the capped feed (HomeFeed). Search, the circle row and the full lists are on the Browse tab.
+ * the capped feed (HomeFeed). Search and the circle row are on the Browse tab; "See all" opens
+ * the full lists (/browse/<list>, /wishlist).
  */
 export default function HomeScreen() {
   const uid = useUid();

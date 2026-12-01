@@ -59,6 +59,7 @@ flowchart TD
     MB --> SHELVES["Collections<br/>/shelves"]
 
     LO --> LOAN
+    LO --> HIST["Loan history<br/>/loan-history"] --> LOAN
     LO --> PICK["Lend a book (modal)<br/>/pick-copy"] --> LEND["Lend (modal)<br/>/lend/[itemId]"]
 
     ME --> CONTACTS["Contacts<br/>/contacts"]
@@ -91,7 +92,9 @@ flowchart TD
 | `/book/[workId]` | The book's title | [`book/[workId].tsx`](<../../src/app/(app)/book/[workId].tsx>) |
 | `/copy/[itemId]` | Your copy / `<name>`'s copy | [`copy/[itemId].tsx`](<../../src/app/(app)/copy/[itemId].tsx>) |
 | `/loan/[loanId]` | Loan | [`loan/[loanId].tsx`](<../../src/app/(app)/loan/[loanId].tsx>) |
+| `/loan-history` | Loan history | [`loan-history.tsx`](<../../src/app/(app)/loan-history.tsx>) |
 | `/person/[uid]` | The person's name | [`person/[uid].tsx`](<../../src/app/(app)/person/[uid].tsx>) |
+| `/browse/[list]` | Available now / New this week / Popular in your circle | [`browse/[list].tsx`](<../../src/app/(app)/browse/[list].tsx>) |
 | `/add` | Add books / Add a copy / Add n books | [`add.tsx`](<../../src/app/(app)/add.tsx>) |
 | `/pick-copy` | Lend a book · Which copy? | [`pick-copy.tsx`](<../../src/app/(app)/pick-copy.tsx>) |
 | `/lend/[itemId]` | Lend, then Lent | [`lend/[itemId].tsx`](<../../src/app/(app)/lend/[itemId].tsx>) |
@@ -207,19 +210,21 @@ On web there is no address book: the Contacts screen shows "Your contacts" with 
 
 **Entry points**
 
-- Home tab (the landing tab): capped feed sections, each with **See all** to the full list on Browse.
-- Browse tab: the search box "Does anyone have…?", Your circle and the full lists. Tapping **Browse** while on it puts the cursor in the search box.
+- Home tab (the landing tab): capped feed sections; **See all ›** opens the full list page, with search and filters.
+- Browse tab: the search box "Does anyone have…?", Your circle and capped sections, each with **See all ›** to its list page (`/browse/<list>`). Tapping **Browse** while on it puts the cursor in the search box.
 - A person's avatar in "Your circle" on Browse, which opens their Person page.
 - Loans empty state **Find a book** (jumps to Browse and focuses search).
 - Wishlist **Find books** (empty wishlist), and wishlist / "book is back" pushes (open the Copy page).
 
 ```mermaid
 flowchart TD
-    H[Home] --> HOMEFEED["From your wishlist (3) · New this week (12) ·<br/>Available to borrow (12) · Your circle is reading (4)"]
+    H[Home] --> HOMEFEED["From your wishlist (3) · New this week (6) ·<br/>Available to borrow (6) · Your circle is reading (4)"]
     HOMEFEED --> ASKCARD["Ask on a card"] --> F3["F3 Ask to borrow"]
-    HOMEFEED -- See all --> BR
+    HOMEFEED -- See all --> LIST["/browse/available, /browse/new:<br/>search, owner chips, full grid"]
+    LIST --> ASKCARD
     BR[Browse] --> FEED{Searching?}
-    FEED -- no --> SECTIONS["Your circle · chips: Available now /<br/>New this week / Popular"]
+    FEED -- no --> SECTIONS["Your circle · Available now (6) ·<br/>New this week (6) · Popular in your circle (5)"]
+    SECTIONS -- See all --> LIST
     SECTIONS --> ASKCARD
     SECTIONS --> PERSON["Person page"] --> COPY
     FEED -- yes --> CIRCLE{Circle copies match?}
@@ -238,12 +243,13 @@ flowchart TD
 
 | # | Screen | Labels and behaviour |
 |---|---|---|
-| 1 | Home | Under Needs you, sections each hidden when empty, and a book appears in one only: **From your wishlist** (up to 3 available wishlist books with **Ask**, **See all** to the Wishlist); **New this week** (a side-scrolling row of up to 12 covers with the owner's name, last 7 days, **See all**); **Available to borrow** ("Ready now from your circle", a row of up to 12 with **Ask**; excludes books above, books I asked for, books I borrow and books I own; **See all**); **Your circle is reading** (up to 4). No search box: search is on Browse. |
-| 1b | Browse, not searching | **Your circle** (avatars with book counts, a "+ Invite" avatar, a "New on LendShelf: `<names>`" chip after a sync finds someone new), then chips **Available now** / **New this week** / **Popular** choosing one full list: a grid with **Ask** (books I can ask for now, up to 60), a grid of this week's additions, or **Popular in your circle** rows (network copies only, books I own excluded; "Not enough to rank yet" below 3 entries). Home's **See all** opens Browse on the matching chip. |
+| 1 | Home | Under Needs you, sections each hidden when empty, and a book appears in one only: **From your wishlist** (up to 3 available wishlist books with **Ask**, **See all** to the Wishlist); **New this week** (a side-scrolling row of up to 6 covers with the owner's name, last 7 days, **See all** → `/browse/new`); **Available to borrow** ("Ready now from your circle", a row of up to 6 with **Ask**; excludes books above, books I asked for, books I borrow and books I own; **See all** → `/browse/available`); **Your circle is reading** (up to 4). Every section has a heading; **See all ›** always shows. Above them, **Needs you** `n` with **Loans ›** ("On loan" when there are no cards but loans are out). No search box: search is on Browse. |
+| 1b | Browse, not searching | **Your circle** `n` ("n friends on LendShelf", avatars with book counts, a "+ Invite" avatar, a "New on LendShelf: `<names>`" chip after a sync finds someone new), then headed sections: **Available now** `n` (row of 6 with **Ask**; a one-line hint when empty), **New this week** `n` (row of 6), **Popular in your circle** `n` (5 rows; network copies only, books I own excluded; hidden below 3 entries). "Nothing shared yet" when the circle shares no books. |
+| 1c | List page (`/browse/available`, `/browse/new`, `/browse/popular`) | Opened by **See all ›**. Title, a count line ("12 books you can ask for now"), a search box "Search by title, author or friend", chips **All** plus one per friend with a count (only with 2+ owners; Popular: **All** / **Available now**), then a 3-column grid (**Ask** on Available) or Popular rows, 60 at a time with **Show more**. No match: "No books match" with **Show all**. An unknown list opens Browse. |
 | 2 | Browse, searching | Matches my circle's copies (and mine) by title or author on the device. Rows are grouped by book, and copies filed under different catalogue records with the same title and first author show as one row with an "n editions" badge. Each row shows an availability line ("Available from `<names>`", "With you · borrowed from `<name>`", "No one in your circle has it yet") or a "You own it" badge. |
 | 3 | Browse, no circle match | Card "No one in your circle has it", then **From the catalogue** (Open Library) once 2 or more characters are typed. Each result has a heart to add to the wishlist. With circle matches, a **Search the catalogue for "`<q>`"** button shows the catalogue too. |
 | 4 | Book page | Compact header (cover, title, authors, "First published", average rating from reviews you can see). **Who has it** comes first: your copy first, then contacts' copies ranked by availability, "n of m available to borrow", **Ask** on available rows, and "Other edition" on copies filed under another catalogue record. Then **Wishlist** / **On wishlist** (hidden when you own a copy) and **I own this** / **Add another copy**, the reading panel (see F16), **About** (description, **Read more**) and **Reviews**. |
-| 5 | Person page | Title is their name. "Pickup: …", counts, **Message on WhatsApp** (greets them by their profile first name), a search box when they share more than 8 books, filter **All** / **Available to borrow**, copies grouped by collection. |
+| 5 | Person page | Title is their name. "Pickup: …", counts, **Message on WhatsApp** (greets them by their profile first name), copies grouped by collection with a count on each heading. When they share more than 6 books: a search box ("Search `<first name>`'s books", title or author) and chips **All** / **Available now** with counts; collections with nothing left hide, and "No books match" offers **Clear search** (or **Show all books**). |
 | 6 | Copy page (viewer) | Status card: "Available to borrow" (**Ask to borrow**), "Lent" (**Notify me when it's back**), "Not lending" ("`<name>` has it but isn't lending it right now"), "Request sent" (**Message `<name>` again**, **Open request**, **Cancel request**), or "With you" (**Open loan**). Owner row with "Pickup: …"; Edition card (format, language and ISBN); Reviews. |
 
 **What the other person sees.** Nothing. Browsing and searching are invisible to owners.
@@ -296,7 +302,7 @@ sequenceDiagram
     opt Borrower changes their mind
         B->>CF: cancelRequest(loanId)
         CF->>FS: status cancelled
-        FS-->>O: card disappears, Recent row
+        FS-->>O: card disappears, History row
     end
 ```
 
@@ -304,7 +310,7 @@ sequenceDiagram
 
 | # | Where | Labels and behaviour |
 |---|---|---|
-| 1 | Ask sheet | Title **Ask to borrow**: "`<owner>` gets a request in LendShelf. We'll then open WhatsApp so you can say hi." Book row with "from `<owner>`" and "Pickup: …" if the owner set one. Optional note (500 characters, placeholder "Add a note (optional), e.g. when you could pick it up"). **Cancel** / **Send request** ("Sending…"). |
+| 1 | Ask sheet | Bottom sheet on phones (grab handle, rounded top, above the keyboard while typing), centred dialog on wide web. Title **Ask `<first name>` to borrow**; book row (cover, title, "Pickup: …" if the owner set one); optional note (500 characters, placeholder "Add a note (optional), e.g. when you could pick it up"); **Send request** ("Sending…"); then "Then WhatsApp opens so you can say hi." Closes with × ("Cancel"), a tap outside, Back or Escape (not while sending). |
 | 2 | Ask sheet warning | If I already asked someone else for the same book: "You've already asked `<name>` for this. If `<name>` says yes too, you can cancel one." If I'm borrowing it: "You already have this book from `<name>`." Sending is still allowed. |
 | 3 | After sending | Toast "Request sent · `<owner>` can accept it in LendShelf." The first time, the notification pre-prompt (F12). WhatsApp opens with a prefilled ask that greets the owner by profile first name. |
 | 4 | Back in the app | No receipt on Home (dropped in Dec 2026); the request is in Loans. The Copy page and Loan screen show "Request sent" with **Message `<owner>` again** and **Cancel request**. Loans lists it under **Your requests** ("expires in n days"). |
@@ -316,8 +322,8 @@ sequenceDiagram
 | When | Owner sees | Push to owner |
 |---|---|---|
 | Request created | Needs-you card "`<borrower>` wants `<title>`" (or "n people want `<title>`") on Home and Loans; Loans badge +1; Copy page "`<borrower>` wants to borrow it"; Loan screen "`<borrower>` wants to borrow it". "Not in your contacts · `<number>`" when the owner hasn't saved the borrower. | "Borrow request: `<borrower>` would like to borrow `<title>`." |
-| Borrower cancels | Card disappears; Recent "`<borrower>` cancelled the request". | None. |
-| 7 days pass | Recent "You didn't answer `<borrower>`'s request"; Loan "Request expired" with **Message `<borrower>`**. | Borrower only: "Request expired". |
+| Borrower cancels | Card disappears; History "`<borrower>` cancelled the request". | None. |
+| 7 days pass | History "You didn't answer `<borrower>`'s request"; Loan "Request expired" with **Message `<borrower>`**. | Borrower only: "Request expired". |
 
 **Edge cases and errors** (server messages from [loans.ts](../../functions/src/handlers/loans.ts))
 
@@ -329,7 +335,7 @@ sequenceDiagram
 | Copy hidden or gone | "Book not found." |
 | Own copy | "You can't borrow your own book." |
 | Already asked (retry after a lost response) | Server says `already-exists`; the app opens the existing request and still opens WhatsApp. |
-| Owner deletes the copy | Request becomes `cancelled` with `closedReason: copyRemoved`; borrower push "Request cancelled: `<owner>` removed `<title>`."; Recent "`<owner>` removed the book". |
+| Owner deletes the copy | Request becomes `cancelled` with `closedReason: copyRemoved`; borrower push "Request cancelled: `<owner>` removed `<title>`."; History "`<owner>` removed the book". |
 | Owner hides it or makes it private | The owner's app declines the request first (reason `notLending`, F9), so the borrower sees a normal decline. |
 | Offline | Toast "You're offline…" or "Can't reach LendShelf…". Buttons are not disabled while offline (QA-V1.1 B6, still open). |
 
@@ -365,14 +371,14 @@ sequenceDiagram
         CF-->>O: ok
         O->>O: success sheet: Tell borrower on WhatsApp, Tell other on WhatsApp
         FS-->>B: Needs-you card: name said yes, Pick up from name
-        FS-->>B2: Recent: Lent to someone else, back around date
+        FS-->>B2: History: Lent to someone else, back around date
     else Decline
         O->>O: Decline sheet: optional reason, Also stop lending this copy
         O->>CF: respondToRequest(accept false, reason)
         CF->>FS: loan declined, declineReason
         CF-->>B: push Request declined with the reason text
         O->>O: success sheet Declined, Tell borrower on WhatsApp
-        FS-->>B: Recent and Loan: reason in words
+        FS-->>B: History and Loan: reason in words
     end
 ```
 
@@ -405,7 +411,7 @@ sequenceDiagram
 | Outcome | Borrower sees | Push |
 |---|---|---|
 | Accepted | Needs-you card "`<owner>` said yes to `<title>`", "Pick up from `<owner>` · pickup: …", **Message `<owner>`**; Loan banner "Pick up from `<owner>`"; With you row "Pick up from `<owner>`". | "Request accepted: `<owner>` is lending you `<title>`. Due back `<date>`." |
-| Declined, I'm reading it | Recent and Loan "Request declined · `<owner>` is reading it right now." with **Add to wishlist**. | "`<owner>` is reading `<title>` right now." |
+| Declined, I'm reading it | History and Loan "Request declined · `<owner>` is reading it right now." with **Add to wishlist**. | "`<owner>` is reading `<title>` right now." |
 | Declined, Not lending | "`<owner>` isn't lending it at the moment." | "`<owner>` isn't lending `<title>` at the moment." |
 | Declined, no reason | "`<owner>` can't lend it right now." | "`<owner>` can't lend `<title>` right now." |
 | Lent to someone else (chosen, or automatic when another request is accepted or the copy is lent by hand) | "Lent to someone else · back around `<date>`", "We'll tell you when it's back." with **Turn off "Notify me"**. The server created a back-watch. When the copy is back: "It's back on `<owner>`'s shelf" with **Ask again**. | "`<title>` went to someone else. We'll tell you when it's back." |
@@ -434,6 +440,7 @@ sequenceDiagram
 
 - Needs-you cards: pick-up (borrower), due soon (borrower), "says they returned" (owner), "hasn't got it back yet" (borrower).
 - Loans rows: **Out with friends** (owner, **Got it back** on each row) and **With you** (borrower).
+- Loans › **History**: the latest 5 finished loans and requests; **See all** opens Loan history (`/loan-history`) with search by title or person, All / Lent / Borrowed / Requests chips and month groups.
 - Loan screen; Copy page (**Got it back**, **Open loan**); pushes.
 
 ```mermaid
@@ -482,7 +489,7 @@ sequenceDiagram
 | 6 | Owner | **Not back yet** → "Tell `<borrower>` you haven't got `<title>` back? · The loan stays open and due-date reminders start again." → success sheet "Marked as not back yet", "The loan is open again. `<borrower>` can see it in LendShelf.", **Message `<borrower>` on WhatsApp**. |
 | 7 | Borrower | After Not back yet: card and banner "`<owner>` hasn't got it back yet" (card for 3 days), **Message `<owner>`** (prefilled reply), **I've returned it**, **Ask for more time**. |
 | 8 | Owner | **Change** on the Loan screen's due row (or the calendar icon on an overdue card) → sheet "Change due date", chips **+1 week**, **+2 weeks**, **+1 month** counted from the current due date, **Save due date** → success sheet "Due date moved to `<date>`" with **Tell `<borrower>` on WhatsApp** (text adapts when the date moves earlier). |
-| 9 | Borrower | After confirm: Loan "Returned to `<owner>` · Confirmed `<date>`" and **How was it?** stars (F10). Recent row "Returned to `<owner>`". |
+| 9 | Borrower | After confirm: Loan "Returned to `<owner>` · Confirmed `<date>`" and **How was it?** stars (F10). History row "Returned to `<owner>`". |
 
 **What the other person sees.** Every change is live on the other phone through Firestore listeners (4 to 9 s in the two-phone run). The Loan screen timeline lists "You asked / `<name>` asked", "Accepted (due …)" or "Lent to `<name>`", "Due date moved to …", every "said it's back" and "not back yet", and how it ended ("Confirmed back", "Closed: not collected").
 
@@ -822,7 +829,7 @@ sequenceDiagram
 |---|---|---|
 | 1 | Book page | **Wishlist** / **On wishlist** (hidden when I own a copy) → toast "Added to your wishlist · We'll let you know when someone you know adds it." / "Removed from your wishlist". |
 | 2 | Copy page (lent) | **Notify me when it's back** / **Stop notifying me** → "We'll let you know when it's back" / "You won't be notified". |
-| 3 | Wishlist screen | Title "Wishlist", "We'll tell you when someone in your circle has one". **Books you want** (each with its availability line, × to remove) and **Waiting for it to come back** (back-watches, × "Stop waiting for `<title>`"; "No longer shared with you" when the copy disappeared). Empty: "Your wishlist is empty" + **Find books**. |
+| 3 | Wishlist screen | Title "Wishlist", "We'll tell you when someone in your circle has one". **Books you want** (each with its availability line, × to remove) and **Waiting for it to come back** (back-watches, × "Stop waiting for `<title>`"; "No longer shared with you" when the copy disappeared). Both headings show a count. With more than 6 entries: "Search your wishlist" (title, or the owner of a copy you're waiting for) and chips **All** / **Available now** / **Waiting** with counts; "No books match" offers **Clear search** (or **Show all**). Empty: "Your wishlist is empty" + **Find books**. |
 | 4 | Home | **From your wishlist** section with "Available from `<names>`" and **Ask**. |
 | 5 | Loan screen (lent to someone else) | "We'll tell you when it's back" with **Turn off "Notify me"**, or "Notify me is off." with **Notify me when it's back**. |
 

@@ -30,7 +30,7 @@ describe('bucketLoans (the Loans ledger)', () => {
       asBorrower({ status: 'expired', updatedAt: ts(day(-1)) }, 'hist-req2'),
       asBorrower({ status: 'ownerLeft', updatedAt: ts(day(-6)) }, 'left'),
     ];
-    const b = bucketLoans('me', owner, borrower, NOW);
+    const b = bucketLoans('me', owner, borrower);
     expect(b.incoming.map((l) => l.id)).toEqual(['in1']);
     expect(b.yourRequests.map((l) => l.id)).toEqual(['out1']);
     expect(b.outWithFriends.map((l) => l.id)).toEqual(['lent1', 'lent2']); // by due date
@@ -43,18 +43,16 @@ describe('bucketLoans (the Loans ledger)', () => {
       'hist-bor',
       'left',
     ]);
-    expect(b.recent.map((l) => l.id)).toEqual(b.history.map((l) => l.id));
   });
 
-  it('keeps Recent to 14 days and 10 rows', () => {
-    const old = loan({ status: 'returned', returnedAt: ts(day(-15)) }, 'old');
+  it('keeps every closed loan in History, however old', () => {
+    const old = loan({ status: 'returned', returnedAt: ts(day(-400)) }, 'old');
     const many = Array.from({ length: 12 }, (_, i) =>
       loan({ status: 'declined', updatedAt: ts(day(-i)) }, `d${i}`)
     );
-    const b = bucketLoans('me', [old, ...many], [], NOW);
-    expect(b.recent).toHaveLength(10);
-    expect(b.recent.map((l) => l.id)).not.toContain('old');
+    const b = bucketLoans('me', [old, ...many], []);
     expect(b.history).toHaveLength(13);
+    expect(b.history.at(-1)?.id).toBe('old');
   });
 
   it('orders requests: mine newest first, incoming oldest first', () => {
@@ -67,8 +65,7 @@ describe('bucketLoans (the Loans ledger)', () => {
       [
         asBorrower({ status: 'requested', requestedAt: ts(day(-5)) }, 'o-old'),
         asBorrower({ status: 'requested', requestedAt: ts(day(-1)) }, 'o-new'),
-      ],
-      NOW
+      ]
     );
     expect(b.incoming.map((l) => l.id)).toEqual(['old', 'new']);
     expect(b.yourRequests.map((l) => l.id)).toEqual(['o-new', 'o-old']);
@@ -85,8 +82,7 @@ describe('bucketLoans (the Loans ledger)', () => {
       [
         asBorrower({ status: 'returnPending', dueDate: ts(day(-1)) }, 'b-pending'),
         asBorrower({ status: 'active', dueDate: ts(day(4)) }, 'b-active'),
-      ],
-      NOW
+      ]
     );
     expect(b.outWithFriends.map((l) => l.id)).toEqual(['overdue', 'later', 'none']);
     expect(b.withYou.map((l) => l.id)).toEqual(['b-active', 'b-pending']);
@@ -95,7 +91,7 @@ describe('bucketLoans (the Loans ledger)', () => {
   it('ignores duplicates and loans that are not mine', () => {
     const shared = loan({ status: 'active' }, 'dup');
     const strangers = loan({ status: 'active', ownerId: 'x', borrowerUid: 'y' }, 'other');
-    const b = bucketLoans('me', [shared, strangers], [shared], NOW);
+    const b = bucketLoans('me', [shared, strangers], [shared]);
     expect(b.outWithFriends.map((l) => l.id)).toEqual(['dup']);
     expect(b.withYou).toEqual([]);
   });

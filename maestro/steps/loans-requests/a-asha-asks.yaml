@@ -12,7 +12,7 @@ appId: com.lendshelf.app
       AUTHOR: "Yuval Noah Harari.*"
 - tapOn: "Ask Ravi Menon to borrow it"
 - extendedWaitUntil:
-    visible: "Ravi Menon gets a request in LendShelf.*"
+    visible: "Ask Ravi.* to borrow"
     timeout: 10000
 - assertVisible: "Pickup: .*"
 - tapOn:

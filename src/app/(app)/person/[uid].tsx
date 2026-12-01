@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Library, MessageCircle, Search, UserRound, UserX, X } from 'lucide-react-native';
+import { Library, MessageCircle, Search, UserRound, UserX } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -9,28 +9,30 @@ import { ScreenHeader } from '@/components/screen-header';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
-import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useProfile, useUid } from '@/hooks/use-auth';
 import { useOwnerItems } from '@/hooks/use-items';
 import { useDisplayName, useLinkMap, useLinks } from '@/hooks/use-links';
 import { usePublicShelves } from '@/hooks/use-shelves';
 import { formatPhone } from '@/lib/phone';
-import { searchCopies } from '@/lib/search';
 import { addBooksMessage, greeting } from '@/lib/whatsapp';
 
 import { WhatsAppButton } from '@/features/loans/loan-sheets';
+import {
+  filterPersonItems,
+  personFilterOptions,
+  showPersonSearch,
+  type PersonFilter,
+} from '@/features/person/filter';
 import { groupItemsByShelf } from '@/features/person/group-by-shelf';
 import { PersonReading } from '@/features/reading/PersonReading';
 import { CoverGrid } from '@/features/shared/CoverCard';
 import { useBorrowedItemIds, useRequestedItemIds } from '@/features/shared/hooks';
+import { ListFilterBar } from '@/features/shared/list-filter-bar';
 import { PersonAvatar, SectionHeader } from '@/features/shared/ui';
 import { shortName } from '@/features/shared/people';
 import { openWhatsApp } from '@/features/shared/whatsapp-open';
-
-type Filter = 'all' | 'available';
 
 /** A contact's public collections and shared copies (SPEC §6). */
 export default function PersonScreen() {
@@ -46,23 +48,22 @@ export default function PersonScreen() {
   const requestedItemIds = useRequestedItemIds();
   const borrowedItemIds = useBorrowedItemIds();
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<PersonFilter>('all');
 
-  const availableCount = useMemo(
-    () => items.filter((i) => i.loanState === 'available' && i.visibility === 'lendable').length,
-    [items]
+  const filterOptions = useMemo(() => personFilterOptions(items), [items]);
+  const availableCount = filterOptions[1]?.count ?? 0;
+  const searchable = showPersonSearch(items.length);
+  const filtering = searchable && (!!query.trim() || filter !== 'all');
+  // Groups keep the owner's shelf order; a group with nothing left in it drops out.
+  const groups = useMemo(
+    () =>
+      groupItemsByShelf(shelves, searchable ? filterPersonItems(items, { query, filter }) : items),
+    [items, shelves, filter, query, searchable]
   );
-  const groups = useMemo(() => {
-    let list = items;
-    if (filter === 'available') {
-      list = list.filter((i) => i.loanState === 'available' && i.visibility === 'lendable');
-    }
-    if (query.trim()) {
-      const ids = new Set(searchCopies(list, query).flatMap((g) => g.copies.map((c) => c.id)));
-      list = list.filter((i) => ids.has(i.id));
-    }
-    return groupItemsByShelf(shelves, list);
-  }, [items, shelves, filter, query]);
+  const clearFilters = () => {
+    setQuery('');
+    setFilter('all');
+  };
 
   if (personId === me) {
     return (
@@ -181,66 +182,22 @@ export default function PersonScreen() {
           </EmptyState>
         ) : (
           <View className="gap-4">
-            <View className="gap-3">
-              {items.length > 8 ? (
-                // min-h-12: the clear button's hitSlop (to 48 dp) must fall inside this box,
-                // because touches outside it never reach the button on Android (F8).
-                <View className="relative min-h-12 justify-center">
-                  <Icon
-                    as={Search}
-                    size={16}
-                    className="absolute left-3 z-10 text-muted-foreground"
-                  />
-                  <Input
-                    value={query}
-                    onChangeText={setQuery}
-                    placeholder={`Search ${short}’s books`}
-                    className="pl-9 pr-10"
-                    autoCorrect={false}
-                    accessibilityLabel="Search their books"
-                  />
-                  {query ? (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="absolute right-0 rounded-full"
-                      onPress={() => setQuery('')}
-                      accessibilityLabel="Clear search"
-                    >
-                      <Icon as={X} size={14} className="text-muted-foreground" />
-                    </Button>
-                  ) : null}
-                </View>
-              ) : null}
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                size="sm"
-                value={filter}
-                onValueChange={(v) => v && setFilter(v as Filter)}
-                className="self-start"
-              >
-                <ToggleGroupItem value="all" aria-label="All books" isFirst className="px-3">
-                  <Text>All</Text>
-                </ToggleGroupItem>
-                <ToggleGroupItem
-                  value="available"
-                  aria-label="Available to borrow"
-                  isLast
-                  className="px-3"
-                >
-                  <Text>Available to borrow</Text>
-                </ToggleGroupItem>
-              </ToggleGroup>
-            </View>
+            {searchable ? (
+              <ListFilterBar<PersonFilter>
+                query={query}
+                onQueryChange={setQuery}
+                placeholder={`Search ${short}’s books`}
+                options={filterOptions}
+                selected={filter}
+                onSelect={setFilter}
+                filterLabel={`Show ${short}’s books`}
+              />
+            ) : null}
 
             {groups.length ? (
               groups.map((g) => (
                 <View key={g.shelfId}>
-                  <SectionHeader
-                    title={g.name ?? 'Other books'}
-                    action={<Text className="text-xs text-muted-foreground">{g.items.length}</Text>}
-                  />
+                  <SectionHeader title={g.name ?? 'Other books'} count={g.items.length} />
                   <CoverGrid
                     items={g.items}
                     requestedItemIds={requestedItemIds}
@@ -251,13 +208,19 @@ export default function PersonScreen() {
             ) : (
               <EmptyState
                 icon={Search}
-                title="Nothing matches"
+                title="No books match"
                 description={
-                  filter === 'available'
-                    ? 'Nothing available to borrow right now.'
-                    : 'Try a different title or author.'
+                  query.trim()
+                    ? 'Try a different title or author.'
+                    : `${short} has nothing available to borrow right now.`
                 }
-              />
+              >
+                {filtering ? (
+                  <Button variant="outline" onPress={clearFilters}>
+                    <Text>{query.trim() ? 'Clear search' : 'Show all books'}</Text>
+                  </Button>
+                ) : null}
+              </EmptyState>
             )}
           </View>
         )}

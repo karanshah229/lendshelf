@@ -34,9 +34,6 @@ export function useNeedsYou() {
       uid ? needsYou(uid, asOwner, asBorrower, now, { dismissed: new Set(dismissedKeys) }) : [],
     [uid, asOwner, asBorrower, now, dismissedKeys]
   );
-  const ledger = useMemo(
-    () => bucketLoans(uid, asOwner, asBorrower, now),
-    [uid, asOwner, asBorrower, now]
-  );
+  const ledger = useMemo(() => bucketLoans(uid, asOwner, asBorrower), [uid, asOwner, asBorrower]);
   return { ...loans, uid, now, cards, ledger };
 }

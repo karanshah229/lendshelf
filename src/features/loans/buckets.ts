@@ -1,6 +1,7 @@
 /**
  * Pure loan bucketing for the Loans tab (UX §D4 "Loans (the ledger)"): one scroll with
- * Needs you (see `needs-you.ts`) · Out with friends · With you · Your requests · Recent · History.
+ * Needs you (see `needs-you.ts`) · Out with friends · With you · Your requests · History (the
+ * latest few; the rest on the Loan history page, see `history.ts`).
  */
 import { addDays, calendarDaysBetween, dueLabel, dueState, timeAgo } from '@/lib/dates';
 import { REQUEST_EXPIRY_DAYS, type Loan, type LoanStatus, type WithId } from '@/types/model';
@@ -10,10 +11,6 @@ import { declinedLine } from '@/features/loans/requests';
 import { shortName } from '@/features/shared/people';
 
 type L = WithId<Loan>;
-
-/** Recent: closed in the last 14 days, at most 10 rows. */
-export const RECENT_DAYS = 14;
-export const RECENT_MAX = 10;
 
 export type HistoryFilter = 'all' | 'lent' | 'borrowed' | 'requests';
 
@@ -26,8 +23,6 @@ export interface LoanLedger {
   withYou: L[];
   /** My pending requests on other people's copies, newest first. */
   yourRequests: L[];
-  /** Closed in the last 14 days (max 10), newest first. */
-  recent: L[];
   /** Every closed loan, newest first. */
   history: L[];
 }
@@ -53,8 +48,7 @@ export function isNotCollected(l: Pick<Loan, 'status' | 'closedReason'>): boolea
 export function bucketLoans(
   uid: string,
   asOwner: readonly L[],
-  asBorrower: readonly L[],
-  now: Date = new Date()
+  asBorrower: readonly L[]
 ): LoanLedger {
   const seen = new Set<string>();
   const all: L[] = [];
@@ -86,10 +80,8 @@ export function bucketLoans(
   const history = all
     .filter((l) => !OPEN.includes(l.status))
     .sort((a, b) => closedMs(b) - closedMs(a));
-  const since = addDays(now, -RECENT_DAYS).getTime();
-  const recent = history.filter((l) => closedMs(l) >= since).slice(0, RECENT_MAX);
 
-  return { incoming, outWithFriends, withYou, yourRequests, recent, history };
+  return { incoming, outWithFriends, withYou, yourRequests, history };
 }
 
 /** Which History filter a closed loan belongs to. */
@@ -121,7 +113,10 @@ export function expiryLabel(
   const left = requestDaysLeft(loan, now);
   if (left === null) return null;
   // Past its 7 days but not yet expired by the daily job (QA B14): never "expires today".
-  if (loan.requestedAt && addDays(loan.requestedAt, REQUEST_EXPIRY_DAYS).getTime() <= now.getTime()) {
+  if (
+    loan.requestedAt &&
+    addDays(loan.requestedAt, REQUEST_EXPIRY_DAYS).getTime() <= now.getTime()
+  ) {
     return 'expired';
   }
   if (left === 0) return 'expires today';

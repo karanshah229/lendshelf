@@ -6,7 +6,7 @@ appId: com.lendshelf.app
 - tapOn: "Loans"
 - tapOn:
     text: "Atomic Habits"
-    below: "RECENT"
+    below: "History"
 - extendedWaitUntil:
     visible: "It’s back on Asha’s shelf"
     timeout: 20000

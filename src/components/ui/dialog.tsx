@@ -20,6 +20,18 @@ const DialogClose = DialogPrimitive.Close;
 
 const FullWindowOverlay = Platform.OS === 'ios' ? RNFullWindowOverlay : React.Fragment;
 
+/**
+ * Native only: the card's frame, a full-width row with a 16 dp gutter on each side.
+ *
+ * Without it the card sat in an unsized animated view and came out edge to edge on Android
+ * (square corners, padding and the × off screen): its only width rule left on native was
+ * `w-full`, a percentage of a parent whose width depended on the card itself, because
+ * `max-w-[calc(100%-2rem)]` compiles to nothing on native (NativeWind can't mix % and rem in
+ * calc()). A definite width here gives `w-full` something to resolve against, and the gutter is
+ * plain dp, so it doesn't scale with NativeWind's 14 px rem.
+ */
+const NATIVE_CARD_FRAME = { width: '100%', paddingHorizontal: 16, alignItems: 'center' } as const;
+
 function DialogOverlay({
   className,
   children,
@@ -41,9 +53,9 @@ function DialogOverlay({
     <FullWindowOverlay>
       <DialogPrimitive.Overlay
         className={cn(
-          'absolute bottom-0 left-0 right-0 top-0 flex items-center justify-center bg-black/50 p-2',
+          'absolute bottom-0 left-0 right-0 top-0 flex items-center justify-center bg-black/50',
           Platform.select({
-            web: 'fixed cursor-default animate-in fade-in-0 [&>*]:cursor-auto',
+            web: 'fixed cursor-default p-2 animate-in fade-in-0 [&>*]:cursor-auto',
           }),
           className
         )}
@@ -60,6 +72,7 @@ function DialogOverlay({
             <NativeOnlyAnimatedView
               entering={FadeIn.delay(50).reduceMotion(ReduceMotion.System)}
               exiting={FadeOut.duration(150).reduceMotion(ReduceMotion.System)}
+              style={NATIVE_CARD_FRAME}
             >
               <>{children}</>
             </NativeOnlyAnimatedView>
@@ -82,9 +95,12 @@ function DialogContent({
       <DialogOverlay>
         <DialogPrimitive.Content
           className={cn(
-            'z-50 mx-auto flex w-full max-w-[calc(100%-2rem)] flex-col gap-4 rounded-lg border border-border bg-background p-6 shadow-lg shadow-black/5 sm:max-w-lg',
+            'z-50 mx-auto flex w-full flex-col gap-4 rounded-lg border border-border bg-background p-6 shadow-lg shadow-black/5 sm:max-w-lg',
             Platform.select({
-              web: 'duration-200 animate-in fade-in-0 zoom-in-95',
+              // calc() with mixed units only works on web; native gets its gutter from
+              // NATIVE_CARD_FRAME and a plain cap for tablets.
+              web: 'max-w-[calc(100%-2rem)] duration-200 animate-in fade-in-0 zoom-in-95',
+              native: 'max-w-lg',
             }),
             className
           )}

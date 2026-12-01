@@ -52,6 +52,7 @@ export function CircleRow({
     <View>
       <SectionHeader
         title="Your circle"
+        count={links.length || undefined}
         description={`${links.length} ${links.length === 1 ? 'friend' : 'friends'} on LendShelf`}
       />
       {newNames.length ? (

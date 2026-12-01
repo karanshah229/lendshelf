@@ -1,6 +1,10 @@
 /**
  * "Ask to borrow": creates the request (requestLoan) and then opens WhatsApp with a
- * prefilled message to the owner. Used on the Copy page and the Book page's quick "Ask".
+ * prefilled message to the owner. Used on the Copy page, the Book page, Home and Browse.
+ *
+ * A bottom sheet on phones (a centred dialog on wide web windows): "Ask <first name> to borrow",
+ * the book, the R14 warning, a note and Send request. It closes with the ×, the backdrop, Back
+ * or Escape, except while sending.
  *
  * R14: warns when I already asked someone else for this Book, or already have it.
  * Retry after a lost response (E4): `already-exists` opens my existing request's Loan screen
@@ -13,15 +17,9 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { BookCover } from '@/components/book-cover';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogTitle } from '@/components/ui/dialog';
 import { Icon } from '@/components/ui/icon';
+import { SheetContent } from '@/components/ui/sheet';
 import { Text } from '@/components/ui/text';
 import { Textarea } from '@/components/ui/textarea';
 import { askConflict, askConflictText, existingRequestFor } from '@/features/loans/requests';
@@ -36,6 +34,7 @@ import { errorCode } from '@/lib/errors';
 import { toast, toastError } from '@/lib/toast';
 import { askMessage } from '@/lib/whatsapp';
 
+import { shortName } from '@/features/shared/people';
 import { openWhatsApp } from '@/features/shared/whatsapp-open';
 
 const MESSAGE_LIMIT = 500;
@@ -134,30 +133,27 @@ export function AskDialog({
     }
   };
 
+  const pickup = ownerProfile?.pickupNote?.trim();
+  const first = target ? shortName(target.ownerName) || target.ownerName : '';
+
   return (
     <Dialog open={!!target} onOpenChange={(open) => (open ? onOpenChange(true) : close())}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Ask to borrow</DialogTitle>
-          <DialogDescription>
-            {target?.ownerName ?? 'The owner'} gets a request in LendShelf. We’ll then open WhatsApp
-            so you can say hi.
-          </DialogDescription>
-        </DialogHeader>
+      <SheetContent closeLabel="Cancel">
+        {/* pr-10 keeps the title clear of the × in the corner. */}
+        <DialogTitle className="pr-10 text-xl font-semibold leading-7">
+          {target ? `Ask ${first} to borrow` : 'Ask to borrow'}
+        </DialogTitle>
         {target ? (
           <View className="flex-row items-center gap-3 rounded-lg border border-border bg-muted/40 p-3">
             <BookCover uri={target.coverUrl} title={target.title} size="xs" />
-            <View className="flex-1">
+            <View className="flex-1 gap-0.5">
               <Text className="font-semibold" numberOfLines={2}>
                 {target.title}
               </Text>
-              <Text className="text-xs text-muted-foreground" numberOfLines={1}>
-                from {target.ownerName}
-              </Text>
               {/* E4 step 1 (QA B19): the owner's pickup note, when they set one. */}
-              {ownerProfile?.pickupNote?.trim() ? (
+              {pickup ? (
                 <Text className="text-xs text-muted-foreground" numberOfLines={2}>
-                  Pickup: {ownerProfile.pickupNote.trim()}
+                  Pickup: {pickup}
                 </Text>
               ) : null}
             </View>
@@ -195,10 +191,7 @@ export function AskDialog({
             </Text>
           ) : null}
         </View>
-        <DialogFooter>
-          <Button variant="outline" onPress={close} disabled={sending}>
-            <Text>Cancel</Text>
-          </Button>
+        <View className="gap-2">
           <Button onPress={send} disabled={sending}>
             {sending ? (
               <ActivityIndicator size="small" />
@@ -207,8 +200,11 @@ export function AskDialog({
             )}
             <Text>{sending ? 'Sending…' : 'Send request'}</Text>
           </Button>
-        </DialogFooter>
-      </DialogContent>
+          <Text className="text-center text-xs text-muted-foreground">
+            Then WhatsApp opens so you can say hi.
+          </Text>
+        </View>
+      </SheetContent>
     </Dialog>
   );
 }

@@ -1,7 +1,8 @@
 /**
- * Home's Needs-you section (UX §D4, R13): the most urgent card in full, then one line to Loans
- * for everything else, "2 more need you: 1 request, 1 pickup · 3 out with friends ›". The status
- * strip folds into that line. Nothing when there is nothing to say. `NeedsYouList` stays mounted
+ * Home's Needs-you section (UX §D4, R13): a "Needs you  n" heading with "Loans ›" beside it, the
+ * most urgent card in full, then one line to Loans for everything else, "2 more need you: 1 request, 1 pickup · 3 out with friends ›". The status
+ * strip folds into that line. With no cards but loans out, the heading is "On loan" and only
+ * that line shows. Nothing when there is nothing to say. `NeedsYouList` stays mounted
  * even with no cards, because it owns the sheets (the accept success sheet outlives the card it
  * came from).
  */
@@ -16,6 +17,7 @@ import type { Loan } from '@/types/model';
 import { homeNeedsYou, homeSummaryText, statusStripText } from '@/features/home/home';
 import { NeedsYouList } from '@/features/loans/needs-you-card';
 import type { NeedsYouCard } from '@/features/loans/needs-you';
+import { SectionHeader, SeeAllLink } from '@/features/shared/ui';
 
 type StripLoan = Pick<Loan, 'status' | 'dueDate'>;
 
@@ -37,6 +39,22 @@ export function HomeNeedsYou({
   );
   return (
     <View className={shown.length || summary ? 'gap-2' : undefined}>
+      {cards.length ? (
+        <SectionHeader
+          title="Needs you"
+          count={cards.length}
+          className="mb-1"
+          action={
+            <SeeAllLink
+              label="Loans"
+              section="Needs you"
+              onPress={() => router.navigate('/loans')}
+            />
+          }
+        />
+      ) : summary ? (
+        <SectionHeader title="On loan" className="mb-1" />
+      ) : null}
       <NeedsYouList cards={shown} compact />
       {summary ? (
         <Pressable
