@@ -76,7 +76,22 @@ tags:
 - assertVisible: "Asha Rao is happy to lend this one"
 - assertVisible: "Ask to borrow"
 - assertVisible: "Pickup: .*"
-- assertVisible: "EDITION"
+# Edition, below Reviews for a viewer: collapsed, then format and language but never the ISBN (G15).
+- scrollUntilVisible:
+    element:
+      text: "Edition|EDITION"
+    direction: DOWN
+- assertNotVisible: "Format"
+- tapOn: "Edition|EDITION"
+- extendedWaitUntil:
+    visible: "Format"
+    timeout: 5000
+- assertVisible: "Language"
+- assertNotVisible: "ISBN"
+- scrollUntilVisible:
+    element:
+      text: "Asha Rao"
+    direction: UP
 
 # Person page: counts, filter, collections.
 - tapOn: "Asha Rao"

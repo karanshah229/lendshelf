@@ -35,6 +35,12 @@ tags:
 - extendedWaitUntil:
     visible: ".*is on your shelf"
     timeout: 30000
+# Atomic Habits left on Ravi's wishlist by an earlier broken run: answer the wishlist prompt.
+- runFlow:
+    when:
+      visible: "Remove .* from your wishlist\\?"
+    commands:
+      - tapOn: "Keep on wishlist"
 - assertVisible: "Add more books"
 - tapOn: "Done"
 
@@ -56,6 +62,12 @@ tags:
 - extendedWaitUntil:
     visible: ".*is on your shelf"
     timeout: 30000
+# Atomic Habits left on Ravi's wishlist by an earlier broken run: answer the wishlist prompt.
+- runFlow:
+    when:
+      visible: "Remove .* from your wishlist\\?"
+    commands:
+      - tapOn: "Keep on wishlist"
 - tapOn: "Done"
 
 # --- F8: typed by hand, up to the confirm step, then discarded ------------------------------

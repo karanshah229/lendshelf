@@ -81,6 +81,8 @@ Re-run on 2026-12-01 after the Home redesign and the Browse tab: `npm test` 47 s
 
 Re-run on 2026-12-01 after the Lend screen Got it back (G13): `npm test` 48 suites, 471 tests (lent-out is new); typecheck and lint exit 0. The Lend screen for a copy that is out was checked on web with Playwright (Got it back, then lend again) and axe (WCAG 2.1 A and AA): 0 violations.
 
+Re-run on 2026-12-01 on feat/batch-1 (Home redesign plus the viewer Edition card, Nudge, Lend screen Got it back and the wishlist prompt on add): `npm test` 49 suites, 482 tests; typecheck and lint exit 0.
+
 Maestro, 2026-11-28, Pixel 6a (Android 17), Maestro CLI 2.12.1, release APK against `lendshelf-dev`: the full `npm run e2e` run took 82 minutes (13 flows, 81 min, plus signing Ravi back in). 12 flows passed. Reviews failed only because it expected Meera to have no reviews of Atomic Habits, and dev has one of hers. The check was fixed and Reviews passed when run again on its own. Longest flows: Loans - lend and return 13m 44s, Loans - requests 12m 37s, Loans - competing requests 12m 24s.
 
 ## Test inventory
