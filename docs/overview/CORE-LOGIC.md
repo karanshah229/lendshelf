@@ -262,7 +262,7 @@ The app's own wording is separate: cards and rows use the device's calendar days
 
 ## 11. Needs-you cards, ordering and the Loans badge
 
-**Rule.** "Needs you" is every loan where the user has to act, built on the device from the two loan listeners. Home shows at most 2 cards with "See all n in Loans"; Loans shows them all first; the Loans tab badge is the number of cards (a grouped request card counts once).
+**Rule.** "Needs you" is every loan where the user has to act, built on the device from the two loan listeners. Home shows the most urgent card in full and sums up the rest in one line to Loans ("2 more need you: 1 request, 1 pickup", followed by the loan status); Loans shows them all first; the Loans tab badge is the number of cards (a grouped request card counts once).
 
 | Card | When | Primary action |
 |---|---|---|

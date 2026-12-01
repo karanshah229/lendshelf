@@ -335,6 +335,8 @@ Notation: **P** = primary action (one per state, filled button), **S** = seconda
 
 #### Home (discovery feed with Needs you on top)
 
+> **Changed in Dec 2026 (Home redesign and Browse tab).** What follows is the v1.1 design. Home now shows only the most urgent Needs-you card, then one summary line that folds in the status strip. The setup card shows even when a card needs you. Home has no search box and no People row. Its feed is From your wishlist (3), New this week and Available to borrow as rows of 12 with See all, and Your circle is reading (4). The centre tab is **Browse**: search, the People row with + Invite, and Available now / New this week / Popular as full lists. The receipt card became a "Message `<name>` again" button on the Request sent toast. Current behaviour: [USER-FLOWS.md F2](../overview/USER-FLOWS.md).
+
 Every section is hidden when empty. For a new user, see E2a.
 
 **Layout budget at 375 × 812, default font:** header + search ≈ 140 dp; each Needs-you card ≤ 112 dp (title line, context line, one action row); "See all n in Loans ›" 40 dp; status strip 40 dp. With 2 cards that's about 450 dp, so the People row starts above the fold. C7's acceptance check tests this.

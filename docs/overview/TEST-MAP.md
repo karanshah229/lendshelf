@@ -77,6 +77,8 @@ Re-run on 2026-11-28 after the reversed-typing fix: `npm test` 46 suites, 459 te
 
 Re-run on 2026-11-29 after the Search tab and the WCAG 2.1 AA fixes: `npm test` 47 suites, 467 tests (contrast is new); typecheck and lint exit 0.
 
+Re-run on 2026-12-01 after the Home redesign and the Browse tab: `npm test` 47 suites, 469 tests; typecheck and lint exit 0; `npm run a11y:web` 0 violations on 22 screens.
+
 Maestro, 2026-11-28, Pixel 6a (Android 17), Maestro CLI 2.12.1, release APK against `lendshelf-dev`: the full `npm run e2e` run took 82 minutes (13 flows, 81 min, plus signing Ravi back in). 12 flows passed. Reviews failed only because it expected Meera to have no reviews of Atomic Habits, and dev has one of hers. The check was fixed and Reviews passed when run again on its own. Longest flows: Loans - lend and return 13m 44s, Loans - requests 12m 37s, Loans - competing requests 12m 24s.
 
 ## Test inventory
@@ -93,7 +95,7 @@ Counts are tests per file as reported by the runners (Jest and Vitest JSON outpu
 | [catalogue.test.ts](../../src/features/__tests__/catalogue.test.ts) | 5 | Catalogue search URL, parsing, search | F2 |
 | [circle-copies.test.ts](../../src/features/__tests__/circle-copies.test.ts) | 5 | Ranking copies on the Book page, borrowed by me | F2 |
 | [copy-actions.test.ts](../../src/features/__tests__/copy-actions.test.ts) | 11 | Copy page state for owner, viewer, borrower; loan fallback | F2, F3, F9 |
-| [feed-and-book.test.ts](../../src/features/__tests__/feed-and-book.test.ts) | 11 | New this week, Available, Popular, merged editions, wishlist matches, Main shelf, "Is it one of these?" | F2, F8, F9, F11 |
+| [feed-and-book.test.ts](../../src/features/__tests__/feed-and-book.test.ts) | 12 | New this week (by person and as one list), Available, Popular, merged editions, wishlist matches, Main shelf, "Is it one of these?" | F2, F8, F9, F11 |
 | [short-names.test.ts](../../src/features/__tests__/short-names.test.ts) | 7 | Short names never collide | F2 to F7, F13 |
 | [small-helpers.test.ts](../../src/features/__tests__/small-helpers.test.ts) | 15 | Edition, descriptions, Popular, group by collection, review logic, people, wishlist availability | F2, F10, F11 |
 | [add-helpers.test.ts](../../src/features/add/__tests__/add-helpers.test.ts) | 8 | Open Library search parsing, candidates, manual entry | F8 |
@@ -104,7 +106,7 @@ Counts are tests per file as reported by the runners (Jest and Vitest JSON outpu
 | [resync.test.ts](../../src/features/contacts/__tests__/resync.test.ts) | 9 | Automatic re-sync rules, skipped removals | F13 |
 | [assemble.test.ts](../../src/features/export/__tests__/assemble.test.ts) | 7 | Export assembly | F14 |
 | [first-run.test.ts](../../src/features/first-run/__tests__/first-run.test.ts) | 15 | The three new-user cases, result copy, setup card, empty states, Me contacts row | F1 |
-| [home.test.ts](../../src/features/home/__tests__/home.test.ts) | 8 | Home Needs-you slice, status strip, setup card | F1, F5, F6 |
+| [home.test.ts](../../src/features/home/__tests__/home.test.ts) | 9 | Home Needs-you slice (1 card), the summary line under it, status text, setup card | F1, F5, F6 |
 | [invite-text.test.ts](../../src/features/invite/__tests__/invite-text.test.ts) | 5 | Invite message | F1, F13 |
 | [lend.test.ts](../../src/features/lend/__tests__/lend.test.ts) | 12 | Lend due presets, calendar, borrower options, lent message | F7 |
 | [filter.test.ts](../../src/features/library/__tests__/filter.test.ts) | 6 | My books filters, counts, owner status | F9 |
@@ -170,7 +172,7 @@ Manual scenario IDs: **S0 to S19** are the two-phone scenarios in [MULTI-DEVICE-
 | Flow | App unit tests | Backend unit | Integration | Rules | Manual scenarios | Maestro (device) |
 |---|---|---|---|---|---|---|
 | F1 Sign in and set up | first-run (15), session (8), contacts store (8), phone (25), errors (5), home (8), invite-text (5) | helpers (phone) | account (5), contacts-books-shelves (syncContacts part) | users, profiles | S0, S15; V-C10; A- coverage "E1 sign-up", "E2 / E2a", "Contacts denied" (Pixel), sign-in speed | sign-out-and-in, new-user-and-delete-account |
-| F2 Find a book | feed-and-book (11), circle-copies (5), catalogue (5), search (11), search-books (10), copy-actions (11), small-helpers (15), status-text (3), short-names (7) | none | none | client list queries, items, shelves, works | S0, S8, S14; V-C8, V-C9, V-C13; A- "E3 search / who has it", Pixel fix 6 (hidden copy) | find-a-book, account-switch |
+| F2 Find a book | feed-and-book (12), circle-copies (5), catalogue (5), search (11), search-books (10), copy-actions (11), small-helpers (15), status-text (3), short-names (7) | none | none | client list queries, items, shelves, works | S0, S8, S14; V-C8, V-C9, V-C13; A- "E3 search / who has it", Pixel fix 6 (hidden copy) | find-a-book, account-switch |
 | F3 Ask to borrow | requests (19), copy-actions (11), whatsapp (9), messages (4), buckets (16), errors (5) | loans (state machine, actors) | loans (happy path, guards, cancel) | loans backend-only | S1, S4, S18; V-B4 (receipt); A- "E4 ask → accept", "Cancel request" (Pixel fix 2) | loans-requests, loans-competing |
 | F4 Answer a request | requests (19), needs-you (15), stale (6), due-dates (15), loan-view (29), pressable-label (10) | loans (push texts) | loans (decline reasons, competing requests, expiry on accept) | loans backend-only, watches | S1, S2, S3, S4; V-C2, V-C4, V-B3, V-B7, V-B15; A- "E5 accept", "E5 decline", Pixel fix 5 (keyboard) | loans-requests, loans-competing |
 | F5 Pick up, return and confirm | loan-view (29), needs-you (15), buckets (16), due-dates (15), dates (14) | loans (transitions, due dates) | loans (happy path, not collected, not back yet, due-date push) | loans backend-only | S1, S5, S6, S7, S14; V-C5, V-B1, V-B9, V-B10, V-B11; A- "E6", "Not collected", "Due-date change", Pixel fixes 7 and 8, time-based "End of the 48 h pick-up window" | loans-requests, loans-return, loans-competing |

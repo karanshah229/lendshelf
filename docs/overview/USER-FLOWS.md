@@ -207,16 +207,20 @@ On web there is no address book: the Contacts screen shows "Your contacts" with 
 
 **Entry points**
 
-- Home tab (the landing tab): feed sections and the search box "Does anyone have…?".
-- A person's avatar in "Your circle" on Home, which opens their Person page.
-- Loans empty state **Find a book** (jumps to Home and focuses search).
+- Home tab (the landing tab): capped feed sections, each with **See all** to the full list on Browse.
+- Browse tab: the search box "Does anyone have…?", Your circle and the full lists. Tapping **Browse** while on it puts the cursor in the search box.
+- A person's avatar in "Your circle" on Browse, which opens their Person page.
+- Loans empty state **Find a book** (jumps to Browse and focuses search).
 - Wishlist **Find books** (empty wishlist), and wishlist / "book is back" pushes (open the Copy page).
 
 ```mermaid
 flowchart TD
-    H[Home] --> FEED{Searching?}
-    FEED -- no --> SECTIONS["Your circle · From your wishlist ·<br/>New this week · Available to borrow · Popular in your circle"]
-    SECTIONS --> ASKCARD["Ask on a card"] --> F3["F3 Ask to borrow"]
+    H[Home] --> HOMEFEED["From your wishlist (3) · New this week (12) ·<br/>Available to borrow (12) · Your circle is reading (4)"]
+    HOMEFEED --> ASKCARD["Ask on a card"] --> F3["F3 Ask to borrow"]
+    HOMEFEED -- See all --> BR
+    BR[Browse] --> FEED{Searching?}
+    FEED -- no --> SECTIONS["Your circle · chips: Available now /<br/>New this week / Popular"]
+    SECTIONS --> ASKCARD
     SECTIONS --> PERSON["Person page"] --> COPY
     FEED -- yes --> CIRCLE{Circle copies match?}
     CIRCLE -- yes --> ROWS["In your circle: rows with<br/>Available from name / You own it / n editions"]
@@ -234,9 +238,10 @@ flowchart TD
 
 | # | Screen | Labels and behaviour |
 |---|---|---|
-| 1 | Home, not searching | Sections, each hidden when empty: **Your circle** (avatars with book counts, a "+ Invite" avatar, a "New on LendShelf: `<names>`" chip after a sync finds someone new); **From your wishlist** (available wishlist books with **Ask**); **New this week** (one card per person, "`<name>` added n books", tap to expand; last 7 days); **Available to borrow** ("Ready now from your circle", **Ask** on each card; excludes books in New, books I asked for, books I borrow and books I own); **Popular in your circle** (network copies only, books I own excluded, hidden below 3 entries). |
-| 2 | Home, searching | Matches my circle's copies (and mine) by title or author on the device. Rows are grouped by book, and copies filed under different catalogue records with the same title and first author show as one row with an "n editions" badge. Each row shows an availability line ("Available from `<names>`", "With you · borrowed from `<name>`", "No one in your circle has it yet") or a "You own it" badge. |
-| 3 | Home, no circle match | Card "No one in your circle has it", then **From the catalogue** (Open Library) once 2 or more characters are typed. Each result has a heart to add to the wishlist. With circle matches, a **Search the catalogue for "`<q>`"** button shows the catalogue too. |
+| 1 | Home | Under Needs you, sections each hidden when empty, and a book appears in one only: **From your wishlist** (up to 3 available wishlist books with **Ask**, **See all** to the Wishlist); **New this week** (a side-scrolling row of up to 12 covers with the owner's name, last 7 days, **See all**); **Available to borrow** ("Ready now from your circle", a row of up to 12 with **Ask**; excludes books above, books I asked for, books I borrow and books I own; **See all**); **Your circle is reading** (up to 4). No search box: search is on Browse. |
+| 1b | Browse, not searching | **Your circle** (avatars with book counts, a "+ Invite" avatar, a "New on LendShelf: `<names>`" chip after a sync finds someone new), then chips **Available now** / **New this week** / **Popular** choosing one full list: a grid with **Ask** (books I can ask for now, up to 60), a grid of this week's additions, or **Popular in your circle** rows (network copies only, books I own excluded; "Not enough to rank yet" below 3 entries). Home's **See all** opens Browse on the matching chip. |
+| 2 | Browse, searching | Matches my circle's copies (and mine) by title or author on the device. Rows are grouped by book, and copies filed under different catalogue records with the same title and first author show as one row with an "n editions" badge. Each row shows an availability line ("Available from `<names>`", "With you · borrowed from `<name>`", "No one in your circle has it yet") or a "You own it" badge. |
+| 3 | Browse, no circle match | Card "No one in your circle has it", then **From the catalogue** (Open Library) once 2 or more characters are typed. Each result has a heart to add to the wishlist. With circle matches, a **Search the catalogue for "`<q>`"** button shows the catalogue too. |
 | 4 | Book page | Compact header (cover, title, authors, "First published", average rating from reviews you can see). **Who has it** comes first: your copy first, then contacts' copies ranked by availability, "n of m available to borrow", **Ask** on available rows, and "Other edition" on copies filed under another catalogue record. Then **Wishlist** / **On wishlist** (hidden when you own a copy) and **I own this** / **Add another copy**, the reading panel (see F16), **About** (description, **Read more**) and **Reviews**. |
 | 5 | Person page | Title is their name. "Pickup: …", counts, **Message on WhatsApp** (greets them by their profile first name), a search box when they share more than 8 books, filter **All** / **Available to borrow**, copies grouped by collection. |
 | 6 | Copy page (viewer) | Status card: "Available to borrow" (**Ask to borrow**), "Lent" (**Notify me when it's back**), "Not lending" ("`<name>` has it but isn't lending it right now"), "Request sent" (**Message `<name>` again**, **Open request**, **Cancel request**), or "With you" (**Open loan**). Owner row with "Pickup: …"; Edition card (format, language and ISBN); Reviews. |
@@ -253,10 +258,10 @@ flowchart TD
 | Person shares nothing | "No shared books yet · `<name>` hasn't shared any books with contacts yet." The spec's "Nudge `<name>`" button (UX-FLOWS E2) was not built. |
 | Circle data fails to load | "Couldn't search your circle" / "Couldn't load your circle's books" with retry. |
 | Catalogue outage | "The book catalogue isn't responding right now. Try again in a moment, or add the book by hand." |
-| Circle empty | Home shows the setup card or the empty-circle copy instead of a feed; search still reaches the catalogue. |
+| Circle empty | Home shows the setup card or the empty-circle copy instead of a feed; Browse shows **+ Invite** and "Your circle’s books show up here"; search still reaches the catalogue. |
 | Subtitle variants | "Sapiens" and "Sapiens: A Brief History…" are not merged (open product question in QA-V1.1). |
 
-**Files.** [`(tabs)/index.tsx`](<../../src/app/(app)/(tabs)/index.tsx>), [DiscoverHome.tsx](../../src/features/discover/DiscoverHome.tsx), [highlights.ts](../../src/features/discover/highlights.ts), [CatalogueResults.tsx](../../src/features/discover/CatalogueResults.tsx), [catalogue.ts](../../src/features/discover/catalogue.ts), [search.ts](../../src/lib/search.ts), [`book/[workId].tsx`](<../../src/app/(app)/book/[workId].tsx>), [CircleCopiesList.tsx](../../src/features/book/CircleCopiesList.tsx), [circle-copies.ts](../../src/features/book/circle-copies.ts), [`person/[uid].tsx`](<../../src/app/(app)/person/[uid].tsx>), [`copy/[itemId].tsx`](<../../src/app/(app)/copy/[itemId].tsx>), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [copy-actions.ts](../../src/features/copy/copy-actions.ts), [use-items.ts](../../src/hooks/use-items.ts), [use-links.ts](../../src/hooks/use-links.ts); backend [books.ts](../../functions/src/handlers/books.ts) (`resolveBook`).
+**Files.** [`(tabs)/index.tsx`](<../../src/app/(app)/(tabs)/index.tsx>), [HomeFeed.tsx](../../src/features/home/HomeFeed.tsx), [`(tabs)/search.tsx`](<../../src/app/(app)/(tabs)/search.tsx>), [BrowseHome.tsx](../../src/features/discover/BrowseHome.tsx), [CircleRow.tsx](../../src/features/discover/CircleRow.tsx), [highlights.ts](../../src/features/discover/highlights.ts), [CatalogueResults.tsx](../../src/features/discover/CatalogueResults.tsx), [catalogue.ts](../../src/features/discover/catalogue.ts), [search.ts](../../src/lib/search.ts), [`book/[workId].tsx`](<../../src/app/(app)/book/[workId].tsx>), [CircleCopiesList.tsx](../../src/features/book/CircleCopiesList.tsx), [circle-copies.ts](../../src/features/book/circle-copies.ts), [`person/[uid].tsx`](<../../src/app/(app)/person/[uid].tsx>), [`copy/[itemId].tsx`](<../../src/app/(app)/copy/[itemId].tsx>), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [copy-actions.ts](../../src/features/copy/copy-actions.ts), [use-items.ts](../../src/hooks/use-items.ts), [use-links.ts](../../src/hooks/use-links.ts); backend [books.ts](../../functions/src/handlers/books.ts) (`resolveBook`).
 
 ---
 
@@ -302,7 +307,7 @@ sequenceDiagram
 | 1 | Ask sheet | Title **Ask to borrow**: "`<owner>` gets a request in LendShelf. We'll then open WhatsApp so you can say hi." Book row with "from `<owner>`" and "Pickup: …" if the owner set one. Optional note (500 characters, placeholder "Add a note (optional), e.g. when you could pick it up"). **Cancel** / **Send request** ("Sending…"). |
 | 2 | Ask sheet warning | If I already asked someone else for the same book: "You've already asked `<name>` for this. If `<name>` says yes too, you can cancel one." If I'm borrowing it: "You already have this book from `<name>`." Sending is still allowed. |
 | 3 | After sending | Toast "Request sent · `<owner>` can accept it in LendShelf." The first time, the notification pre-prompt (F12). WhatsApp opens with a prefilled ask that greets the owner by profile first name. |
-| 4 | Back in the app | Home shows a receipt card "Request sent · `<title>`", "`<owner>` can answer in LendShelf", **Message `<owner>` again**, **Open request** and × to hide it. The Copy page and Loan screen show "Request sent" with **Message `<owner>` again** and **Cancel request**. Loans lists it under **Your requests** ("expires in n days"). |
+| 4 | Back in the app | The "Request sent" toast is still there with **Message `<owner>` again** (a toast with a button stays until used or closed). The Copy page and Loan screen show "Request sent" with **Message `<owner>` again** and **Cancel request**. Loans lists it under **Your requests** ("expires in n days"). |
 | 5 | Cancel | **Cancel request** → "Cancel your request? · `<owner>` won't see your request for `<title>` any more." **Keep it** / **Cancel request** → toast "Request cancelled". |
 | 6 | Expiring | Two days before the 7-day expiry, a Needs-you card "Your request to `<owner>` expires in n days" with **Message `<owner>`**. |
 
@@ -328,7 +333,7 @@ sequenceDiagram
 | Owner hides it or makes it private | The owner's app declines the request first (reason `notLending`, F9), so the borrower sees a normal decline. |
 | Offline | Toast "You're offline…" or "Can't reach LendShelf…". Buttons are not disabled while offline (QA-V1.1 B6, still open). |
 
-**Files.** [AskDialog.tsx](../../src/features/copy/AskDialog.tsx), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [DiscoverHome.tsx](../../src/features/discover/DiscoverHome.tsx) (receipts), [CircleCopiesList.tsx](../../src/features/book/CircleCopiesList.tsx), [requests.ts](../../src/features/loans/requests.ts) (`askConflict`, `existingRequestFor`), [loans messages](../../src/features/loans/messages.ts), [whatsapp.ts](../../src/lib/whatsapp.ts), [api.ts](../../src/lib/api.ts); backend `requestLoan` and `cancelRequest` in [loans.ts](../../functions/src/handlers/loans.ts), push text in [messages.ts](../../functions/src/lib/messages.ts).
+**Files.** [AskDialog.tsx](../../src/features/copy/AskDialog.tsx), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [CircleCopiesList.tsx](../../src/features/book/CircleCopiesList.tsx), [requests.ts](../../src/features/loans/requests.ts) (`askConflict`, `existingRequestFor`), [loans messages](../../src/features/loans/messages.ts), [whatsapp.ts](../../src/lib/whatsapp.ts), [api.ts](../../src/lib/api.ts); backend `requestLoan` and `cancelRequest` in [loans.ts](../../functions/src/handlers/loans.ts), push text in [messages.ts](../../functions/src/lib/messages.ts).
 
 ---
 
@@ -338,7 +343,7 @@ sequenceDiagram
 
 **Entry points**
 
-- Needs-you card on Home (at most 2 cards) or Loans (all cards).
+- Needs-you card on Home (the most urgent one in full, the rest in one summary line) or Loans (all cards).
 - Push "Borrow request" (opens the Loan screen).
 - Owner's Copy page "`<name>` wants to borrow it" / "n people want it · Review requests".
 - Loan screen in the requested state.
@@ -512,7 +517,7 @@ sequenceDiagram
 
 - Daily job `dailyMaintenance` at 09:00 India time.
 - Needs-you cards: overdue (owner), due within 2 days or overdue (borrower).
-- Home status strip ("n out with friends · n with you, due …", "1 overdue").
+- Home summary line under Needs you ("n out with friends · n with you, due …", "1 overdue").
 - Loan screen.
 
 ```mermaid
@@ -546,7 +551,7 @@ sequenceDiagram
 | 1 | Owner | Overdue card "`<title>` with `<borrower>`", "n days overdue" in red and in words. **Nudge on WhatsApp** (primary; prefilled "Hi `<name>`! Just a reminder that `<title>` was due back on `<date>`…"), **Got it back** (confirm sheet), calendar icon **Change due date**. Without a number: **Got it back** is the primary. |
 | 2 | Owner | Loan banner "n days overdue · With `<borrower>` · was due `<date>`", same actions. On a loan that isn't overdue, the Loan screen offers **Got it back** and **Nudge `<name>`** as secondary actions. |
 | 3 | Borrower | Card "`<title>` from `<owner>`" with "due tomorrow" / "n days overdue", **I've returned it**, **Ask for more time** (WhatsApp "Could I keep `<title>` a little longer? Maybe till `<date + 1 week>`?"). |
-| 4 | Both | Loans tab badge counts the cards; the status strip says "1 overdue". |
+| 4 | Both | Loans tab badge counts the cards; Home's summary line says "1 overdue". |
 
 **What the other person sees.** A nudge and a request for more time are WhatsApp messages only; nothing changes in the app until the owner changes the due date (F5) or confirms the return.
 

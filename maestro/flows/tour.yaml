@@ -44,7 +44,7 @@ tags:
 - extendedWaitUntil:
     visible: "4 of 6"
     timeout: 10000
-- assertVisible: "Find and borrow"
+- assertVisible: "Search your circle’s books, see who’s in your circle.*"
 - tapOn: "Next"
 
 - extendedWaitUntil:
