@@ -211,7 +211,7 @@ On web there is no address book: the Contacts screen shows "Your contacts" with 
 **Entry points**
 
 - Home tab (the landing tab): capped feed sections; **See all ›** opens the full list page, with search and filters.
-- Browse tab: the search box "Does anyone have…?", Your circle and capped sections, each with **See all ›** to its list page (`/browse/<list>`). Tapping **Browse** while on it puts the cursor in the search box.
+- Browse tab: the search box "Does anyone have…?", Your circle and capped sections, each with **See all ›** to its list page (`/browse/<list>`). Tapping **Browse** while on it puts the cursor in the search box. Leaving Browse for another tab empties the search; opening a book from the results and coming back keeps it.
 - A person's avatar in "Your circle" on Browse, which opens their Person page.
 - Loans empty state **Find a book** (jumps to Browse and focuses search).
 - Wishlist **Find books** (empty wishlist), and wishlist / "book is back" pushes (open the Copy page).
@@ -250,7 +250,7 @@ flowchart TD
 | 3 | Browse, no circle match | Card "No one in your circle has it", then **From the catalogue** (Open Library) once 2 or more characters are typed. Each result has a heart to add to the wishlist. With circle matches, a **Search the catalogue for "`<q>`"** button shows the catalogue too. |
 | 4 | Book page | Compact header (cover, title, authors, "First published", average rating from reviews you can see). **Who has it** comes first: your copy first, then contacts' copies ranked by availability, "n of m available to borrow", **Ask** on available rows, and "Other edition" on copies filed under another catalogue record. Then **Wishlist** / **On wishlist** (hidden when you own a copy) and **I own this** / **Add another copy**, the reading panel (see F16), **About** (description, **Read more**) and **Reviews**. |
 | 5 | Person page | Title is their name. "Pickup: …", counts, **Message on WhatsApp** (greets them by their profile first name), copies grouped by collection with a count on each heading. When they share more than 6 books: a search box ("Search `<first name>`'s books", title or author) and chips **All** / **Available now** with counts; collections with nothing left hide, and "No books match" offers **Clear search** (or **Show all books**). |
-| 6 | Copy page (viewer) | Status card: "Available to borrow" (**Ask to borrow**), "Lent" (**Notify me when it's back**), "Not lending" ("`<name>` has it but isn't lending it right now"), "Request sent" (**Message `<name>` again**, **Open request**, **Cancel request**), or "With you" (**Open loan**). Owner row with "Pickup: …"; Edition card (format, language and ISBN); Reviews. |
+| 6 | Copy page (viewer) | Status card: "Available to borrow" (**Ask to borrow**), "Lent" (**Notify me when it's back**), "Not lending" ("`<name>` has it but isn't lending it right now"), "Request sent" (**Message `<name>` again**, **Open request**, **Cancel request**), or "With you" (**Open loan**). Under them, **Wishlist** / **On wishlist** for the Book (hidden when I own a copy, as on the Book page). Owner row with "Pickup: …"; Edition card (format, language and ISBN); Reviews. |
 
 **What the other person sees.** Nothing. Browsing and searching are invisible to owners.
 

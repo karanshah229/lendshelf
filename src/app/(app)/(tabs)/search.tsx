@@ -5,7 +5,7 @@ import { ScreenHeader } from '@/components/screen-header';
 
 import { BrowseHome } from '@/features/discover/BrowseHome';
 import { BookSearch } from '@/features/search/BookSearch';
-import { useSearchFocus } from '@/features/search/search-focus';
+import { useBrowseReset, useSearchFocus } from '@/features/search/search-focus';
 
 /**
  * Browse tab (route /search, so older links and "Find a book" still land here): the
@@ -13,10 +13,11 @@ import { useSearchFocus } from '@/features/search/search-focus';
  */
 export default function BrowseScreen() {
   const focusToken = useSearchFocus((s) => s.token);
+  const resetToken = useBrowseReset((s) => s.token);
   return (
     <Screen safeBottom={false} header={<ScreenHeader large title="Browse" className="pb-1" />}>
       <View className="w-full max-w-2xl self-center">
-        <BookSearch focusToken={focusToken} idle={<BrowseHome />} />
+        <BookSearch focusToken={focusToken} resetToken={resetToken} idle={<BrowseHome />} />
       </View>
     </Screen>
   );

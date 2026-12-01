@@ -12,7 +12,7 @@ import type { ColorValue } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { needsYouBadge } from '@/features/loans/needs-you';
 import { useNeedsYou } from '@/features/loans/use-needs-you';
-import { focusSearch } from '@/features/search/search-focus';
+import { focusSearch, onTabChange } from '@/features/search/search-focus';
 import { TourTarget } from '@/features/tour/tour-target';
 import type { TourTargetId } from '@/features/tour/tour';
 import { THEME } from '@/lib/theme';
@@ -48,6 +48,14 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      // Leaving Browse for another tab empties its search (see useBrowseReset).
+      screenListeners={{
+        state: (e) => {
+          const state = (e.data as { state?: { index: number; routes: { name: string }[] } })
+            .state;
+          if (state) onTabChange(state.routes[state.index]?.name);
+        },
+      }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: t.foreground,

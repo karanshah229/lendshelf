@@ -17,3 +17,20 @@ export function goFindABook(): void {
   focusSearch();
   router.navigate('/search');
 }
+
+/**
+ * Browse starts fresh each time you come back to it from another tab: the search box is
+ * emptied (tab screens stay mounted, so it would otherwise keep the last search). Opening a
+ * book from the results and coming back keeps the search.
+ */
+export const useBrowseReset = create<{ token: number }>()(() => ({ token: 0 }));
+
+let lastTab: string | undefined;
+
+/** Called with the focused tab's route name whenever the tab navigator's state changes. */
+export function onTabChange(tab: string | undefined): void {
+  if (lastTab === 'search' && tab !== 'search') {
+    useBrowseReset.setState((s) => ({ token: s.token + 1 }));
+  }
+  lastTab = tab;
+}

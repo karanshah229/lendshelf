@@ -35,12 +35,15 @@ import { AvailabilityLine } from '@/features/wishlist/AvailabilityLine';
 export function BookSearch({
   idle,
   focusToken,
+  resetToken,
   onSearchingChange,
 }: {
   /** Shown while nothing is typed. */
   idle?: ReactNode;
   /** Each new value puts the cursor in the box ("Find a book"). */
   focusToken?: number;
+  /** Each new value empties the search (leaving the Browse tab). */
+  resetToken?: number;
   onSearchingChange?: (searching: boolean) => void;
 }) {
   const uid = useUid();
@@ -50,6 +53,13 @@ export function BookSearch({
   }, [focusToken]);
   const [q, setQ] = useState('');
   const [showCatalogue, setShowCatalogue] = useState(false);
+  // Reset while rendering (not in an effect) when a new token arrives.
+  const [seenReset, setSeenReset] = useState(resetToken);
+  if (resetToken !== seenReset) {
+    setSeenReset(resetToken);
+    setQ('');
+    setShowCatalogue(false);
+  }
   const { items, loading, error, retry } = useCircleItems();
   const requestedItemIds = useRequestedItemIds();
   const borrowedItemIds = useBorrowedItemIds();
