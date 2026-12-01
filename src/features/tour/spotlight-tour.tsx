@@ -95,7 +95,7 @@ export function SpotlightTour() {
     ? below
       ? { top: rect.y + rect.h + TIP_GAP }
       : { bottom: height - rect.y + TIP_GAP }
-    : { top: height / 2 - 80 };
+    : null;
 
   return (
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal aria-modal>
@@ -121,34 +121,38 @@ export function SpotlightTour() {
         <View style={[styles.dim, StyleSheet.absoluteFill]} />
       )}
 
-      <View
-        className="absolute left-4 right-4 gap-3 rounded-xl border border-border bg-popover p-4 shadow-lg"
-        style={tipStyle}
-      >
-        <Text className="text-xs font-medium text-muted-foreground">
-          {step + 1} of {TOUR_STEPS.length}
-        </Text>
-        <Text role="heading" className="text-lg font-semibold">
-          {current.title}
-        </Text>
-        <Text className="text-sm leading-6 text-muted-foreground">{current.body}</Text>
-        <View className="flex-row items-center gap-2 pt-1">
-          {last ? null : (
-            <Button variant="ghost" onPress={() => (stop(), router.navigate('/'))}>
-              <Text>Skip</Text>
+      {/* No tip until the step's screen is open and its target measured: a placeholder spot
+          made the card jump from the middle to its real place on every step. */}
+      {tipStyle ? (
+        <View
+          className="absolute left-4 right-4 gap-3 rounded-xl border border-border bg-popover p-4 shadow-lg"
+          style={tipStyle}
+        >
+          <Text className="text-xs font-medium text-muted-foreground">
+            {step + 1} of {TOUR_STEPS.length}
+          </Text>
+          <Text role="heading" className="text-lg font-semibold">
+            {current.title}
+          </Text>
+          <Text className="text-sm leading-6 text-muted-foreground">{current.body}</Text>
+          <View className="flex-row items-center gap-2 pt-1">
+            {last ? null : (
+              <Button variant="ghost" onPress={() => (stop(), router.navigate('/'))}>
+                <Text>Skip</Text>
+              </Button>
+            )}
+            <View className="flex-1" />
+            {step > 0 ? (
+              <Button variant="outline" onPress={() => go(step - 1)}>
+                <Text>Back</Text>
+              </Button>
+            ) : null}
+            <Button onPress={next}>
+              <Text>{last ? 'Done' : 'Next'}</Text>
             </Button>
-          )}
-          <View className="flex-1" />
-          {step > 0 ? (
-            <Button variant="outline" onPress={() => go(step - 1)}>
-              <Text>Back</Text>
-            </Button>
-          ) : null}
-          <Button onPress={next}>
-            <Text>{last ? 'Done' : 'Next'}</Text>
-          </Button>
+          </View>
         </View>
-      </View>
+      ) : null}
     </View>
   );
 }
