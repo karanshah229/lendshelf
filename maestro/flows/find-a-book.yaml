@@ -1,6 +1,6 @@
-# F2 Find a book: Home feed sections, search with and without circle matches, the catalogue,
-# the Search tab,
-# the Book page, a Person page with its filter, and Copy page states (available, not lending).
+# F2 Find a book: the Browse tab (your circle, its lists, search with and without circle
+# matches, the catalogue), the Book page, a Person page with its filter, and Copy page states
+# (available, not lending).
 # Read-only (the catalogue result opened is a book already in the circle).
 appId: com.lendshelf.app
 name: Find a book
@@ -9,9 +9,15 @@ tags:
 ---
 - runFlow: ../subflows/as-ravi.yaml
 
-# Feed: Your circle with Asha's avatar and book count.
-- assertVisible: "YOUR CIRCLE"
+# Browse: Your circle with Asha's avatar and book count, and the list chips.
+- tapOn: "Browse"
+- extendedWaitUntil:
+    visible: "YOUR CIRCLE"
+    timeout: 20000
 - assertVisible: "Asha Rao, .* books"
+- assertVisible: "Available now"
+- tapOn: "Popular"
+- tapOn: "Available now"
 
 # Circle match: grouped row with availability.
 - tapOn: "Does anyone have…?.*"
@@ -45,23 +51,9 @@ tags:
 - hideKeyboard
 - tapOn: "Clear search"
 
-# Search tab: the same search, one tap away from any tab. Clear search leaves the keyboard up,
-# and its search key is also called "Search": close it so the tab is what gets tapped.
+# Clearing the search brings back the circle and its lists.
 - hideKeyboard
-- tapOn: "Search"
-- extendedWaitUntil:
-    visible: "Find a book"
-    timeout: 10000
-- tapOn: "Does anyone have…?.*"
-- inputText: "Atomic"
-- extendedWaitUntil:
-    visible: "IN YOUR CIRCLE"
-    timeout: 20000
-- assertVisible: "Available from Asha Rao"
-- hideKeyboard
-- tapOn: "Clear search"
-- hideKeyboard
-- assertVisible: "Find a book"
+- assertVisible: "YOUR CIRCLE"
 - tapOn: "Home"
 
 # Book page: Who has it, Ask, About.

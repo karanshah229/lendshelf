@@ -36,11 +36,10 @@ tags:
           timeout: 15000
       - evalScript: ${output.addedToWishlist = true}
 
-# Back to Home with an empty search.
+# Back to Home (it has no search box; Home's feed is always showing).
 - back
-- tapOn: "Does anyone have…?.*"
-- eraseText
-- hideKeyboard
+- runFlow: ../subflows/to-tabs.yaml
+- tapOn: "Home"
 - scrollUntilVisible:
     element: "From your wishlist"
     direction: DOWN

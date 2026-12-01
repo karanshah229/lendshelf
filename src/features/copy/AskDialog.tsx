@@ -36,6 +36,7 @@ import { errorCode } from '@/lib/errors';
 import { toast, toastError } from '@/lib/toast';
 import { askMessage } from '@/lib/whatsapp';
 
+import { shortName } from '@/features/shared/people';
 import { openWhatsApp } from '@/features/shared/whatsapp-open';
 
 const MESSAGE_LIMIT = 500;
@@ -90,20 +91,31 @@ export function AskDialog({
         itemId: target.itemId,
         ...(trimmed ? { message: trimmed } : {}),
       });
+      const message = askMessage({
+        ownerName: ownerProfile?.name,
+        title: target.title,
+        note: trimmed,
+      });
+      const ownerPhone = res.ownerPhone;
+      // Replaces Home's old "Request sent" receipt card: "Message Ravi again" for anyone who backed
+      // out of WhatsApp. With an action the toast stays until used or closed (lib/toast).
       toast.success('Request sent', {
         description: `${target.ownerName} can accept it in LendShelf.`,
+        ...(ownerPhone
+          ? {
+              action: {
+                label: `Message ${shortName(target.ownerName) || target.ownerName} again`,
+                onClick: () => void openWhatsApp(ownerPhone, message),
+              },
+            }
+          : {}),
       });
       onSent?.(res.loanId);
       onOpenChange(false);
       setNote('');
       // C11: the first request is when notifications start to matter ("Get told when … answers?").
       void askForPushInContext('request', { name: target.ownerName, title: target.title });
-      if (res.ownerPhone) {
-        await openWhatsApp(
-          res.ownerPhone,
-          askMessage({ ownerName: ownerProfile?.name, title: target.title, note: trimmed })
-        );
-      }
+      if (ownerPhone) await openWhatsApp(ownerPhone, message);
     } catch (e) {
       const existing =
         errorCode(e) === 'already-exists'

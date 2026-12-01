@@ -1,6 +1,6 @@
 /**
- * Home feed highlights shown when you're not searching (D4 Home, C8): New this week grouped by
- * person, Available to borrow, Popular in your circle.
+ * Feed highlights for Home and the Browse tab (D4, C8): New this week (one list, or grouped by
+ * person), Available to borrow, Popular in your circle.
  */
 import { bookKey, groupByBook, normaliseText, type SearchableCopy } from '@/lib/search';
 import type { Item, TimestampLike } from '@/types/model';
@@ -107,6 +107,40 @@ export function newByPerson<T extends Dated & { id: string }>(
     })
     .sort((a, b) => b.latest - a.latest || a.ownerId.localeCompare(b.ownerId))
     .slice(0, maxPeople);
+}
+
+/**
+ * "New this week" as one list: contacts' copies added in the last `days` days, newest first,
+ * leaving out books already shown elsewhere (`exclude`, matched by copy, work id or title + first
+ * author). One copy per book, so two friends adding the same book show it once.
+ */
+export function newThisWeek<T extends Dated & SearchableCopy & { id: string }>(
+  networkCopies: readonly T[],
+  {
+    now = new Date(),
+    days = 7,
+    exclude = [],
+  }: {
+    now?: Date;
+    days?: number;
+    exclude?: readonly (SearchableCopy & { id: string })[];
+  } = {}
+): T[] {
+  const since = now.getTime() - days * 24 * 60 * 60 * 1000;
+  const ids = new Set(exclude.map((c) => c.id));
+  const seen = new Set(exclude.map((c) => c.workId));
+  const keys = new Set(exclude.map((c) => bookKey(c.title, c.authors)));
+  const out: T[] = [];
+  for (const item of [...networkCopies]
+    .filter((i) => millis(i) >= since)
+    .sort((a, b) => millis(b) - millis(a))) {
+    const key = bookKey(item.title, item.authors);
+    if (ids.has(item.id) || seen.has(item.workId) || keys.has(key)) continue;
+    seen.add(item.workId);
+    keys.add(key);
+    out.push(item);
+  }
+  return out;
 }
 
 /**

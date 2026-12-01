@@ -15,14 +15,13 @@ import { HAS_ADDRESS_BOOK } from '@/lib/contacts';
 import { useContactsStore } from '@/stores/contacts';
 import { useDismissedStore } from '@/stores/dismissed';
 
-import { DiscoverHome } from '@/features/discover/DiscoverHome';
 import { openContactsSettings } from '@/features/contacts/use-auto-resync';
 import { firstRunCase, setupCopy } from '@/features/first-run/first-run';
 import { setupCardState } from '@/features/home/home';
 import { useInvite } from '@/features/invite/use-invite';
+import { HomeFeed } from '@/features/home/HomeFeed';
 import { HomeNeedsYou } from '@/features/home/needs-you';
 import { SETUP_DISMISS_KEY, SetupCard } from '@/features/home/setup-card';
-import { StatusStrip } from '@/features/home/status-strip';
 import { useNeedsYou } from '@/features/loans/use-needs-you';
 import {
   useBorrowedItemIds,
@@ -30,13 +29,13 @@ import {
   useNameOf,
   useRequestedItemIds,
 } from '@/features/shared/hooks';
-import { BookSearch } from '@/features/search/BookSearch';
 import { BookRowSkeletons } from '@/features/shared/ui';
 
 /**
- * Home (UX §D4, C7): search (shared with the Search tab), then Needs you (at most 2 cards + "See all n in Loans"), the status
- * strip, the setup card (hidden while Needs you has cards) and the discovery feed. Search covers
- * your circle's books, or the catalogue when nothing matches.
+ * Home (UX §D4, C7; redesign of Dec 2026): "Is anyone waiting on me?" and "What can I borrow
+ * now?" in a page whose length doesn't grow with the circle. Needs you (the most urgent card,
+ * then one line to Loans for the rest and the loan status), the setup card for new users, then
+ * the capped feed (HomeFeed). Search, the circle row and the full lists are on the Browse tab.
  */
 export default function HomeScreen() {
   const uid = useUid();
@@ -61,7 +60,6 @@ export default function HomeScreen() {
           hasBooks: myItems.length > 0,
           hasPickup: !!profile?.pickupNote?.trim(),
           dismissed: setupDismissed,
-          needsYouCount: cards.length,
         });
   // E2a: nobody found yet (i), people found (ii), or contacts off (iii).
   const firstRun = firstRunCase({
@@ -114,9 +112,8 @@ export default function HomeScreen() {
     ) : (
       <>
         {setupCard ? <View className="pb-8">{setupCard}</View> : null}
-        <DiscoverHome
+        <HomeFeed
           uid={uid}
-          links={links}
           items={items}
           networkItems={networkItems}
           requestedItemIds={requestedItemIds}
@@ -166,25 +163,18 @@ export default function HomeScreen() {
       }
     >
       <View className="w-full max-w-2xl self-center">
-        <BookSearch
-          idle={
-            <>
-              {/* Reading order (F8): Needs you → status strip → setup card → feed. */}
-              <HomeNeedsYou cards={cards} />
-              <StatusStrip
-                outWithFriends={ledger.outWithFriends}
-                withYou={ledger.withYou}
-                now={now}
-                className={cards.length ? 'mt-1' : undefined}
-              />
-              {/* Space before the feed only when the top section shows something. */}
-              {cards.length || ledger.outWithFriends.length || ledger.withYou.length ? (
-                <View className="h-6" />
-              ) : null}
-              {feed}
-            </>
-          }
+        {/* Reading order (F8): Needs you and its summary line → setup card → feed. */}
+        <HomeNeedsYou
+          cards={cards}
+          outWithFriends={ledger.outWithFriends}
+          withYou={ledger.withYou}
+          now={now}
         />
+        {/* Space before the feed only when the top section shows something. */}
+        {cards.length || ledger.outWithFriends.length || ledger.withYou.length ? (
+          <View className="h-6" />
+        ) : null}
+        {feed}
       </View>
     </Screen>
   );

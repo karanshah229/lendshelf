@@ -1,40 +1,55 @@
 /**
- * Home's Needs-you stack (UX §D4, R13): at most 2 cards, then "See all n in Loans ›". Nothing
- * when empty. `NeedsYouList` stays mounted even with no cards, because it owns the sheets (the
- * accept success sheet outlives the card it came from).
+ * Home's Needs-you section (UX §D4, R13): the most urgent card in full, then one line to Loans
+ * for everything else, "2 more need you: 1 request, 1 pickup · 3 out with friends ›". The status
+ * strip folds into that line. Nothing when there is nothing to say. `NeedsYouList` stays mounted
+ * even with no cards, because it owns the sheets (the accept success sheet outlives the card it
+ * came from).
  */
 import { router } from 'expo-router';
-import { ChevronRight } from 'lucide-react-native';
+import { ArrowLeftRight, ChevronRight } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { homeNeedsYou, seeAllLabel } from '@/features/home/home';
+import type { Loan } from '@/types/model';
+
+import { homeNeedsYou, homeSummaryText, statusStripText } from '@/features/home/home';
 import { NeedsYouList } from '@/features/loans/needs-you-card';
 import type { NeedsYouCard } from '@/features/loans/needs-you';
 
+type StripLoan = Pick<Loan, 'status' | 'dueDate'>;
+
 export function HomeNeedsYou({
   cards,
-  hidden,
+  outWithFriends,
+  withYou,
+  now,
 }: {
   cards: readonly NeedsYouCard[];
-  /** While searching: show no cards, but keep the sheets mounted. */
-  hidden?: boolean;
+  outWithFriends: readonly StripLoan[];
+  withYou: readonly StripLoan[];
+  now: Date;
 }) {
-  const { shown, seeAll } = homeNeedsYou(hidden ? [] : cards);
+  const { shown } = homeNeedsYou(cards);
+  const summary = homeSummaryText(
+    cards.slice(shown.length),
+    statusStripText(outWithFriends, withYou, now)
+  );
   return (
-    <View className={shown.length ? 'gap-1' : undefined}>
+    <View className={shown.length || summary ? 'gap-2' : undefined}>
       <NeedsYouList cards={shown} compact />
-      {seeAll ? (
+      {summary ? (
         <Pressable
           onPress={() => router.navigate('/loans')}
           accessibilityRole="link"
-          accessibilityLabel={`${seeAllLabel(seeAll)}. Opens Loans`}
+          accessibilityLabel={`${summary}. Opens Loans`}
+          // 40 dp strip, 48 dp touch target (F8). Wraps at large font sizes.
           hitSlop={{ top: 4, bottom: 4 }}
-          className="min-h-12 flex-row items-center justify-end gap-0.5 self-end rounded-md px-1 active:opacity-70"
+          className="min-h-12 flex-row items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 active:bg-accent"
         >
-          <Text className="text-sm font-medium text-primary">{seeAllLabel(seeAll)}</Text>
-          <Icon as={ChevronRight} size={16} className="text-primary" />
+          <Icon as={ArrowLeftRight} size={14} className="text-muted-foreground" />
+          <Text className="flex-1 text-sm">{summary}</Text>
+          <Icon as={ChevronRight} size={16} className="text-muted-foreground" />
         </Pressable>
       ) : null}
     </View>

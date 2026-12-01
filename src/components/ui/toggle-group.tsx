@@ -83,6 +83,8 @@ function ToggleGroupItem({
             }),
             props.disabled && 'opacity-50',
             selected && 'border-primary bg-primary active:bg-primary/90',
+            // The outline variant's web hover (bg-accent) would wash out the filled item's white text.
+            selected && Platform.select({ web: 'hover:bg-primary/90' }),
             'min-w-0 shrink-0 rounded-none shadow-none',
             isFirst && 'rounded-l-md',
             isLast && 'rounded-r-md',

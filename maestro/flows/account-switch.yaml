@@ -18,7 +18,7 @@ tags:
 - assertNotVisible: "Animal Farm"
 - assertNotVisible: "with Asha.*"
 # Ravi's Sapiens is not in Meera's circle.
-- tapOn: "Home"
+- tapOn: "Browse"
 - tapOn: "Does anyone have…?.*"
 - eraseText
 - inputText: "Sapiens"

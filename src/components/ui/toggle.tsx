@@ -64,6 +64,8 @@ function Toggle({
             toggleVariants({ variant, size }),
             props.disabled && 'opacity-50',
             props.pressed && 'border-primary bg-primary active:bg-primary/90',
+            // The outline variant's web hover (bg-accent) would wash out the filled item's white text.
+            props.pressed && Platform.select({ web: 'hover:bg-primary/90' }),
             className
           )}
           {...props}

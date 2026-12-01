@@ -41,8 +41,8 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: 'tab-search',
     route: '/search',
-    title: 'Find and borrow',
-    body: 'Search your circle’s books by title or author, then open a copy to ask to borrow it.',
+    title: 'Browse',
+    body: 'Search your circle’s books, see who’s in your circle, and what’s new or free to borrow. Open a copy to ask for it.',
   },
   {
     target: 'tab-loans',

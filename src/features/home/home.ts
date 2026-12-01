@@ -1,12 +1,15 @@
 /**
- * Home's top section, pure (UX §D4 Home, §E2a, R13): the Needs-you slice and "See all n in
- * Loans", the one-line status strip and the setup card's state.
+ * Home's top section, pure (UX §D4 Home, §E2a, R13): the Needs-you slice, the one summary line
+ * under it ("2 more need you: 1 request, 1 pickup · 3 out with friends"), the status strip and
+ * the setup card's state.
  */
 import { backLabel, dueLabel, isOverdue } from '@/lib/dates';
 import type { Loan } from '@/types/model';
 
-/** Home shows at most this many Needs-you cards (R13); the rest are behind "See all". */
-export const HOME_MAX_CARDS = 2;
+import type { NeedsYouKind } from '@/features/loans/needs-you';
+
+/** Home shows only the most urgent Needs-you card in full; the rest are one summary line. */
+export const HOME_MAX_CARDS = 1;
 
 /**
  * The cards Home shows and the "See all n in Loans" count (null when every card is shown).
@@ -25,6 +28,42 @@ export function homeNeedsYou<T>(
 
 /** "See all 4 in Loans". */
 export const seeAllLabel = (n: number) => `See all ${n} in Loans`;
+
+/** Short words for each kind of card in the summary line, singular and plural. */
+const KIND_WORDS: Record<NeedsYouKind, [string, string]> = {
+  requests: ['request', 'requests'],
+  requestExpiring: ['request expiring', 'requests expiring'],
+  pickup: ['pickup', 'pickups'],
+  saysReturned: ['return to confirm', 'returns to confirm'],
+  overdueLent: ['overdue', 'overdue'],
+  notBackYet: ['not back yet', 'not back yet'],
+  dueBorrowed: ['due soon', 'due soon'],
+  otherAccepted: ['request to sort out', 'requests to sort out'],
+};
+
+/**
+ * "2 more need you: 1 request, 1 pickup", for the cards Home doesn't show in full, kinds in the
+ * order they first appear (the cards are already most urgent first). Null when none are left.
+ */
+export function moreNeedYouText(rest: readonly { kind: NeedsYouKind }[]): string | null {
+  if (!rest.length) return null;
+  const counts = new Map<NeedsYouKind, number>();
+  for (const c of rest) counts.set(c.kind, (counts.get(c.kind) ?? 0) + 1);
+  const parts = [...counts].map(([kind, n]) => `${n} ${KIND_WORDS[kind][n === 1 ? 0 : 1]}`);
+  return `${rest.length} more need${rest.length === 1 ? 's' : ''} you: ${parts.join(', ')}`;
+}
+
+/**
+ * The one line under Needs you: the cards not shown, then the status strip, so the "out with
+ * friends" strip folds into it (one line to Loans, not two). Null when there is nothing to say.
+ */
+export function homeSummaryText(
+  rest: readonly { kind: NeedsYouKind }[],
+  strip: string | null
+): string | null {
+  const parts = [moreNeedYouText(rest), strip].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
+}
 
 type StripLoan = Pick<Loan, 'status' | 'dueDate'>;
 
@@ -85,15 +124,14 @@ export interface SetupCardState {
 
 /**
  * The setup card (E2a): Find your people · Add your books · Set your pickup spot. Null when
- * it's hidden: all three done, dismissed (only possible once two are done), or while Needs you
- * has cards (R13).
+ * it's hidden: all three done, or dismissed (only possible once two are done). It shows even
+ * when Needs you has a card: a new user's first request shouldn't hide the setup steps.
  */
 export function setupCardState(input: {
   hasPeople: boolean;
   hasBooks: boolean;
   hasPickup: boolean;
   dismissed: boolean;
-  needsYouCount: number;
 }): SetupCardState | null {
   const steps: { step: SetupStep; done: boolean }[] = [
     { step: 'people', done: input.hasPeople },
@@ -103,6 +141,6 @@ export function setupCardState(input: {
   const done = steps.filter((s) => s.done).length;
   const canDismiss = done >= 2;
   const next = steps.find((s) => !s.done);
-  if (!next || input.needsYouCount > 0 || (canDismiss && input.dismissed)) return null;
+  if (!next || (canDismiss && input.dismissed)) return null;
   return { done, steps, primary: next.step, canDismiss };
 }

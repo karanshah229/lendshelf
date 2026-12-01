@@ -1,29 +1,22 @@
-import { Search } from 'lucide-react-native';
 import { View } from 'react-native';
 
-import { EmptyState } from '@/components/empty-state';
 import { Screen } from '@/components/screen';
 import { ScreenHeader } from '@/components/screen-header';
 
+import { BrowseHome } from '@/features/discover/BrowseHome';
 import { BookSearch } from '@/features/search/BookSearch';
 import { useSearchFocus } from '@/features/search/search-focus';
 
-/** Search tab: the same "Does anyone have…?" search as on Home, one tap away. */
-export default function SearchScreen() {
+/**
+ * Browse tab (route /search, so older links and "Find a book" still land here): the
+ * "Does anyone have…?" search, and while nothing is typed, your circle and its books.
+ */
+export default function BrowseScreen() {
   const focusToken = useSearchFocus((s) => s.token);
   return (
-    <Screen safeBottom={false} header={<ScreenHeader large title="Search" className="pb-1" />}>
+    <Screen safeBottom={false} header={<ScreenHeader large title="Browse" className="pb-1" />}>
       <View className="w-full max-w-2xl self-center">
-        <BookSearch
-          focusToken={focusToken}
-          idle={
-            <EmptyState
-              icon={Search}
-              title="Find a book"
-              description="Search your circle’s books by title or author. If no one has it, you’ll see what the catalogue has."
-            />
-          }
-        />
+        <BookSearch focusToken={focusToken} idle={<BrowseHome />} />
       </View>
     </Screen>
   );

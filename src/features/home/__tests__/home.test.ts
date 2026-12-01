@@ -2,23 +2,44 @@ import { day, NOW, ts } from '@/features/loans/__fixtures__/loans';
 import {
   HOME_MAX_CARDS,
   homeNeedsYou,
+  homeSummaryText,
+  moreNeedYouText,
   seeAllLabel,
   setupCardState,
   statusStripText,
 } from '@/features/home/home';
 
 describe('Home Needs-you slice (R13)', () => {
-  it('shows at most 2 cards and "See all n in Loans" with the total', () => {
+  it('shows only the most urgent card and "See all n in Loans" with the total', () => {
     const four = homeNeedsYou(['a', 'b', 'c', 'd']);
-    expect(four).toEqual({ shown: ['a', 'b'], total: 4, seeAll: 4 });
+    expect(four).toEqual({ shown: ['a'], total: 4, seeAll: 4 });
     expect(seeAllLabel(four.seeAll!)).toBe('See all 4 in Loans');
-    expect(HOME_MAX_CARDS).toBe(2);
+    expect(HOME_MAX_CARDS).toBe(1);
   });
 
   it('no link when every card fits; nothing when empty', () => {
-    expect(homeNeedsYou(['a', 'b'])).toEqual({ shown: ['a', 'b'], total: 2, seeAll: null });
     expect(homeNeedsYou(['a'])).toEqual({ shown: ['a'], total: 1, seeAll: null });
     expect(homeNeedsYou([])).toEqual({ shown: [], total: 0, seeAll: null });
+  });
+});
+
+describe('summary line under Needs you', () => {
+  it('counts the cards not shown, by kind, in order', () => {
+    expect(moreNeedYouText([{ kind: 'requests' }, { kind: 'pickup' }, { kind: 'requests' }])).toBe(
+      '3 more need you: 2 requests, 1 pickup'
+    );
+    expect(moreNeedYouText([{ kind: 'saysReturned' }])).toBe(
+      '1 more needs you: 1 return to confirm'
+    );
+    expect(moreNeedYouText([])).toBeNull();
+  });
+
+  it('folds the status strip in, so there is one line to Loans', () => {
+    expect(homeSummaryText([{ kind: 'pickup' }], '2 out with friends')).toBe(
+      '1 more needs you: 1 pickup · 2 out with friends'
+    );
+    expect(homeSummaryText([], '1 with you, due 12 Dec')).toBe('1 with you, due 12 Dec');
+    expect(homeSummaryText([], null)).toBeNull();
   });
 });
 
@@ -59,7 +80,6 @@ describe('setup card (E2a, R13)', () => {
     hasBooks: false,
     hasPickup: false,
     dismissed: false,
-    needsYouCount: 0,
   };
 
   it('counts steps and makes the first unfinished one the primary', () => {
@@ -68,10 +88,6 @@ describe('setup card (E2a, R13)', () => {
       done: 1,
       primary: 'people',
     });
-  });
-
-  it('is hidden while Needs you has cards', () => {
-    expect(setupCardState({ ...base, needsYouCount: 1 })).toBeNull();
   });
 
   it('can be dismissed once two steps are done, and disappears when all are', () => {

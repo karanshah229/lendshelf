@@ -3,6 +3,7 @@ import { circleCopiesForBook } from '@/features/book/circle-copies';
 import {
   availableToBorrow,
   newByPerson,
+  newThisWeek,
   POPULAR_MIN_ENTRIES,
   popularInCircle,
 } from '@/features/discover/highlights';
@@ -60,6 +61,25 @@ describe('newByPerson', () => {
       ['kabir', ['k2', 'k1']],
       ['ravi', ['r1']],
     ]);
+  });
+});
+
+describe('newThisWeek', () => {
+  const at = (days: number) => ts(NOW.getTime() - days * DAY);
+
+  it('lists this week’s copies newest first, one per book, skipping excluded books', () => {
+    const list = newThisWeek(
+      [
+        item('old', { ownerId: 'asha' }),
+        item('k1', { ownerId: 'kabir', createdAt: at(3) }),
+        item('k2', { ownerId: 'kabir', createdAt: at(1) }),
+        // Ravi added the same book as Kabir: shown once.
+        item('r1', { ownerId: 'ravi', createdAt: at(2), workId: 'ol_k1', title: 'Book k1' }),
+        item('wish', { ownerId: 'ravi', createdAt: at(1) }),
+      ],
+      { now: NOW, exclude: [item('wish')] }
+    );
+    expect(list.map((i) => i.id)).toEqual(['k2', 'r1']);
   });
 });
 
