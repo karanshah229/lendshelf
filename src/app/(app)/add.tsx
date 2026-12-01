@@ -24,6 +24,7 @@ import { ConfirmStep, type SavedResult } from '@/features/add/components/confirm
 import { ManualPanel, type ManualPrefill } from '@/features/add/components/manual-panel';
 import { ScanPanel } from '@/features/add/components/scan-panel';
 import { SearchPanel } from '@/features/add/components/search-panel';
+import { WishlistPrompt } from '@/features/add/components/wishlist-prompt';
 import { readBarcode } from '@/features/add/isbn';
 import { discardCopy, leaveDecision } from '@/features/add/leave';
 import type { OlSearchResult } from '@/features/add/open-library';
@@ -34,12 +35,14 @@ import {
   type AddCandidate,
   type AddMode,
 } from '@/features/add/types';
+import { wishlistMatches, type WishlistMatch } from '@/features/add/wishlist-prompt';
 import {
   SegmentedControl,
   type SegmentOption,
 } from '@/features/library/components/segmented-control';
 import { useUid } from '@/hooks/use-auth';
 import { useMyItems } from '@/hooks/use-items';
+import { useWatches } from '@/hooks/use-watches';
 import { useWork } from '@/hooks/use-work';
 import { api } from '@/lib/api';
 import { errorCode, errorMessage } from '@/lib/errors';
@@ -99,6 +102,12 @@ export default function AddScreen() {
 
   const { items } = useMyItems();
   const ownedWorkIds = useMemo(() => new Set(items.map((i) => i.workId)), [items]);
+  const { wishlist } = useWatches();
+  /** "Remove Dune from your wishlist?" after adding a wishlisted Book (E11). */
+  const [wishlistPrompt, setWishlistPrompt] = useState<{
+    open: boolean;
+    matches: WishlistMatch[];
+  }>({ open: false, matches: [] });
 
   // ---------- Scan queue ----------
   const [queue, dispatch] = useReducer(scanQueueReducer, initialScanQueue);
@@ -175,6 +184,8 @@ export default function AddScreen() {
     if (result.isbns.length) removeFromQueue(result.isbns.filter((i) => queued.current.has(i)));
     if (origin === 'manual') setManual((m) => ({ key: m.key + 1, prefill: {} }));
     setStep({ kind: 'done', result, origin });
+    const matches = wishlistMatches(result.workIds, wishlist);
+    if (matches.length) setWishlistPrompt({ open: true, matches });
   };
 
   // Back from the header, Android hardware Back and the back gesture all land here: Review goes
@@ -306,6 +317,12 @@ export default function AddScreen() {
           onAddMore={() => setStep({ kind: 'pick' })}
         />
       ) : null}
+      <WishlistPrompt
+        uid={uid}
+        open={wishlistPrompt.open}
+        matches={wishlistPrompt.matches}
+        onClose={() => setWishlistPrompt((p) => ({ ...p, open: false }))}
+      />
       <AlertDialog
         open={confirmLeave !== null}
         onOpenChange={(open) => {

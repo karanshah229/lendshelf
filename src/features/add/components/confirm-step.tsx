@@ -44,6 +44,8 @@ export interface SavedResult {
   shelfName: string;
   titles: string[];
   isbns: string[];
+  /** Books that already existed (catalogue or my own), for the wishlist prompt (E11). */
+  workIds: string[];
 }
 
 export interface ConfirmStepProps {
@@ -122,6 +124,7 @@ export function ConfirmStep({
         shelfName: shelf.name,
         titles: candidates.map((c) => c.title),
         isbns: candidates.map((c) => c.isbn).filter((x): x is string => !!x),
+        workIds: candidates.map((c) => c.workId).filter((x): x is string => !!x),
       });
     } catch (e) {
       toastError(e, 'Couldn’t add the book. Please try again.');
