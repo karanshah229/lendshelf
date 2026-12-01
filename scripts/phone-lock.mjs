@@ -10,11 +10,24 @@
  * PHONE_LOCK_FILE.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+/**
+ * The main checkout. In a git worktree (.worktree/<name>), .git is a file pointing at
+ * <main>/.git/worktrees/<name>, so the lock must sit next to <main>, not next to the worktree.
+ */
+function mainCheckout(dir) {
+  const dotGit = join(dir, '.git');
+  if (!existsSync(dotGit) || statSync(dotGit).isDirectory()) return dir;
+  const m = readFileSync(dotGit, 'utf8').match(/^gitdir:\s*(.+?)\s*$/m);
+  const gitDir = m ? resolve(dir, m[1]) : null;
+  const at = gitDir ? gitDir.replace(/\\/g, '/').lastIndexOf('/.git/worktrees/') : -1;
+  return at === -1 ? dir : resolve(gitDir.slice(0, at));
+}
+
+const root = mainCheckout(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
 const FILE = process.env.PHONE_LOCK_FILE ?? join(root, '..', '.phone-lock');
 const PROJECT = 'lendshelf';
 const STALE_MS = 30 * 60 * 1000;
