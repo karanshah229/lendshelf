@@ -1,5 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookX, Check, CircleAlert, Clock, MessageCircle, UserPlus } from 'lucide-react-native';
+import {
+  ArrowRight,
+  BookX,
+  Check,
+  CircleAlert,
+  Clock,
+  MessageCircle,
+  PackageCheck,
+  UserPlus,
+} from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Linking, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,10 +22,12 @@ import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { announce } from '@/lib/a11y';
 import { lentMessage, type Borrower } from '@/features/lend/borrowers';
+import { lentOutCopy } from '@/features/lend/lent-out';
 import { BorrowerPicker } from '@/features/lend/components/borrower-picker';
 import { DueDatePicker } from '@/features/lend/components/due-date-picker';
 import { defaultDueDate, dueDateToIso, relativeDueLabel } from '@/features/lend/due-date';
 import { useInvite } from '@/features/invite/use-invite';
+import { useLoanSheets } from '@/features/loans/loan-sheets';
 import { lendDeclinesWarning } from '@/features/loans/requests';
 import { askForPushInContext } from '@/features/push-ask/ask';
 import { useLoanPeople } from '@/features/loans/use-loan-people';
@@ -24,9 +35,9 @@ import { shortName } from '@/features/shared/people';
 import { requestsOnItems } from '@/features/shelves/pending-requests';
 import { useProfile, useUid } from '@/hooks/use-auth';
 import { useItem } from '@/hooks/use-items';
-import { useMyLoans } from '@/hooks/use-loans';
+import { useLoan, useMyLoans } from '@/hooks/use-loans';
 import { api } from '@/lib/api';
-import { backLabel, formatShortDate } from '@/lib/dates';
+import { formatShortDate } from '@/lib/dates';
 import { toastError } from '@/lib/toast';
 import { waLink } from '@/lib/whatsapp';
 import type { Item, WithId } from '@/types/model';
@@ -65,17 +76,8 @@ export default function LendScreen() {
       </EmptyState>
     );
   } else if (item.loanState === 'lent') {
-    body = (
-      <EmptyState
-        icon={Clock}
-        title="Already lent out"
-        description={`“${item.title}” is out right now (${backLabel(item.dueDate?.toDate() ?? null)}). Mark it returned first.`}
-      >
-        <Button variant="outline" onPress={close}>
-          <Text>Close</Text>
-        </Button>
-      </EmptyState>
-    );
+    // Once Got it back closes the loan, the copy's live doc flips and the form shows (G13).
+    body = <AlreadyLent item={item} />;
   } else {
     body = <LendForm item={item} onLent={setDone} />;
   }
@@ -89,6 +91,56 @@ export default function LendScreen() {
     >
       {body}
     </Screen>
+  );
+}
+
+/**
+ * The copy is out (E7, G13): "Already with Zoya" with Got it back inline, so the owner can carry
+ * on lending without leaving the screen. Uses the same confirm sheet as the Copy page.
+ */
+function AlreadyLent({ item }: { item: WithId<Item> }) {
+  const { loan } = useLoan(item.activeLoanId);
+  const loans = useMemo(() => (loan ? [loan] : []), [loan]);
+  const people = useLoanPeople(loans);
+  const sheets = useLoanSheets();
+  const copy = lentOutCopy({
+    title: item.title,
+    borrower: loan ? people.name(loan) : null,
+    due: item.dueDate,
+    status: loan?.status ?? null,
+  });
+  const open = loan && (loan.status === 'active' || loan.status === 'returnPending') ? loan : null;
+  const busy = !!open && sheets.busyId === open.id;
+  const openLoan = () =>
+    item.activeLoanId &&
+    router.push({ pathname: '/loan/[loanId]', params: { loanId: item.activeLoanId } });
+
+  return (
+    <>
+      <EmptyState icon={Clock} title={copy.title} description={copy.description}>
+        {open ? (
+          <Button size="lg" disabled={busy} onPress={() => sheets.confirm('gotItBack', open)}>
+            {busy ? (
+              <ActivityIndicator size="small" color="#888" />
+            ) : (
+              <Icon as={PackageCheck} size={16} className="text-primary-foreground" />
+            )}
+            <Text>Got it back</Text>
+          </Button>
+        ) : null}
+        {item.activeLoanId ? (
+          <Button variant="outline" size="lg" disabled={busy} onPress={openLoan}>
+            <Icon as={ArrowRight} size={16} />
+            <Text>Open loan</Text>
+          </Button>
+        ) : (
+          <Button variant="outline" size="lg" onPress={close}>
+            <Text>Close</Text>
+          </Button>
+        )}
+      </EmptyState>
+      {sheets.element}
+    </>
   );
 }
 

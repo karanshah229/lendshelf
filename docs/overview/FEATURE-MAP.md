@@ -64,11 +64,11 @@ Cloud Functions in [functions/src/index.ts](../../functions/src/index.ts) (19 in
 | Request expiry and due/overdue reminders | F6 | none (scheduled) | none | `dailyMaintenance`; `loans`, `links` | done | Due soon the day before; overdue the day after, then weekly. SPEC says "due in 2 days". |
 | Nudge on WhatsApp / Ask for more time | F6 | Cards, Loan | [loans messages](../../src/features/loans/messages.ts), [whatsapp.ts](../../src/lib/whatsapp.ts) | none | done | Text greets by profile first name. |
 | Lend in person (copy picker, borrower picker, success, invite) | F7 | `/pick-copy`, `/lend/[itemId]` | [pick-copy.tsx](<../../src/app/(app)/pick-copy.tsx>), [lend/[itemId].tsx](<../../src/app/(app)/lend/[itemId].tsx>), [borrower-picker.tsx](../../src/features/lend/components/borrower-picker.tsx), [borrowers.ts](../../src/features/lend/borrowers.ts), [due-date-picker.tsx](../../src/features/lend/components/due-date-picker.tsx) | `recordLoan`; `loans`, `items`, `phoneIndex`, `links`, `watches` | done | Returns `onApp` so the success screen doesn't offer an invite to an app user. |
+| Lend screen for a copy that is out: "Already with `<name>`" and inline Got it back | F7 | `/lend/[itemId]` | [lend/[itemId].tsx](<../../src/app/(app)/lend/[itemId].tsx>), [lent-out.ts](../../src/features/lend/lent-out.ts), [loan-sheets.tsx](../../src/features/loans/loan-sheets.tsx) | `confirmReturn`; reads `loans`, `items` | done | UX-FLOWS E7, G13. Got it back uses the same confirm sheet as the Copy page; when the copy is back the Lend form shows on the same screen. Open loan is the second button. Checked on web, not on a device. |
 | Loans ledger (Needs you, Out with friends, With you, Your requests, Recent, History) | F4 to F7 | Loans | [loans.tsx](<../../src/app/(app)/(tabs)/loans.tsx>), [buckets.ts](../../src/features/loans/buckets.ts) | reads `loans`, `items`, `watches` | done | Recent = closed in 14 days, max 10. History filter All / Lent / Borrowed / Requests. No pull to refresh (lists are live). |
 | Stale actions (sheet closes, plain-word errors) | F4, F5 | All loan sheets | [stale.ts](../../src/features/loans/stale.ts), [errors.ts](../../src/lib/errors.ts) | server `failed-precondition` messages | done | Verified on two phones (S4). |
 | Owner left / borrower left states | F15 | Loan, Loans rows | [loan-view.ts](../../src/features/loans/loan-view.ts), [buckets.ts](../../src/features/loans/buckets.ts) | `deleteAccount`; `loans` (`ownerLeft`, `borrowerLeftAt`) | done | |
 | Offline handling | F3 to F7 | All actions | [errors.ts](../../src/lib/errors.ts) | none | partly | Plain "You're offline…" / "Can't reach LendShelf…" messages and Retry toasts; buttons aren't disabled while offline (QA-V1.1 B6). |
-| Lend screen for a copy that is out: inline Got it back | F7 | `/lend/[itemId]` | none | none | not built | UX-FLOWS G13; the screen says "Mark it returned first" with Close only. |
 | Owner reminders for expiring requests and long "says returned" | F6 | none | none | none | not built | UX-FLOWS G36 (backlog). |
 | Edit a recorded borrower's name or number | F7 | none | none | none | not built | UX-FLOWS G39 / H12. |
 | Lost or damaged book, reopen a closed loan | F5 | none | none | none | not built | UX-FLOWS H7, H10. |
@@ -140,7 +140,6 @@ Cloud Functions in [functions/src/index.ts](../../functions/src/index.ts) (19 in
 | Invite download link | E2, H1 | "Ask me for the app link" until `EXPO_PUBLIC_INVITE_URL` is set. |
 | Ask disabled with "You're offline" | E3, E4 failure exits | A toast after the call fails. |
 | Viewer Edition card collapsed, no ISBN | D4 Copy page viewer, G15 | Format, language and ISBN shown to everyone. |
-| Lend screen "Already with `<name>`" with inline Got it back | E7, G13 | "Already lent out … Mark it returned first" with Close. |
 | Edit a recorded loan's borrower | E7, G39, H12 | Not possible. |
 | "4 of 6 added. Retry the other 2" on a partial batch failure | E8 failure exits | One error toast; earlier batches stay saved. |
 | Visibility remembered between sessions | E8 step 2 | Remembered only while the app runs. |
