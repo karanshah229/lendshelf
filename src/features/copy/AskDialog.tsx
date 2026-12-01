@@ -36,7 +36,6 @@ import { errorCode } from '@/lib/errors';
 import { toast, toastError } from '@/lib/toast';
 import { askMessage } from '@/lib/whatsapp';
 
-import { shortName } from '@/features/shared/people';
 import { openWhatsApp } from '@/features/shared/whatsapp-open';
 
 const MESSAGE_LIMIT = 500;
@@ -97,18 +96,11 @@ export function AskDialog({
         note: trimmed,
       });
       const ownerPhone = res.ownerPhone;
-      // Replaces Home's old "Request sent" receipt card: "Message Ravi again" for anyone who backed
-      // out of WhatsApp. With an action the toast stays until used or closed (lib/toast).
+      // No "Message again" button here: a toast with a button never times out (lib/toast), and at
+      // the top of the screen it sat over the Browse search box. "Message <name> again" is on the
+      // Copy page and the Loan screen.
       toast.success('Request sent', {
         description: `${target.ownerName} can accept it in LendShelf.`,
-        ...(ownerPhone
-          ? {
-              action: {
-                label: `Message ${shortName(target.ownerName) || target.ownerName} again`,
-                onClick: () => void openWhatsApp(ownerPhone, message),
-              },
-            }
-          : {}),
       });
       onSent?.(res.loanId);
       onOpenChange(false);

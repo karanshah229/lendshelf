@@ -307,7 +307,7 @@ sequenceDiagram
 | 1 | Ask sheet | Title **Ask to borrow**: "`<owner>` gets a request in LendShelf. We'll then open WhatsApp so you can say hi." Book row with "from `<owner>`" and "Pickup: …" if the owner set one. Optional note (500 characters, placeholder "Add a note (optional), e.g. when you could pick it up"). **Cancel** / **Send request** ("Sending…"). |
 | 2 | Ask sheet warning | If I already asked someone else for the same book: "You've already asked `<name>` for this. If `<name>` says yes too, you can cancel one." If I'm borrowing it: "You already have this book from `<name>`." Sending is still allowed. |
 | 3 | After sending | Toast "Request sent · `<owner>` can accept it in LendShelf." The first time, the notification pre-prompt (F12). WhatsApp opens with a prefilled ask that greets the owner by profile first name. |
-| 4 | Back in the app | The "Request sent" toast is still there with **Message `<owner>` again** (a toast with a button stays until used or closed). The Copy page and Loan screen show "Request sent" with **Message `<owner>` again** and **Cancel request**. Loans lists it under **Your requests** ("expires in n days"). |
+| 4 | Back in the app | No receipt on Home (dropped in Dec 2026); the request is in Loans. The Copy page and Loan screen show "Request sent" with **Message `<owner>` again** and **Cancel request**. Loans lists it under **Your requests** ("expires in n days"). |
 | 5 | Cancel | **Cancel request** → "Cancel your request? · `<owner>` won't see your request for `<title>` any more." **Keep it** / **Cancel request** → toast "Request cancelled". |
 | 6 | Expiring | Two days before the 7-day expiry, a Needs-you card "Your request to `<owner>` expires in n days" with **Message `<owner>`**. |
 
