@@ -86,7 +86,10 @@ tags:
 - extendedWaitUntil:
     visible: "Format"
     timeout: 5000
-- assertVisible: "Language"
+- scrollUntilVisible:
+    element: "Language"
+    direction: DOWN
+- scroll
 - assertNotVisible: "ISBN"
 - scrollUntilVisible:
     element:
