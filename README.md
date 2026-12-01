@@ -136,7 +136,7 @@ Deploy steps, IAM gotchas and the budget alert are in [functions/README.md → D
 4. **Builds for testers**:
    - Android APK: `npx eas-cli build -p android --profile dev` (once EAS is set up), or build locally (see [Android build](#android-build)).
    - iOS: `npx eas-cli build -p ios`, then `npx eas-cli submit -p ios` to TestFlight (needs your Apple Developer account).
-5. **Play Console.** Privacy policy and account deletion pages, Data safety answers, store listing text, permissions and the release track are in [docs/release/PLAY-STORE.md](docs/release/PLAY-STORE.md). The pages are live on dev (`npm run deploy:dev:hosting`). Add the contact email, then deploy them to prod with `npm run deploy:prod:hosting`.
+5. **Play Console.** Privacy policy and account deletion pages, Data safety answers, store listing text, permissions and the release track are in [docs/release/PLAY-STORE.md](docs/release/PLAY-STORE.md). The pages are live on dev (`npm run deploy:dev:hosting`). Once they have been reviewed, deploy them to prod with `npm run deploy:prod:hosting`.
 6. **Before wider release**: Google Books lookups currently run without an API key.
 
 ## Push notifications setup

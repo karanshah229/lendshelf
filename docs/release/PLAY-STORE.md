@@ -14,7 +14,7 @@ The privacy policy and the account deletion page are static files in `hosting/pu
 | Delete your account | https://lendshelf-dev.web.app/delete-account | https://lendshelf-prod.web.app/delete-account |
 
 - Deploy: `npm run deploy:dev:hosting`, and `npm run deploy:prod:hosting` once the pages are approved.
-- **Before the prod deploy:** replace the two `[contact email: add before release]` placeholders. Play requires a contact on the deletion page, and the policy needs one too.
+- Contact email on both pages: karanshah229+lendshelf@gmail.com. Use the same address as the store listing contact.
 - **Owner decisions in the text:**
   - "Delete the account within 30 days" for requests sent without the app.
   - "Not meant for children under 13".
@@ -110,7 +110,7 @@ Not collected: location, financial info, health, messages (chats happen in Whats
 
 **Category:** Books & Reference. **Tags:** books, library, lending.
 
-**Contact details:** the email address (required) and, optionally, a website (`https://lendshelf-prod.web.app`).
+**Contact details:** karanshah229+lendshelf@gmail.com (required) and, optionally, a website (`https://lendshelf-prod.web.app`).
 
 ### Graphics
 

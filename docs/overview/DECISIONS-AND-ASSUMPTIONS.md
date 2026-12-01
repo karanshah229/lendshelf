@@ -107,7 +107,7 @@ Where an older document and the code disagree, the code wins; those differences 
 | iOS | Never built, signed or run | Mac or EAS build, TestFlight, Apple Developer account | HANDOFF "Not verified yet" |
 | Accessibility | A WCAG 2.1 AA code audit on 29 Nov 2026 found 24 issues, all fixed (contrast, dialog focus for TalkBack, toasts, announced field errors, 48 dp targets, text that grows at 200 %). TalkBack and 200 % font still never tested on a device | Device pass (C14) | QA-ANDROID "Not tested" |
 | Invite link (H1) | Invite text says "Ask me for the app link" | A landing page; set `EXPO_PUBLIC_INVITE_URL` | UX-FLOWS H1, [invite-text.ts:12](../../src/features/invite/invite-text.ts#L12) |
-| Privacy policy and deletion page | In-app screen, plus web pages live on dev only (`hosting/public/`); contact email missing; not reviewed | Add the contact email, review, deploy to prod, enter the URLs in Play Console | [PLAY-STORE.md](../release/PLAY-STORE.md) |
+| Privacy policy and deletion page | In-app screen, plus web pages live on dev only (`hosting/public/`); not reviewed | Review, deploy to prod, enter the URLs in Play Console | [PLAY-STORE.md](../release/PLAY-STORE.md) |
 | Push receipts | Only tickets are read; FCM/APNs errors in receipts are missed | Poll receipts if delivery problems appear | [push.ts:136](../../functions/src/lib/push.ts#L136) |
 
 ### Remaining polish (from QA-ANDROID.md)

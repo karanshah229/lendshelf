@@ -68,12 +68,6 @@ a {
 .lead {
   margin-top: 0;
 }
-.todo {
-  background: #fde68a;
-  color: #1c1917;
-  padding: 0 0.25rem;
-  border-radius: 0.25rem;
-}
 footer {
   margin-top: 2rem;
   font-size: 0.875rem;
