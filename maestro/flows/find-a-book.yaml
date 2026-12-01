@@ -101,21 +101,12 @@ tags:
 - assertVisible: "Asha Rao is happy to lend this one"
 - assertVisible: "Ask to borrow"
 - assertVisible: "Pickup: .*"
-# Edition, below Reviews for a viewer: collapsed, then format and language but never the ISBN (G15).
-- scrollUntilVisible:
-    element:
-      text: "Edition|EDITION"
-    direction: DOWN
-- assertNotVisible: "Format"
-- tapOn: "Edition|EDITION"
-- extendedWaitUntil:
-    visible: "Format"
-    timeout: 5000
-- scrollUntilVisible:
-    element: "Language"
-    direction: DOWN
-- scroll
+# Top block: the edition (format · language, only what is known) sits under the author, never
+# the ISBN, and there is no Edition section (G15). The Book's wishlist heart is top right.
+- assertVisible: "Book details"
 - assertNotVisible: "ISBN"
+- assertNotVisible: "Edition|EDITION"
+- assertVisible: "Wishlist|On wishlist"
 - scrollUntilVisible:
     element:
       text: "Asha Rao"

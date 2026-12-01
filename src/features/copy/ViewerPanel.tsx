@@ -1,6 +1,6 @@
 /**
  * Copy page for someone else's copy: status, Ask to borrow, Notify me when it's back,
- * Message on WhatsApp, cancel my request, and the Book's Wishlist toggle.
+ * Message on WhatsApp, cancel my request. The Wishlist heart is in the page header.
  */
 import { router } from 'expo-router';
 import {
@@ -11,12 +11,11 @@ import {
   ChevronRight,
   Clock,
   HandHelping,
-  Heart,
   MessageCircle,
   PackageCheck,
   type LucideIcon,
 } from 'lucide-react-native';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { BookCover } from '@/components/book-cover';
@@ -25,9 +24,7 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { useProfile } from '@/hooks/use-auth';
-import { useMyItems } from '@/hooks/use-items';
 import { useLoan } from '@/hooks/use-loans';
-import { useWatches } from '@/hooks/use-watches';
 import { api } from '@/lib/api';
 import { backLabel, dueLabel } from '@/lib/dates';
 import { toast, toastError } from '@/lib/toast';
@@ -40,7 +37,7 @@ import type { ViewerCopyState } from '@/features/copy/copy-actions';
 import { ConfirmButton } from '@/features/loans/confirm-button';
 import { requestFollowUpMessage } from '@/features/loans/messages';
 import { inPickupWindow } from '@/features/loans/needs-you';
-import { setWatchingBack, setWishlisted } from '@/features/shared/mutations';
+import { setWatchingBack } from '@/features/shared/mutations';
 import { capitalize, shortName } from '@/features/shared/people';
 import { ListRow, PersonAvatar, SectionHeader } from '@/features/shared/ui';
 import { openWhatsApp } from '@/features/shared/whatsapp-open';
@@ -94,30 +91,7 @@ export function ViewerPanel({
   const { profile } = useProfile(item.ownerId);
   const { loan: myBorrowLoan } = useLoan(state.myBorrow?.id);
   const [askTarget, setAskTarget] = useState<AskTarget | null>(null);
-  const [busy, setBusy] = useState<'watch' | 'wish' | 'cancel' | null>(null);
-  const { isWishlisted } = useWatches();
-  const { items: myItems, loading: myItemsLoading } = useMyItems();
-  const wishlisted = isWishlisted(item.workId);
-  // Same rule as the Book page (D4): no Wishlist once I own a copy of the Book.
-  const ownBook = useMemo(
-    () => myItems.some((i) => i.workId === item.workId),
-    [myItems, item.workId]
-  );
-  const showWishlist = !myItemsLoading && !ownBook;
-
-  const toggleWishlist = async () => {
-    setBusy('wish');
-    try {
-      await setWishlisted(uid, { workId: item.workId, title: item.title }, !wishlisted);
-      toast.success(wishlisted ? 'Removed from your wishlist' : 'Added to your wishlist', {
-        description: wishlisted ? undefined : 'We’ll let you know when someone you know adds it.',
-      });
-    } catch (e) {
-      toastError(e);
-    } finally {
-      setBusy(null);
-    }
-  };
+  const [busy, setBusy] = useState<'watch' | 'cancel' | null>(null);
 
   const toggleWatch = async () => {
     setBusy('watch');
@@ -293,22 +267,6 @@ export function ViewerPanel({
             <Button variant="outline" onPress={message}>
               <Icon as={MessageCircle} size={16} />
               <Text>Message {firstName(ownerName)} on WhatsApp</Text>
-            </Button>
-          ) : null}
-          {showWishlist ? (
-            <Button
-              variant={wishlisted ? 'secondary' : 'outline'}
-              onPress={toggleWishlist}
-              disabled={busy === 'wish'}
-              accessibilityState={{ selected: wishlisted }}
-            >
-              <Icon
-                as={Heart}
-                size={16}
-                className={cn(wishlisted && 'text-rose-500')}
-                fill={wishlisted ? 'currentColor' : 'transparent'}
-              />
-              <Text>{wishlisted ? 'On wishlist' : 'Wishlist'}</Text>
             </Button>
           ) : null}
         </View>

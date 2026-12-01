@@ -3,9 +3,7 @@ import {
   Barcode,
   BookCopy,
   BookOpen,
-  ChevronDown,
   ChevronRight,
-  ChevronUp,
   Languages,
   PenLine,
 } from 'lucide-react-native';
@@ -23,7 +21,7 @@ import { Icon } from '@/components/ui/icon';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { useUid } from '@/hooks/use-auth';
-import { useItem } from '@/hooks/use-items';
+import { useItem, useMyItems } from '@/hooks/use-items';
 import { useLinkMap } from '@/hooks/use-links';
 import { useMyLoans } from '@/hooks/use-loans';
 import { useVisibleReviews } from '@/hooks/use-reviews';
@@ -31,13 +29,14 @@ import { useWatches } from '@/hooks/use-watches';
 import type { Item, WithId } from '@/types/model';
 
 import { deriveCopyState, openBorrowLoanFor } from '@/features/copy/copy-actions';
-import { editionRows, type EditionRow } from '@/features/copy/edition';
+import { editionRows, editionSummary, type EditionRow } from '@/features/copy/edition';
 import { EditEditionDialog } from '@/features/copy/EditEditionDialog';
 import { DeleteCopySection, OwnerPanel } from '@/features/copy/OwnerPanel';
 import { BorrowedLoanFallback, ViewerPanel } from '@/features/copy/ViewerPanel';
 import { ReviewList, useRefreshReviewsOnFocus } from '@/features/reviews/ReviewList';
 import { Stars } from '@/features/reviews/Stars';
 import { useNameOf } from '@/features/shared/hooks';
+import { WishlistHeaderButton } from '@/features/wishlist/WishlistHeaderButton';
 import { BookHeaderSkeleton, DetailRow, SectionHeader } from '@/features/shared/ui';
 
 const EDITION_ICONS = { format: BookOpen, language: Languages, isbn: Barcode } as const;
@@ -82,39 +81,6 @@ function EditionCard({ item }: { item: WithId<Item> }) {
   );
 }
 
-/**
- * Viewer: the Edition section starts collapsed and holds format and language only, no ISBN
- * (UX-FLOWS D4 Copy page, viewer; G15).
- */
-function ViewerEditionCard({ item }: { item: WithId<Item> }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <View>
-      {/* 48 dp touch target (F8); styled like the page's other section headers. */}
-      <Pressable
-        onPress={() => setOpen((o) => !o)}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        // react-native-web 0.21 ignores accessibilityState; this gives the web aria-expanded.
-        aria-expanded={open}
-        accessibilityLabel="Edition"
-        accessibilityHint={open ? 'Hides format and language' : 'Shows format and language'}
-        className="min-h-12 flex-row items-center justify-between gap-3 rounded-lg px-1 active:bg-accent"
-      >
-        <Text className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Edition
-        </Text>
-        <Icon as={open ? ChevronUp : ChevronDown} size={16} className="text-muted-foreground" />
-      </Pressable>
-      {open ? (
-        <Card className="gap-0 px-4 py-1">
-          <EditionRows rows={editionRows(item, 'viewer')} />
-        </Card>
-      ) : null}
-    </View>
-  );
-}
-
 /** Copy page (SPEC §6): one person's physical copy of a Book. */
 export default function CopyScreen() {
   const { itemId } = useLocalSearchParams<{ itemId: string }>();
@@ -151,6 +117,11 @@ export default function CopyScreen() {
     [item, uid, asBorrower, isWatchingBack, ownerPhone]
   );
   const isMine = state?.role === 'owner';
+  const edition = item ? editionSummary(item) : null;
+  // The Book's wishlist heart, as on the Book page: not on my own copy, nor when I own one.
+  const { items: myItems, loading: myItemsLoading } = useMyItems();
+  const showWishlist =
+    !!item && !isMine && !myItemsLoading && !myItems.some((i) => i.workId === item.workId);
   const ownerName = item
     ? isMine
       ? 'You'
@@ -162,7 +133,12 @@ export default function CopyScreen() {
   return (
     <Screen
       header={
-        <ScreenHeader title={isMine ? 'Your copy' : ownerName ? `${ownerName}’s copy` : 'Copy'} />
+        <ScreenHeader
+          title={isMine ? 'Your copy' : ownerName ? `${ownerName}’s copy` : 'Copy'}
+          right={
+            showWishlist ? <WishlistHeaderButton workId={item.workId} title={item.title} /> : null
+          }
+        />
       }
     >
       {loading ? (
@@ -205,7 +181,7 @@ export default function CopyScreen() {
             }
             className="flex-row gap-4 rounded-xl active:opacity-80"
             accessibilityRole="button"
-            accessibilityHint="Opens the book page"
+            accessibilityHint="Opens the book’s details: who has it, its description and reviews"
           >
             <BookCover uri={item.coverUrl} title={item.title} size="md" />
             <View className="flex-1 justify-center gap-1.5">
@@ -215,6 +191,16 @@ export default function CopyScreen() {
               {item.authors.length ? (
                 <Text className="text-sm text-muted-foreground" numberOfLines={2}>
                   {item.authors.join(', ')}
+                </Text>
+              ) : null}
+              {/* A friend's copy: its edition with the book's details, not in a section of its
+                  own (the owner has the editable Edition card below). */}
+              {!isMine && edition ? (
+                <Text
+                  className="text-xs text-muted-foreground"
+                  accessibilityLabel={`Edition: ${edition.replace(' · ', ', ')}`}
+                >
+                  {edition}
                 </Text>
               ) : null}
               {reviews.average !== null ? (
@@ -228,7 +214,7 @@ export default function CopyScreen() {
               <View className="flex-row flex-wrap items-center gap-2 pt-1">
                 <StatusBadge status={state.status} owner={state.role === 'owner'} />
                 <View className="flex-row items-center">
-                  <Text className="text-xs font-medium text-muted-foreground">Book page</Text>
+                  <Text className="text-xs font-medium text-muted-foreground">Book details</Text>
                   <Icon as={ChevronRight} size={14} className="text-muted-foreground" />
                 </View>
               </View>
@@ -250,8 +236,6 @@ export default function CopyScreen() {
           {isMine ? <EditionCard item={item} /> : null}
 
           <ReviewList workId={item.workId} reviews={reviews} />
-
-          {isMine ? null : <ViewerEditionCard item={item} />}
 
           {state.role === 'owner' ? <DeleteCopySection item={item} state={state} /> : null}
         </View>

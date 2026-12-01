@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookOpen, BookPlus, Heart } from 'lucide-react-native';
+import { BookOpen, BookPlus } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -15,7 +15,6 @@ import { useVisibleReviews } from '@/hooks/use-reviews';
 import { useWatches } from '@/hooks/use-watches';
 import { useWork } from '@/hooks/use-work';
 import { toast, toastError } from '@/lib/toast';
-import { cn } from '@/lib/utils';
 
 import { circleCopiesForBook } from '@/features/book/circle-copies';
 import { CircleCopiesList, NoCopiesCard } from '@/features/book/CircleCopiesList';
@@ -31,6 +30,7 @@ import {
   useRequestedItemIds,
 } from '@/features/shared/hooks';
 import { setWishlisted } from '@/features/shared/mutations';
+import { WishlistHeaderButton } from '@/features/wishlist/WishlistHeaderButton';
 import { BookHeaderSkeleton, BookRowSkeletons, SectionHeader } from '@/features/shared/ui';
 
 function Description({ text }: { text: string }) {
@@ -110,14 +110,22 @@ export default function BookScreen() {
   };
 
   const addCopy = () => router.push({ pathname: '/add', params: { workId } });
-  const noCopies = !copiesLoading && !mine.length && !others.length;
-  // Hidden when I own a copy (D4); with no copies at all the card below has the button.
-  const showWishlistToggle = !mine.length && !(noCopies && !wishlisted);
+  // The heart sits top-right on every single-book view; hidden when I own a copy (D4).
+  const showWishlist = !!work && !!workId && !copiesLoading && !mine.length;
   // Only the creator can attach copies to a custom book (SPEC §1).
   const canAddCopy = !!work && (!work.isCustom || work.createdBy === uid);
 
   return (
-    <Screen header={<ScreenHeader title={work?.title ?? 'Book'} />}>
+    <Screen
+      header={
+        <ScreenHeader
+          title={work?.title ?? 'Book'}
+          right={
+            showWishlist ? <WishlistHeaderButton workId={workId!} title={work!.title} /> : null
+          }
+        />
+      }
+    >
       {loading ? (
         <BookHeaderSkeleton />
       ) : !work ? (
@@ -196,31 +204,12 @@ export default function BookScreen() {
             )}
           </View>
 
-          {showWishlistToggle || canAddCopy ? (
-            <View className="-mt-4 flex-row gap-2">
-              {showWishlistToggle ? (
-                <Button
-                  variant={wishlisted ? 'secondary' : 'outline'}
-                  className="flex-1"
-                  onPress={toggleWishlist}
-                  disabled={savingWish}
-                  accessibilityState={{ selected: wishlisted }}
-                >
-                  <Icon
-                    as={Heart}
-                    size={16}
-                    className={cn(wishlisted && 'text-rose-500')}
-                    fill={wishlisted ? 'currentColor' : 'transparent'}
-                  />
-                  <Text>{wishlisted ? 'On wishlist' : 'Wishlist'}</Text>
-                </Button>
-              ) : null}
-              {canAddCopy ? (
-                <Button variant="outline" className="flex-1" onPress={addCopy}>
-                  <Icon as={BookPlus} size={16} />
-                  <Text>{mine.length ? 'Add another copy' : 'I own this'}</Text>
-                </Button>
-              ) : null}
+          {canAddCopy ? (
+            <View className="-mt-4">
+              <Button variant="outline" onPress={addCopy}>
+                <Icon as={BookPlus} size={16} />
+                <Text>{mine.length ? 'Add another copy' : 'I own this'}</Text>
+              </Button>
             </View>
           ) : null}
 

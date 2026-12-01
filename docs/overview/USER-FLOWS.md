@@ -248,9 +248,9 @@ flowchart TD
 | 1c | List page (`/browse/available`, `/browse/new`, `/browse/popular`) | Opened by **See all ›**. Title, a count line ("12 books you can ask for now"), a search box "Search by title, author or friend", chips **All** plus one per friend with a count (only with 2+ owners; Popular: **All** / **Available now**), then a 3-column grid (**Ask** on Available) or Popular rows, 60 at a time with **Show more**. No match: "No books match" with **Show all**. An unknown list opens Browse. |
 | 2 | Browse, searching | Matches my circle's copies (and mine) by title or author on the device. Rows are grouped by book, and copies filed under different catalogue records with the same title and first author show as one row with an "n editions" badge. Each row shows an availability line ("Available from `<names>`", "With you · borrowed from `<name>`", "No one in your circle has it yet") or a "You own it" badge. |
 | 3 | Browse, no circle match | Card "No one in your circle has it", then **From the catalogue** (Open Library) once 2 or more characters are typed. Each result has a heart to add to the wishlist. With circle matches, a **Search the catalogue for "`<q>`"** button shows the catalogue too. |
-| 4 | Book page | Compact header (cover, title, authors, "First published", average rating from reviews you can see). **Who has it** comes first: your copy first, then contacts' copies ranked by availability, "n of m available to borrow", **Ask** on available rows, and "Other edition" on copies filed under another catalogue record. Then **Wishlist** / **On wishlist** (hidden when you own a copy) and **I own this** / **Add another copy**, the reading panel (see F16), **About** (description, **Read more**) and **Reviews**. |
+| 4 | Book page | A heart top right in the header: **Wishlist** / **On wishlist** (hidden when you own a copy; the same heart is on a friend's Copy page). Compact header (cover, title, authors, "First published", average rating from reviews you can see). **Who has it** comes first: your copy first, then contacts' copies ranked by availability, "n of m available to borrow", **Ask** on available rows, and "Other edition" on copies filed under another catalogue record. Then **I own this** / **Add another copy**, the reading panel (see F16), **About** (description, **Read more**) and **Reviews**. |
 | 5 | Person page | Title is their name. "Pickup: …", counts, **Message on WhatsApp** (greets them by their profile first name), copies grouped by collection with a count on each heading. When they share more than 6 books: a search box ("Search `<first name>`'s books", title or author) and chips **All** / **Available now** with counts; collections with nothing left hide, and "No books match" offers **Clear search** (or **Show all books**). |
-| 6 | Copy page (viewer) | Status card: "Available to borrow" (**Ask to borrow**), "Lent" (**Notify me when it's back**), "Not lending" ("`<name>` has it but isn't lending it right now"), "Request sent" (**Message `<name>` again**, **Open request**, **Cancel request**), or "With you" (**Open loan**). Under them, **Wishlist** / **On wishlist** for the Book (hidden when I own a copy, as on the Book page). Owner row with "Pickup: …"; Edition card (format, language and ISBN); Reviews. |
+| 6 | Copy page (viewer) | Header heart **Wishlist** / **On wishlist** for the Book (hidden when I own a copy). Top block: cover, title, author, the edition on one line ("Paperback · English", only what is known; no ISBN), status badge and **Book details ›** (opens the Book page). Status card: "Available to borrow" (**Ask to borrow**), "Lent" (**Notify me when it's back**), "Not lending" ("`<name>` has it but isn't lending it right now"), "Request sent" (**Message `<name>` again**, **Open request**, **Cancel request**), or "With you" (**Open loan**). Owner row with "Pickup: …"; Reviews. The owner's own Copy page keeps the editable Edition card (format, language and ISBN) above Reviews. |
 
 **What the other person sees.** Nothing. Browsing and searching are invisible to owners.
 
@@ -798,7 +798,7 @@ flowchart TD
 
 **Entry points**
 
-- Book page **Wishlist** toggle, or **Add to wishlist** when nobody has it.
+- The heart top right on the Book page and on a friend's Copy page, or **Add to wishlist** when nobody has it.
 - Heart on Home catalogue results.
 - Copy page **Notify me when it's back** on a lent copy.
 - Server-made back-watch when a request is declined as "lent to someone else" (F4).
@@ -827,7 +827,7 @@ sequenceDiagram
 
 | # | Where | Labels and behaviour |
 |---|---|---|
-| 1 | Book page | **Wishlist** / **On wishlist** (hidden when I own a copy) → toast "Added to your wishlist · We'll let you know when someone you know adds it." / "Removed from your wishlist". |
+| 1 | Book page, friend's Copy page | Heart top right, **Wishlist** / **On wishlist** (hidden when I own a copy) → toast "Added to your wishlist · We'll let you know when someone you know adds it." / "Removed from your wishlist". |
 | 2 | Copy page (lent) | **Notify me when it's back** / **Stop notifying me** → "We'll let you know when it's back" / "You won't be notified". |
 | 3 | Wishlist screen | Title "Wishlist", "We'll tell you when someone in your circle has one". **Books you want** (each with its availability line, × to remove) and **Waiting for it to come back** (back-watches, × "Stop waiting for `<title>`"; "No longer shared with you" when the copy disappeared). Both headings show a count. With more than 6 entries: "Search your wishlist" (title, or the owner of a copy you're waiting for) and chips **All** / **Available now** / **Waiting** with counts; "No books match" offers **Clear search** (or **Show all**). Empty: "Your wishlist is empty" + **Find books**. |
 | 4 | Home | **From your wishlist** section with "Available from `<names>`" and **Ask**. |
