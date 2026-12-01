@@ -1,9 +1,9 @@
 import { Tabs } from 'expo-router/js-tabs';
 import {
   ArrowLeftRight,
-  Compass,
   House,
   Library,
+  Search,
   UserRound,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -12,6 +12,7 @@ import type { ColorValue } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { needsYouBadge } from '@/features/loans/needs-you';
 import { useNeedsYou } from '@/features/loans/use-needs-you';
+import { focusSearch } from '@/features/search/search-focus';
 import { TourTarget } from '@/features/tour/tour-target';
 import type { TourTargetId } from '@/features/tour/tour';
 import { THEME } from '@/lib/theme';
@@ -66,7 +67,13 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="search"
         // Browse: search plus your circle's books (route stays /search for older links).
-        options={{ title: 'Browse', tabBarIcon: tabIcon(Compass, 'tab-search') }}
+        options={{ title: 'Browse', tabBarIcon: tabIcon(Search, 'tab-search') }}
+        // Tapping Browse while already on it puts the cursor in the search box.
+        listeners={({ navigation }) => ({
+          tabPress: () => {
+            if (navigation.isFocused()) focusSearch();
+          },
+        })}
       />
       <Tabs.Screen
         name="loans"
