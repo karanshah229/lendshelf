@@ -46,8 +46,8 @@ export function CoverRow({
               onPress={onSeeAll}
               accessibilityRole="link"
               accessibilityLabel={`See all: ${title}`}
-              hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
-              className="min-h-6 justify-center active:opacity-70"
+              // 48 dp itself: Android's accessibility check ignores hitSlop.
+              className="-my-3 min-h-12 min-w-12 items-end justify-center active:opacity-70"
             >
               <Text className="text-sm font-medium text-primary">See all</Text>
             </Pressable>
