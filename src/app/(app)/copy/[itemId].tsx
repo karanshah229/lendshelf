@@ -1,5 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Barcode, BookCopy, BookOpen, ChevronRight, Languages, PenLine } from 'lucide-react-native';
+import {
+  Barcode,
+  BookCopy,
+  BookOpen,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  Languages,
+  PenLine,
+} from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -22,7 +31,7 @@ import { useWatches } from '@/hooks/use-watches';
 import type { Item, WithId } from '@/types/model';
 
 import { deriveCopyState, openBorrowLoanFor } from '@/features/copy/copy-actions';
-import { formatLabel, languageName } from '@/features/copy/edition';
+import { editionRows, type EditionRow } from '@/features/copy/edition';
 import { EditEditionDialog } from '@/features/copy/EditEditionDialog';
 import { DeleteCopySection, OwnerPanel } from '@/features/copy/OwnerPanel';
 import { BorrowedLoanFallback, ViewerPanel } from '@/features/copy/ViewerPanel';
@@ -31,37 +40,76 @@ import { Stars } from '@/features/reviews/Stars';
 import { useNameOf } from '@/features/shared/hooks';
 import { BookHeaderSkeleton, DetailRow, SectionHeader } from '@/features/shared/ui';
 
-function EditionCard({ item, editable }: { item: WithId<Item>; editable: boolean }) {
+const EDITION_ICONS = { format: BookOpen, language: Languages, isbn: Barcode } as const;
+
+function EditionRows({ rows }: { rows: EditionRow[] }) {
+  return (
+    <>
+      {rows.map((row, i) => (
+        <View key={row.key}>
+          {i > 0 ? <Separator /> : null}
+          <DetailRow icon={EDITION_ICONS[row.key]} label={row.label} value={row.value} />
+        </View>
+      ))}
+    </>
+  );
+}
+
+/** Owner: format, language and ISBN, with Edit (UX-FLOWS D4 Copy page, owner). */
+function EditionCard({ item }: { item: WithId<Item> }) {
   const [editing, setEditing] = useState(false);
-  const format = formatLabel(item.format);
-  const language = languageName(item.language);
   return (
     <View>
       <SectionHeader
         title="Edition"
         action={
-          editable ? (
-            <Button variant="ghost" size="sm" onPress={() => setEditing(true)}>
-              <Icon as={PenLine} size={14} />
-              <Text>Edit</Text>
-            </Button>
-          ) : null
+          <Button variant="ghost" size="sm" onPress={() => setEditing(true)}>
+            <Icon as={PenLine} size={14} />
+            <Text>Edit</Text>
+          </Button>
         }
       />
       <Card className="gap-0 px-4 py-1">
-        <DetailRow icon={BookOpen} label="Format" value={format ?? 'Not set'} />
-        <Separator />
-        <DetailRow icon={Languages} label="Language" value={language ?? 'Not set'} />
-        <Separator />
-        <DetailRow icon={Barcode} label="ISBN" value={item.isbn ?? '—'} />
+        <EditionRows rows={editionRows(item, 'owner')} />
       </Card>
-      {editable ? (
-        <EditEditionDialog
-          key={editing ? 'open' : 'closed'}
-          item={item}
-          open={editing}
-          onOpenChange={setEditing}
-        />
+      <EditEditionDialog
+        key={editing ? 'open' : 'closed'}
+        item={item}
+        open={editing}
+        onOpenChange={setEditing}
+      />
+    </View>
+  );
+}
+
+/**
+ * Viewer: the Edition section starts collapsed and holds format and language only, no ISBN
+ * (UX-FLOWS D4 Copy page, viewer; G15).
+ */
+function ViewerEditionCard({ item }: { item: WithId<Item> }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View>
+      {/* 48 dp touch target (F8); styled like the page's other section headers. */}
+      <Pressable
+        onPress={() => setOpen((o) => !o)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        // react-native-web 0.21 ignores accessibilityState; this gives the web aria-expanded.
+        aria-expanded={open}
+        accessibilityLabel="Edition"
+        accessibilityHint={open ? 'Hides format and language' : 'Shows format and language'}
+        className="min-h-12 flex-row items-center justify-between gap-3 rounded-lg px-1 active:bg-accent"
+      >
+        <Text className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Edition
+        </Text>
+        <Icon as={open ? ChevronUp : ChevronDown} size={16} className="text-muted-foreground" />
+      </Pressable>
+      {open ? (
+        <Card className="gap-0 px-4 py-1">
+          <EditionRows rows={editionRows(item, 'viewer')} />
+        </Card>
       ) : null}
     </View>
   );
@@ -199,9 +247,11 @@ export default function CopyScreen() {
             />
           )}
 
-          <EditionCard item={item} editable={isMine} />
+          {isMine ? <EditionCard item={item} /> : null}
 
           <ReviewList workId={item.workId} reviews={reviews} />
+
+          {isMine ? null : <ViewerEditionCard item={item} />}
 
           {state.role === 'owner' ? <DeleteCopySection item={item} state={state} /> : null}
         </View>
