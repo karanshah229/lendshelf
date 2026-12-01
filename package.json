@@ -17,8 +17,10 @@
     "firebase:config": "node scripts/firebase-config.mjs",
     "deploy:dev": "npm --prefix functions run deploy:dev",
     "deploy:dev:dry-run": "npm --prefix functions run deploy:dev:dry-run",
+    "deploy:dev:hosting": "npm --prefix functions run deploy:dev:hosting",
     "deploy:prod": "npm --prefix functions run deploy:prod",
     "deploy:prod:dry-run": "npm --prefix functions run deploy:prod:dry-run",
+    "deploy:prod:hosting": "npm --prefix functions run deploy:prod:hosting",
     "a11y:android": "node scripts/a11y-android.mjs",
     "a11y:web": "node scripts/a11y-web.mjs"
   },

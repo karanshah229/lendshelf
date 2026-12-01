@@ -1,0 +1,81 @@
+/* Shared by the public pages (privacy policy, account deletion). Plain CSS, no build step. */
+:root {
+  --bg: #fbf8f2;
+  --card: #ffffff;
+  --text: #1c1917;
+  --muted: #57534e;
+  --line: #e7e0d4;
+  --accent: #8a4b14;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141210;
+    --card: #1e1b18;
+    --text: #f5f1ea;
+    --muted: #c4bcb0;
+    --line: #34302b;
+    --accent: #e3a86b;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    16px/1.6 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+h2 {
+  font-size: 1.125rem;
+  margin: 0 0 0.5rem;
+}
+section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+}
+p,
+li {
+  color: var(--muted);
+}
+ul,
+ol {
+  padding-left: 1.25rem;
+  margin: 0.5rem 0;
+}
+a {
+  color: var(--accent);
+}
+.lead {
+  margin-top: 0;
+}
+.todo {
+  background: #fde68a;
+  color: #1c1917;
+  padding: 0 0.25rem;
+  border-radius: 0.25rem;
+}
+footer {
+  margin-top: 2rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}

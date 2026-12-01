@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LendShelf privacy policy</title>
+    <meta
+      name="description"
+      content="What LendShelf stores, who can see it, and how to delete it."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Keep in step with the in-app screen, src/app/(app)/privacy.tsx. -->
+    <main>
+      <h1>LendShelf privacy policy</h1>
+      <p class="lead">
+        LendShelf is a private lending library for friends and family. We keep only what the app
+        needs to work, we don’t sell or share it, and there are no ads or trackers. Last updated 1
+        December 2026.
+      </p>
+
+      <section>
+        <h2>Your phone number and name</h2>
+        <p>
+          You sign in with your phone number and an SMS code. We store your number so people who
+          have it saved can find you, plus the name and optional pickup note you enter.
+        </p>
+        <p>
+          Your number is shown only to people you lend to or borrow from, so you can talk on
+          WhatsApp.
+        </p>
+      </section>
+
+      <section>
+        <h2>Your contacts</h2>
+        <ul>
+          <li>
+            When you sync, the app sends the phone numbers in your contacts to our server to check
+            which of them use LendShelf. Names and other details never leave your phone.
+          </li>
+          <li>
+            We keep only the matches (people already on LendShelf). All other numbers are thrown
+            away straight after the check; your address book is never stored.
+          </li>
+          <li>Matching is one-way: people don’t learn that you saved their number.</li>
+          <li>
+            Syncing is optional. You can use LendShelf without giving access to your contacts.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Camera</h2>
+        <p>
+          If you scan a book’s barcode, the camera reads the ISBN on your phone; nothing from the
+          scan is saved or uploaded. When you add a book by hand you can take or pick a cover photo;
+          only that photo is uploaded, and it is shown as the book’s cover.
+        </p>
+      </section>
+
+      <section>
+        <h2>Books, loans and reviews</h2>
+        <ul>
+          <li>Your books and collections, including which ones are public, private or hidden.</li>
+          <li>
+            Loans: who has which book, due dates and any message sent with a borrow request. Only
+            you and the other person see who has a book; your contacts just see “Lent out”.
+          </li>
+          <li>Reviews and star ratings, visible to you and people who have your number saved.</li>
+          <li>
+            The books you’re reading and have read, with the dates you started and finished. People
+            who have your number saved can see them unless you turn that off in Me → Reading.
+          </li>
+          <li>Your wishlist and “tell me when it’s back” alerts, visible only to you.</li>
+          <li>A device token for push notifications, if you allow them.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Who can see what</h2>
+        <p>
+          People who have your number saved see the books on your public collections, your name,
+          pickup note and, unless you turn it off, your reading. Private collections and hidden
+          books are visible only to you.
+        </p>
+      </section>
+
+      <section>
+        <h2>Services we use</h2>
+        <p>
+          Data is stored with Google Firebase. Book details and covers come from Open Library and
+          Google Books (we send them an ISBN or search text, never your personal details). Push
+          notifications go through Expo’s push service. Chats happen in WhatsApp, under WhatsApp’s
+          own policy. All data is encrypted in transit.
+        </p>
+      </section>
+
+      <section>
+        <h2>Export and deletion</h2>
+        <p>
+          You can export your books, loans and reviews as CSV or JSON from the Me tab at any time.
+        </p>
+        <p>
+          Deleting your account (Me → Delete account) removes your profile, number, books,
+          collections, reviews, wishlist and contact matches straight away. People who lent you a
+          book keep your name and number on that loan so they can get it back; open loans you owned
+          are closed. See <a href="delete-account.html">how to delete your account</a>, including
+          without the app.
+        </p>
+      </section>
+
+      <section>
+        <h2>Children</h2>
+        <p>
+          LendShelf is not meant for children under 13, and we don’t knowingly collect their data.
+        </p>
+      </section>
+
+      <section>
+        <h2>Contact</h2>
+        <p>
+          Questions about your data: write to
+          <span class="todo">[contact email: add before release]</span>.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

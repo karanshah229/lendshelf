@@ -111,7 +111,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
     predictiveBackGestureEnabled: false,
     // expo-contacts also adds WRITE_CONTACTS; LendShelf only reads the address book.
-    blockedPermissions: ['android.permission.WRITE_CONTACTS'],
+    // The React Native template adds SYSTEM_ALERT_WINDOW ("display over other apps"), which the
+    // app never uses and Play reviews as a sensitive permission.
+    blockedPermissions: [
+      'android.permission.WRITE_CONTACTS',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+    ],
   },
   web: {
     output: 'single',
