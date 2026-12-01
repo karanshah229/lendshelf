@@ -183,6 +183,21 @@ try {
   await page.getByText('Delete account', { exact: true }).last().click();
   await scan('Delete account check');
   await page.getByText('Cancel', { exact: true }).last().click();
+
+  // The feature tour from Me: every step, then Done.
+  await page.getByText('Take the tour', { exact: true }).last().click();
+  for (let i = 1; ; i++) {
+    const tip = page.getByRole('dialog').getByText(/^\d+ of \d+$/);
+    await tip.waitFor({ timeout: 15000 });
+    const [, total] = (await tip.textContent()).match(/of (\d+)/);
+    await scan(`Tour step ${i} of ${total}`);
+    if (i >= Number(total)) {
+      await page.getByRole('button', { name: 'Done' }).click();
+      break;
+    }
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('dialog').getByText(`${i + 1} of ${total}`).waitFor({ timeout: 15000 });
+  }
 } catch (e) {
   stoppedEarly = e.message.split('\n')[0];
   console.error(`Stopped early: ${stoppedEarly}`);

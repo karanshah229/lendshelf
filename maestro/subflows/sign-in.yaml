@@ -62,16 +62,19 @@ appId: com.lendshelf.app
       visible: "Skip for now"
     commands:
       - tapOn: "Skip for now"
+      - runFlow: skip-tour.yaml
 - runFlow:
     when:
       visible: "Continue without"
     commands:
       - tapOn: "Continue without"
+      - runFlow: skip-tour.yaml
 - runFlow:
     when:
       visible: "Found .* people you know|None of your contacts.*"
     commands:
       - tapOn: "Continue"
+      - runFlow: skip-tour.yaml
 - extendedWaitUntil:
     visible:
       text: "Home"

@@ -98,7 +98,13 @@ export function SpotlightTour() {
     : null;
 
   return (
-    <View style={StyleSheet.absoluteFill} accessibilityViewIsModal aria-modal>
+    <View
+      style={StyleSheet.absoluteFill}
+      role="dialog"
+      aria-label="Feature tour"
+      accessibilityViewIsModal
+      aria-modal
+    >
       {rect ? (
         <>
           <View style={[styles.dim, { left: 0, top: 0, width, height: Math.max(0, rect.y) }]} />
@@ -112,10 +118,14 @@ export function SpotlightTour() {
           <View
             style={[styles.dim, { left: rect.x + rect.w, top: rect.y, right: 0, height: rect.h }]}
           />
+          {/* Two rings: white shows against the dimmed area, the inner one (the text colour)
+              against the screen in the hole, so the target is outlined on light and dark. */}
           <View
             pointerEvents="none"
             style={[styles.ring, { left: rect.x, top: rect.y, width: rect.w, height: rect.h }]}
-          />
+          >
+            <View className="flex-1 rounded-xl border-2 border-foreground" />
+          </View>
         </>
       ) : (
         <View style={[styles.dim, StyleSheet.absoluteFill]} />

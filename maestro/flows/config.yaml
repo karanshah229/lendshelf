@@ -12,6 +12,7 @@ executionOrder:
     - Long confirm label
     - Add books and manage the library
     - Profile and export
+    - Feature tour
     - Loans - requests
     - Loans - lend and return
     - Loans - competing requests

@@ -1,0 +1,85 @@
+# The spotlight feature tour from Me › Take the tour: every step forward, one step back, Done back
+# on Home, then Android back ends a second run part way. The accessibility audit
+# (npm run a11y:android) scans each step's screen with the tip on top.
+appId: com.lendshelf.app
+name: Feature tour
+tags:
+  - me
+---
+- runFlow: ../subflows/as-ravi.yaml
+- tapOn: "Me"
+- scrollUntilVisible:
+    element: "Take the tour"
+    direction: DOWN
+- tapOn: "Take the tour"
+
+- extendedWaitUntil:
+    visible: "1 of 6"
+    timeout: 10000
+- assertVisible: "Requests, due dates.*"
+- assertNotVisible: "Back"
+- tapOn: "Next"
+
+- extendedWaitUntil:
+    visible: "2 of 6"
+    timeout: 10000
+- assertVisible: "Every book you own.*"
+# Back returns to step 1, then forward again.
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "1 of 6"
+    timeout: 10000
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "2 of 6"
+    timeout: 10000
+- tapOn: "Next"
+
+- extendedWaitUntil:
+    visible: "3 of 6"
+    timeout: 10000
+- assertVisible: "Add a book"
+- tapOn: "Next"
+
+- extendedWaitUntil:
+    visible: "4 of 6"
+    timeout: 10000
+- assertVisible: "Find and borrow"
+- tapOn: "Next"
+
+- extendedWaitUntil:
+    visible: "5 of 6"
+    timeout: 10000
+- assertVisible: "Requests to answer.*"
+- tapOn: "Next"
+
+- extendedWaitUntil:
+    visible: "6 of 6"
+    timeout: 10000
+- assertVisible: "Your profile, your circle.*"
+- assertNotVisible: "Skip"
+- tapOn: "Done"
+- extendedWaitUntil:
+    notVisible: "6 of 6"
+    timeout: 10000
+# Done leaves the tour on Home.
+- assertVisible: "Home"
+
+# Android back ends the tour part way.
+- tapOn: "Me"
+- scrollUntilVisible:
+    element: "Take the tour"
+    direction: DOWN
+- tapOn: "Take the tour"
+- extendedWaitUntil:
+    visible: "1 of 6"
+    timeout: 10000
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "2 of 6"
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    notVisible: "2 of 6"
+    timeout: 10000
+- assertVisible: "My books"

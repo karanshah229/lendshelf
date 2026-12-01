@@ -1,0 +1,16 @@
+# After the Contacts step on a new account the feature tour starts by itself (src/app/contacts.tsx).
+# Skip it so the flow carries on from Home; tour.yaml covers the tour itself.
+appId: com.lendshelf.app
+---
+- extendedWaitUntil:
+    visible: "1 of 6"
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible: "1 of 6"
+    commands:
+      - tapOn: "Skip"
+      - extendedWaitUntil:
+          notVisible: "1 of 6"
+          timeout: 10000

@@ -13,6 +13,7 @@ End-to-end flows that drive the real Android app on a phone over ADB, against th
 | Long confirm label | [flows/long-confirm-label.yaml](flows/long-confirm-label.yaml) | `dialogs`, `loans` | Ravi |
 | Add books and manage the library | [flows/library.yaml](flows/library.yaml) | `library` | Ravi |
 | Profile and export | [flows/profile-and-export.yaml](flows/profile-and-export.yaml) | `me` | Ravi |
+| Feature tour | [flows/tour.yaml](flows/tour.yaml) | `me` | Ravi |
 | Loans - requests | [flows/loans-requests.yaml](flows/loans-requests.yaml) → [steps/loans-requests](steps/loans-requests) | `loans` | Asha, Ravi |
 | Loans - lend and return | [flows/loans-return.yaml](flows/loans-return.yaml) → [steps/loans-return](steps/loans-return) | `loans` | Ravi, Asha |
 | Loans - competing requests | [flows/loans-competing.yaml](flows/loans-competing.yaml) → [steps/loans-competing](steps/loans-competing) | `loans` | Ravi, Meera, Asha |
@@ -54,6 +55,7 @@ What each flow in [USER-FLOWS.md](../docs/overview/USER-FLOWS.md) and each scena
 | F15 Sign out and delete | sign-out-and-in, new-user-and-delete-account | Sign out confirm; delete account pre-check, type DELETE, back to Welcome; the lender sees "left LendShelf" and closes the loan | WhatsApp "Tell <name>" from the pre-check |
 | F16 Reading | reading, reviews | Every Book page state, Me › Reading lists, share switch, a friend's view (Home "Your circle is reading", Person page Reading now) | Turning the switch off and checking the friend's view (rules tests cover it), the 5-book cap |
 | Theme, privacy | profile-and-export | Theme switch restored to what it was, Privacy policy opens | |
+| Feature tour | tour | Me › Take the tour, all 6 steps, Back, Done ends on Home, Android back ends it part way | The first-run start after onboarding: the sign-in subflow skips it (`skip-tour.yaml`) |
 
 | Scenario | Maestro | Notes |
 |---|---|---|
