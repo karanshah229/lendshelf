@@ -1,5 +1,5 @@
 import { cleanDescription } from '@/features/book/description';
-import { editionSummary, formatLabel, languageName } from '@/features/copy/edition';
+import { editionRows, editionSummary, formatLabel, languageName } from '@/features/copy/edition';
 import { countByOwner, popularInCircle } from '@/features/discover/highlights';
 import { groupItemsByShelf } from '@/features/person/group-by-shelf';
 import {
@@ -24,6 +24,24 @@ describe('edition', () => {
     expect(languageName('  ')).toBeNull();
     expect(editionSummary({ format: 'paperback', language: 'hi' })).toBe('Paperback · Hindi');
     expect(editionSummary({ format: null, language: null })).toBeNull();
+  });
+
+  it('shows the ISBN to the owner only (G15)', () => {
+    const item = { format: 'paperback' as const, language: 'en', isbn: '9780735211292' };
+    expect(editionRows(item, 'owner')).toEqual([
+      { key: 'format', label: 'Format', value: 'Paperback' },
+      { key: 'language', label: 'Language', value: 'English' },
+      { key: 'isbn', label: 'ISBN', value: '9780735211292' },
+    ]);
+    expect(editionRows(item, 'viewer')).toEqual([
+      { key: 'format', label: 'Format', value: 'Paperback' },
+      { key: 'language', label: 'Language', value: 'English' },
+    ]);
+    expect(editionRows({ format: null, language: null, isbn: null }, 'owner')).toEqual([
+      { key: 'format', label: 'Format', value: 'Not set' },
+      { key: 'language', label: 'Language', value: 'Not set' },
+      { key: 'isbn', label: 'ISBN', value: '—' },
+    ]);
   });
 });
 

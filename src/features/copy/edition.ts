@@ -88,3 +88,21 @@ export function editionSummary(item: {
   const parts = [formatLabel(item.format), languageName(item.language)].filter(Boolean);
   return parts.length ? parts.join(' · ') : null;
 }
+
+export type EditionRow = { key: 'format' | 'language' | 'isbn'; label: string; value: string };
+
+/**
+ * The rows of the copy page's Edition card. The owner sees format, language and ISBN; people
+ * who don't own the copy see format and language only (UX-FLOWS D4, G15).
+ */
+export function editionRows(
+  item: { format: ItemFormat | null; language: string | null; isbn: string | null },
+  role: 'owner' | 'viewer'
+): EditionRow[] {
+  const rows: EditionRow[] = [
+    { key: 'format', label: 'Format', value: formatLabel(item.format) ?? 'Not set' },
+    { key: 'language', label: 'Language', value: languageName(item.language) ?? 'Not set' },
+  ];
+  if (role === 'owner') rows.push({ key: 'isbn', label: 'ISBN', value: item.isbn ?? '—' });
+  return rows;
+}

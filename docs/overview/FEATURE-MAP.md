@@ -40,7 +40,7 @@ Cloud Functions in [functions/src/index.ts](../../functions/src/index.ts) (19 in
 | Catalogue fallback search | F2, F11 | Home | [CatalogueResults.tsx](../../src/features/discover/CatalogueResults.tsx), [catalogue.ts](../../src/features/discover/catalogue.ts), [use-catalogue-search.ts](../../src/features/discover/use-catalogue-search.ts) | Open Library from the device; `resolveBook` on tap; `works`, `isbnIndex` | done | Heart adds to the wishlist. |
 | Book page with "Who has it" first, other editions merged | F2 | `/book/[workId]` | [book/[workId].tsx](<../../src/app/(app)/book/[workId].tsx>), [CircleCopiesList.tsx](../../src/features/book/CircleCopiesList.tsx), [circle-copies.ts](../../src/features/book/circle-copies.ts) | reads `works`, `items`, `reviews` | done | Wishlist toggle hidden when I own a copy. |
 | Person page | F2 | `/person/[uid]` | [person/[uid].tsx](<../../src/app/(app)/person/[uid].tsx>), [group-by-shelf.ts](../../src/features/person/group-by-shelf.ts) | reads `shelves`, `items`, `profiles`, `links` | partly | "Nudge `<name>`" for someone who shares nothing (UX-FLOWS E2) not built. |
-| Copy page, viewer side | F2, F3 | `/copy/[itemId]` | [copy/[itemId].tsx](<../../src/app/(app)/copy/[itemId].tsx>), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [copy-actions.ts](../../src/features/copy/copy-actions.ts) | reads `items`, `profiles`, `loans`, `watches` | done | Viewers still see the ISBN (UX-FLOWS G15 backlog). |
+| Copy page, viewer side | F2, F3 | `/copy/[itemId]` | [copy/[itemId].tsx](<../../src/app/(app)/copy/[itemId].tsx>), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [copy-actions.ts](../../src/features/copy/copy-actions.ts) | reads `items`, `profiles`, `loans`, `watches` | done | Edition starts collapsed for viewers and shows format and language only; the ISBN shows to the owner only (UX-FLOWS D4, G15). |
 | "This copy isn't shared any more" fallback | F2, F9 | `/copy/[itemId]` | [copy/[itemId].tsx](<../../src/app/(app)/copy/[itemId].tsx>) | none | done | Verified live on two phones (S8). |
 | Home status strip | F5, F6 | Home | [status-strip.tsx](../../src/features/home/status-strip.tsx), [home.ts](../../src/features/home/home.ts) | reads `loans` | done | |
 
@@ -139,7 +139,6 @@ Cloud Functions in [functions/src/index.ts](../../functions/src/index.ts) (19 in
 | "Nudge `<name>`" on a Person page of someone who shares nothing | E2 edge cases | "No shared books yet" with no button. |
 | Invite download link | E2, H1 | "Ask me for the app link" until `EXPO_PUBLIC_INVITE_URL` is set. |
 | Ask disabled with "You're offline" | E3, E4 failure exits | A toast after the call fails. |
-| Viewer Edition card collapsed, no ISBN | D4 Copy page viewer, G15 | Format, language and ISBN shown to everyone. |
 | Lend screen "Already with `<name>`" with inline Got it back | E7, G13 | "Already lent out … Mark it returned first" with Close. |
 | Edit a recorded loan's borrower | E7, G39, H12 | Not possible. |
 | "4 of 6 added. Retry the other 2" on a partial batch failure | E8 failure exits | One error toast; earlier batches stay saved. |
