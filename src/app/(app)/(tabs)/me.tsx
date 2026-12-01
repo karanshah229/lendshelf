@@ -63,13 +63,13 @@ import { HAS_ADDRESS_BOOK } from '@/lib/contacts';
 import { timeAgo } from '@/lib/dates';
 import { formatPhone } from '@/lib/phone';
 import { toast, toastError } from '@/lib/toast';
+import { useTourStore } from '@/features/tour/tour';
 import { useContactsStore } from '@/stores/contacts';
 import type { ThemePreference } from '@/stores/theme';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '0.1.0';
 // Added by this change; typed routes regenerate when the dev server runs.
 const PRIVACY_HREF = '/privacy' as Href;
-const TOUR_HREF = '/tour' as Href;
 
 const THEME_OPTIONS: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
   { value: 'system', label: 'System', icon: Monitor },
@@ -298,7 +298,7 @@ export default function MeScreen() {
           icon={Sparkles}
           label="Take the tour"
           detail="Adding books, borrowing, lending and loans in a minute"
-          href={TOUR_HREF}
+          onPress={() => useTourStore.getState().start()}
         />
         <Separator />
         <Row

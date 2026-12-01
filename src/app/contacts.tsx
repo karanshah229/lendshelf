@@ -1,4 +1,4 @@
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import {
   Check,
   CircleAlert,
@@ -49,7 +49,7 @@ import {
   type ContactsPermission,
 } from '@/lib/contacts';
 import type { SyncedLink } from '@/lib/api';
-import { tourSeenKey } from '@/features/tour/tour';
+import { tourSeenKey, useTourStore } from '@/features/tour/tour';
 import { announce, sentences } from '@/lib/a11y';
 import { timeAgo } from '@/lib/dates';
 import { formatPhone, normalisePhone, type CountryCode } from '@/lib/phone';
@@ -89,7 +89,8 @@ export default function ContactsScreen() {
     // Finishing onboarding opens the feature tour once; from Me › Contacts it's just Home.
     const firstTime = onboarding && !useDismissedStore.getState().keys.includes(tourSeenKey(uid));
     useContactsStore.getState().markOnboarded(uid);
-    router.replace(firstTime ? ('/tour' as Href) : '/');
+    router.replace('/');
+    if (firstTime) useTourStore.getState().start();
   }, [uid, onboarding]);
 
   const runSync = useCallback(async () => {

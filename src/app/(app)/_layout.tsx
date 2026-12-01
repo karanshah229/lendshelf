@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 
 import { usePushRegistration } from '@/features/me/use-push-registration';
 import { PushAskDialog } from '@/features/push-ask/push-ask-dialog';
+import { SpotlightTour } from '@/features/tour/spotlight-tour';
 import { useOpenPendingHref } from '@/hooks/use-pending-href';
 
 export const unstable_settings = { anchor: '(tabs)' };
@@ -21,6 +22,8 @@ export default function AppLayout() {
       </Stack>
       {/* The in-context notification pre-prompt (C11). */}
       <PushAskDialog />
+      {/* The feature tour (Me › Take the tour; once after onboarding). */}
+      <SpotlightTour />
     </>
   );
 }

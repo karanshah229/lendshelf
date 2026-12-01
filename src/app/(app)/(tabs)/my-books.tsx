@@ -6,6 +6,7 @@ import { FlatList, useWindowDimensions, View } from 'react-native';
 import { EmptyState, LoadErrorState } from '@/components/empty-state';
 import { Screen } from '@/components/screen';
 import { ScreenHeader } from '@/components/screen-header';
+import { TourTarget } from '@/features/tour/tour-target';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -84,14 +85,16 @@ export default function MyBooksScreen() {
               >
                 <Icon as={FolderCog} size={20} />
               </Button>
-              <Button
-                size="icon"
-                className="rounded-full"
-                onPress={addBook}
-                accessibilityLabel="Add a book"
-              >
-                <Icon as={Plus} size={20} className="text-primary-foreground" />
-              </Button>
+              <TourTarget id="add-book" pad={{ top: 4, bottom: 4, left: 4, right: 4 }}>
+                <Button
+                  size="icon"
+                  className="rounded-full"
+                  onPress={addBook}
+                  accessibilityLabel="Add a book"
+                >
+                  <Icon as={Plus} size={20} className="text-primary-foreground" />
+                </Button>
+              </TourTarget>
             </>
           }
         />

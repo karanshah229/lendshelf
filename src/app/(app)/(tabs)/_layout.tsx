@@ -12,9 +12,14 @@ import type { ColorValue } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { needsYouBadge } from '@/features/loans/needs-you';
 import { useNeedsYou } from '@/features/loans/use-needs-you';
+import { TourTarget } from '@/features/tour/tour-target';
+import type { TourTargetId } from '@/features/tour/tour';
 import { THEME } from '@/lib/theme';
 
-function tabIcon(icon: LucideIcon) {
+/** The tour's hole around a tab icon also takes in its label below. */
+const TAB_PAD = { top: 8, bottom: 24, left: 22, right: 22 };
+
+function tabIcon(icon: LucideIcon, tourId: TourTargetId) {
   const TabIcon = ({
     color,
     size,
@@ -25,7 +30,11 @@ function tabIcon(icon: LucideIcon) {
     focused: boolean;
   }) => {
     const Lucide = icon;
-    return <Lucide color={String(color)} size={size - 2} strokeWidth={focused ? 2.25 : 1.75} />;
+    return (
+      <TourTarget id={tourId} pad={TAB_PAD}>
+        <Lucide color={String(color)} size={size - 2} strokeWidth={focused ? 2.25 : 1.75} />
+      </TourTarget>
+    );
   };
   return TabIcon;
 }
@@ -46,14 +55,23 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontSize: 11, fontWeight: '500' },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: tabIcon(House) }} />
-      <Tabs.Screen name="my-books" options={{ title: 'My books', tabBarIcon: tabIcon(Library) }} />
-      <Tabs.Screen name="search" options={{ title: 'Search', tabBarIcon: tabIcon(Search) }} />
+      <Tabs.Screen
+        name="index"
+        options={{ title: 'Home', tabBarIcon: tabIcon(House, 'tab-home') }}
+      />
+      <Tabs.Screen
+        name="my-books"
+        options={{ title: 'My books', tabBarIcon: tabIcon(Library, 'tab-my-books') }}
+      />
+      <Tabs.Screen
+        name="search"
+        options={{ title: 'Search', tabBarIcon: tabIcon(Search, 'tab-search') }}
+      />
       <Tabs.Screen
         name="loans"
         options={{
           title: 'Loans',
-          tabBarIcon: tabIcon(ArrowLeftRight),
+          tabBarIcon: tabIcon(ArrowLeftRight, 'tab-loans'),
           tabBarBadge: needsYouBadge(cards),
           tabBarAccessibilityLabel: cards.length
             ? `Loans, ${cards.length} need${cards.length === 1 ? 's' : ''} you`
@@ -66,7 +84,7 @@ export default function TabsLayout() {
           },
         }}
       />
-      <Tabs.Screen name="me" options={{ title: 'Me', tabBarIcon: tabIcon(UserRound) }} />
+      <Tabs.Screen name="me" options={{ title: 'Me', tabBarIcon: tabIcon(UserRound, 'tab-me') }} />
     </Tabs>
   );
 }

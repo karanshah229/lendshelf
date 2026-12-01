@@ -1,71 +1,100 @@
 /**
- * The feature tour: a short set of cards on what LendShelf does. Shown once after onboarding
- * (Find your people → tour → Home) and any time from Me › Take the tour. Unlike setup, it can be
- * replayed: seeing it only stops the automatic showing.
+ * The feature tour, spotlight style: it walks across the real screens, dimming everything except
+ * one tab or button at a time with a short tip. Shown once after onboarding (Find your people →
+ * Home → tour) and any time from Me › Take the tour. Unlike setup, it can be replayed.
+ *
+ * Each step names a target that a screen registers with <TourTarget id=…> and the route to open
+ * first so the target is on screen.
  */
 import type { Href } from 'expo-router';
-import {
-  ArrowLeftRight,
-  BookPlus,
-  Heart,
-  Library,
-  Search,
-  Sparkles,
-  Users,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { create } from 'zustand';
 
-export interface TourCard {
-  icon: LucideIcon;
+export type TourTargetId =
+  'tab-home' | 'tab-my-books' | 'add-book' | 'tab-search' | 'tab-loans' | 'tab-me';
+
+export interface TourStep {
+  target: TourTargetId;
+  route: Href;
   title: string;
   body: string;
-  /** Opens the screen the card describes. */
-  show?: { label: string; href: Href };
 }
 
-export const TOUR_CARDS: TourCard[] = [
+export const TOUR_STEPS: TourStep[] = [
   {
-    icon: Sparkles,
-    title: 'LendShelf in a minute',
-    body: 'Share the books on your shelf with friends and family, borrow theirs, and always know who has what.',
+    target: 'tab-home',
+    route: '/',
+    title: 'Home',
+    body: 'Requests, due dates and anything else that needs you show up here first.',
   },
   {
-    icon: BookPlus,
-    title: 'Add your books',
-    body: 'Scan the barcode, search by title, or type the details. Each book you add is a copy your circle can ask to borrow.',
-    show: { label: 'Add a book', href: '/add' },
+    target: 'tab-my-books',
+    route: '/my-books',
+    title: 'My books',
+    body: 'Every book you own, as a list or a grid, with who has each one right now.',
   },
   {
-    icon: Users,
-    title: 'Your circle',
-    body: 'People from your contacts who use LendShelf. You see their books and they see yours. Nobody else does.',
-    show: { label: 'See your circle', href: '/contacts' },
+    target: 'add-book',
+    route: '/my-books',
+    title: 'Add a book',
+    body: 'Scan the barcode, search by title, or type it in. Your circle can then ask to borrow it.',
   },
   {
-    icon: Search,
+    target: 'tab-search',
+    route: '/search',
     title: 'Find and borrow',
-    body: 'Search your circle’s books by title or author. Open a copy and ask to borrow it; the owner gets a request.',
-    show: { label: 'Open Search', href: '/search' },
+    body: 'Search your circle’s books by title or author, then open a copy to ask to borrow it.',
   },
   {
-    icon: Library,
-    title: 'Lend a book',
-    body: 'Open a copy in My books and tap Lend. Pick who it’s going to and, if you like, when it’s due back.',
-    show: { label: 'Open My books', href: '/my-books' },
+    target: 'tab-loans',
+    route: '/loans',
+    title: 'Loans',
+    body: 'Requests to answer, what you’ve lent and borrowed, and what’s due. The red badge counts what needs you.',
   },
   {
-    icon: ArrowLeftRight,
-    title: 'Keep track of loans',
-    body: 'Loans shows requests waiting for you, what you’ve lent and borrowed, and what’s due. Mark a book returned when it’s back.',
-    show: { label: 'Open Loans', href: '/loans' },
-  },
-  {
-    icon: Heart,
-    title: 'Wishlist and reading',
-    body: 'Save books you want to read, see what you’re reading now, and rate books when you finish them.',
-    show: { label: 'Open Wishlist', href: '/wishlist' },
+    target: 'tab-me',
+    route: '/me',
+    title: 'Me',
+    body: 'Your profile, your circle, and settings. You can replay this tour from here any time.',
   },
 ];
 
 /** Dismissed-store key: the tour was shown (finished or skipped) for this account on this device. */
 export const tourSeenKey = (uid: string) => `tour:${uid}`;
+
+/** What a target needs: its place on screen (a View's measureInWindow). */
+export interface Measurable {
+  measureInWindow(cb: (x: number, y: number, w: number, h: number) => void): void;
+}
+
+/** Extra room around a target, so a tab icon's hole also takes in its label. */
+export interface TourPad {
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+}
+
+interface TourState {
+  /** Index into TOUR_STEPS while the tour runs; null when it isn't running. */
+  step: number | null;
+  targets: Partial<Record<TourTargetId, { view: Measurable; pad?: TourPad }>>;
+  start(): void;
+  go(step: number): void;
+  stop(): void;
+  register(id: TourTargetId, view: Measurable | null, pad?: TourPad): void;
+}
+
+export const useTourStore = create<TourState>()((set) => ({
+  step: null,
+  targets: {},
+  start: () => set({ step: 0 }),
+  go: (step) => set({ step }),
+  stop: () => set({ step: null }),
+  register: (id, view, pad) =>
+    set((s) => {
+      const targets = { ...s.targets };
+      if (view) targets[id] = { view, pad };
+      else delete targets[id];
+      return { targets };
+    }),
+}));
