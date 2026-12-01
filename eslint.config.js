@@ -12,6 +12,7 @@ module.exports = defineConfig([
       'ios/*',
       '.expo/*',
       'functions/*',
+      '.worktree/*',
       'coverage/*',
       'expo-env.d.ts',
     ],

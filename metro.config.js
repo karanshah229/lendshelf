@@ -10,14 +10,13 @@ const config = getDefaultConfig(__dirname);
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const anchored = (dir) =>
   new RegExp(
-    `^${path
-      .resolve(__dirname, dir)
-      .split(/[/\\]/)
-      .map(escapeRegExp)
-      .join('[/\\\\]')}[/\\\\]`
+    `^${path.resolve(__dirname, dir).split(/[/\\]/).map(escapeRegExp).join('[/\\\\]')}[/\\\\]`
   );
 // Also keep Metro out of generated native projects and build output: Gradle writes
 // short-lived socket files there that crash Metro's file watcher on Windows (EACCES).
-config.resolver.blockList = ['functions', 'android', 'ios', 'dist', 'dist-apk'].map(anchored);
+// .worktree holds other git worktrees of this repo, each with its own node_modules.
+config.resolver.blockList = ['functions', 'android', 'ios', 'dist', 'dist-apk', '.worktree'].map(
+  anchored
+);
 
 module.exports = withNativeWind(config, { input: './global.css', inlineRem: 16 });
