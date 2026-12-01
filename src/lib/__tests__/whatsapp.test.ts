@@ -1,5 +1,6 @@
 import {
   aboutBookMessage,
+  addBooksMessage,
   askMessage,
   borrowerGreetName,
   greeting,
@@ -81,6 +82,19 @@ describe('messages', () => {
     expect(aboutBookMessage({ ownerName: 'Asha', title: 'Dune' })).toBe(
       'Hi Asha! I saw “Dune” on your LendShelf.'
     );
+  });
+});
+
+describe('addBooksMessage (E2 nudge to add books)', () => {
+  it('greets by profile first name and asks for a few books', () => {
+    expect(addBooksMessage('Zoya Khan')).toBe(
+      "Hi Zoya! Add a few books on LendShelf? I'd love to see what you'd lend."
+    );
+  });
+
+  it('falls back to "Hi!" without a profile name', () => {
+    expect(addBooksMessage(null)).toMatch(/^Hi! Add a few books on LendShelf\?/);
+    expect(addBooksMessage('  ')).toMatch(/^Hi! /);
   });
 });
 

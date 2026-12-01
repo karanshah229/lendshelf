@@ -57,6 +57,8 @@ type FirebaseFile = keyof typeof FILE_ENV_VARS;
 
 /** The env-provided path if that file exists, else firebase-config/<env>/<name>, else null. */
 function findFirebaseFile(name: FirebaseFile): string | null {
+  // Runs in Node at config time, not in the app bundle, so nothing needs inlining here.
+  // eslint-disable-next-line expo/no-dynamic-env-var
   const fromEnv = process.env[FILE_ENV_VARS[name]];
   if (fromEnv && existsSync(fromEnv)) return fromEnv;
   const local = `./firebase-config/${APP_ENV}/${name}`;

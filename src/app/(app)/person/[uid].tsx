@@ -19,8 +19,9 @@ import { useDisplayName, useLinkMap, useLinks } from '@/hooks/use-links';
 import { usePublicShelves } from '@/hooks/use-shelves';
 import { formatPhone } from '@/lib/phone';
 import { searchCopies } from '@/lib/search';
-import { greeting } from '@/lib/whatsapp';
+import { addBooksMessage, greeting } from '@/lib/whatsapp';
 
+import { WhatsAppButton } from '@/features/loans/loan-sheets';
 import { groupItemsByShelf } from '@/features/person/group-by-shelf';
 import { PersonReading } from '@/features/reading/PersonReading';
 import { CoverGrid } from '@/features/shared/CoverCard';
@@ -87,6 +88,9 @@ export default function PersonScreen() {
       link.ownerPhone,
       `${greeting(link.profileName ?? profile?.name)} Saw your books on LendShelf.`
     );
+  // E2: someone who shares nothing yet gets a one-tap nudge. My own WhatsApp sends it, if I do.
+  const nudge = () =>
+    link && openWhatsApp(link.ownerPhone, addBooksMessage(link.profileName ?? profile?.name));
   const short = shortName(name) || name;
 
   return (
@@ -167,7 +171,14 @@ export default function PersonScreen() {
             icon={Library}
             title="No shared books yet"
             description={`${short} hasn’t shared any books with contacts yet.`}
-          />
+          >
+            <WhatsAppButton
+              label={`Nudge ${short}`}
+              accessibilityLabel={`Nudge ${short} on WhatsApp`}
+              size="default"
+              onPress={nudge}
+            />
+          </EmptyState>
         ) : (
           <View className="gap-4">
             <View className="gap-3">

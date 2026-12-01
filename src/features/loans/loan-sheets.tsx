@@ -9,7 +9,7 @@
  */
 import { CheckCircle2, MessageCircle } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 
 import {
   AlertDialog,
@@ -108,8 +108,11 @@ export function WhatsAppButton({
   variant = 'primary',
   size = 'lg',
   className,
+  accessibilityLabel,
 }: {
   label: string;
+  /** Spoken name when the visible label leaves out "on WhatsApp"; must contain the label. */
+  accessibilityLabel?: string;
   onPress(): void;
   variant?: 'primary' | 'outline';
   size?: 'default' | 'lg';
@@ -117,7 +120,13 @@ export function WhatsAppButton({
 }) {
   if (variant === 'outline') {
     return (
-      <Button variant="outline" size={size} onPress={onPress} className={className}>
+      <Button
+        variant="outline"
+        size={size}
+        onPress={onPress}
+        className={className}
+        accessibilityLabel={accessibilityLabel}
+      >
         <Icon as={MessageCircle} size={16} className="text-[#128C7E] dark:text-[#25D366]" />
         <Text>{label}</Text>
       </Button>
@@ -127,8 +136,14 @@ export function WhatsAppButton({
     <Button
       size={size}
       onPress={onPress}
+      accessibilityLabel={accessibilityLabel}
       // WhatsApp's darker green: white text on it is 4.9:1 (on #25D366 it is 2:1).
-      className={cn('bg-[#008069] active:bg-[#006e5a]', className)}
+      // On web the base hover (bg-primary/90) turned it light grey in dark mode, under white text.
+      className={cn(
+        'bg-[#008069] active:bg-[#006e5a]',
+        Platform.select({ web: 'hover:bg-[#006e5a]' }),
+        className
+      )}
     >
       <Icon as={MessageCircle} size={16} className="text-white" />
       <Text className="text-white">{label}</Text>
