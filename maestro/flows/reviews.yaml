@@ -59,7 +59,7 @@ tags:
     element: "E2E review, please ignore"
     direction: DOWN
 - runFlow: ../subflows/to-tabs.yaml
-- tapOn: "Home"
+- tapOn: "Browse"
 - runFlow:
     when:
       visible: "Clear search"
