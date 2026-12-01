@@ -62,3 +62,6 @@ coverage/
 
 # Accessibility audit reports (npm run a11y:android, npm run a11y:web)
 /a11y-report
+
+# Firebase Hosting deploy cache
+.firebase/
