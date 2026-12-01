@@ -2,7 +2,6 @@ import Constants from 'expo-constants';
 import { router, type Href } from 'expo-router';
 import {
   BookOpen,
-  Compass,
   Download,
   FolderCog,
   Heart,
@@ -15,6 +14,7 @@ import {
   Phone,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   Sun,
   UserPlus,
   Users,
@@ -55,7 +55,6 @@ import { EditProfileDialog } from '@/features/me/edit-profile-dialog';
 import { NotificationsSection } from '@/features/me/notifications-section';
 import { Row, SectionLabel } from '@/features/me/rows';
 import { readingSummary, splitReadings } from '@/features/reading/reading';
-import { SETUP_DISMISS_KEY } from '@/features/home/setup-card';
 import { initials } from '@/features/shared/people';
 import { useAuth, useMyProfile } from '@/hooks/use-auth';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -65,12 +64,12 @@ import { timeAgo } from '@/lib/dates';
 import { formatPhone } from '@/lib/phone';
 import { toast, toastError } from '@/lib/toast';
 import { useContactsStore } from '@/stores/contacts';
-import { useDismissedStore } from '@/stores/dismissed';
 import type { ThemePreference } from '@/stores/theme';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '0.1.0';
 // Added by this change; typed routes regenerate when the dev server runs.
 const PRIVACY_HREF = '/privacy' as Href;
+const TOUR_HREF = '/tour' as Href;
 
 const THEME_OPTIONS: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
   { value: 'system', label: 'System', icon: Monitor },
@@ -296,18 +295,10 @@ export default function MeScreen() {
       <SectionLabel>About</SectionLabel>
       <Card className="gap-0 py-0">
         <Row
-          icon={Compass}
-          label="Setup steps"
-          detail="Find your people again and bring back the Home setup card"
-          onPress={
-            user
-              ? () => {
-                  // The auth gate then opens the contacts step (4 of 4) on its own.
-                  useDismissedStore.getState().restore(SETUP_DISMISS_KEY);
-                  useContactsStore.getState().resetOnboarded(user.uid);
-                }
-              : undefined
-          }
+          icon={Sparkles}
+          label="Take the tour"
+          detail="Adding books, borrowing, lending and loans in a minute"
+          href={TOUR_HREF}
         />
         <Separator />
         <Row

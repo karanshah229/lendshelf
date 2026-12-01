@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import {
   Check,
   CircleAlert,
@@ -49,11 +49,13 @@ import {
   type ContactsPermission,
 } from '@/lib/contacts';
 import type { SyncedLink } from '@/lib/api';
+import { tourSeenKey } from '@/features/tour/tour';
 import { announce, sentences } from '@/lib/a11y';
 import { timeAgo } from '@/lib/dates';
 import { formatPhone, normalisePhone, type CountryCode } from '@/lib/phone';
 import { toast } from '@/lib/toast';
 import { isOnboarded, useContactsStore } from '@/stores/contacts';
+import { useDismissedStore } from '@/stores/dismissed';
 
 const granted = (p: ContactsPermission | null) => p === 'granted' || p === 'limited';
 const AVATARS_SHOWN = 5;
@@ -84,9 +86,11 @@ export default function ContactsScreen() {
   const lastPermission = useRef<ContactsPermission | null>(null);
 
   const finish = useCallback(() => {
+    // Finishing onboarding opens the feature tour once; from Me › Contacts it's just Home.
+    const firstTime = onboarding && !useDismissedStore.getState().keys.includes(tourSeenKey(uid));
     useContactsStore.getState().markOnboarded(uid);
-    router.replace('/');
-  }, [uid]);
+    router.replace(firstTime ? ('/tour' as Href) : '/');
+  }, [uid, onboarding]);
 
   const runSync = useCallback(async () => {
     setError(null);

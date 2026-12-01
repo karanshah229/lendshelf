@@ -48,8 +48,6 @@ export interface ContactsState {
   setPermission(permission: ContactsPermission): void;
   markAutoSyncAttempt(at: number): void;
   markOnboarded(uid: string): void;
-  /** Me → Setup steps: show the contacts step again for this user on this device. */
-  resetOnboarded(uid: string): void;
   addManualContacts(contacts: DeviceContact[]): void;
   removeManualContact(phone: string): void;
   /** Clears per-user state on sign-out (the per-uid onboarding flags stay: they're per device). */
@@ -92,14 +90,16 @@ export function partializeContacts(s: ContactsState): PersistedContacts {
  * Also rebuilds `manualContacts` for the current user (it isn't stored).
  */
 export function mergeContactsState<S extends ContactsState>(persisted: unknown, current: S): S {
-  const stored = (
-    persisted && typeof persisted === 'object' ? persisted : {}
-  ) as Partial<PersistedContacts>;
+  const stored = (persisted && typeof persisted === 'object' ? persisted : {}) as Partial<
+    PersistedContacts
+  >;
   const merged: S = { ...current, ...stored };
   merged.onboarded = { ...(stored.onboarded ?? {}), ...current.onboarded };
   merged.manualByUid = stored.manualByUid ?? current.manualByUid;
   merged.newOwnerIds = stored.newOwnerIds ?? current.newOwnerIds;
-  merged.manualContacts = current.currentUid ? (merged.manualByUid[current.currentUid] ?? []) : [];
+  merged.manualContacts = current.currentUid
+    ? (merged.manualByUid[current.currentUid] ?? [])
+    : [];
   return merged;
 }
 
@@ -171,10 +171,6 @@ export const useContactsStore = create<ContactsState>()(
       },
       markOnboarded(uid) {
         set({ onboarded: { ...get().onboarded, [uid]: true } });
-      },
-      resetOnboarded(uid) {
-        const { [uid]: _done, ...rest } = get().onboarded;
-        set({ onboarded: rest });
       },
       addManualContacts(contacts) {
         const uid = get().currentUid;
