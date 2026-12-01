@@ -47,11 +47,11 @@ name: Reset Ravi's test data
           visible: "Sharing"
           timeout: 15000
       - scrollUntilVisible:
-          element: "Delete this copy"
+          element: "Delete this book"
           direction: DOWN
-      - tapOn: "Delete this copy"
+      - tapOn: "Delete this book"
       - extendedWaitUntil:
-          visible: "Delete this copy\\?"
+          visible: "Delete this book\\?"
           timeout: 10000
       - tapOn: "Delete"
       - extendedWaitUntil:

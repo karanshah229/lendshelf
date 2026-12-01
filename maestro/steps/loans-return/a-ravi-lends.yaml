@@ -8,7 +8,7 @@ appId: com.lendshelf.app
 # Sapiens to Asha, from the On LendShelf list, due in 2 weeks.
 - tapOn: "Lend a book"
 - extendedWaitUntil:
-    visible: "Which copy\\?"
+    visible: "Which book\\?"
     timeout: 15000
 - tapOn: "Search your books"
 - inputText: "Sapiens"
@@ -37,7 +37,7 @@ appId: com.lendshelf.app
 - tapOn: "Loans"
 - tapOn: "Lend a book"
 - extendedWaitUntil:
-    visible: "Which copy\\?"
+    visible: "Which book\\?"
     timeout: 15000
 - tapOn: "Search your books"
 - inputText: "Alchemist"

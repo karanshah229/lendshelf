@@ -68,7 +68,7 @@ export default function LendScreen() {
       <EmptyState
         icon={BookX}
         title="Can’t lend this book"
-        description="Only the owner of a copy can lend it."
+        description="Only the book’s owner can lend it."
       >
         <Button variant="outline" onPress={close}>
           <Text>Close</Text>

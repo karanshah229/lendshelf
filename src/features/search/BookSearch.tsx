@@ -1,9 +1,10 @@
 /**
- * "Does anyone have…?": search the circle's books by title or author, falling back to the
- * catalogue when nobody has it. Shared by Home (search above the feed) and the Search tab.
+ * "Does anyone have…?": search the circle's books by title or author, then, under a divider,
+ * books not in your circle (the Open Library catalogue, without the ones already listed).
+ * Used by the Browse tab.
  * While the box is empty, `idle` is shown instead of results.
  */
-import { Globe, Search, X } from 'lucide-react-native';
+import { Search, X } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { TextInput, View } from 'react-native';
 
@@ -11,13 +12,13 @@ import { BookRow } from '@/components/book-row';
 import { LoadErrorState } from '@/components/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { useUid } from '@/hooks/use-auth';
 import { announce } from '@/lib/a11y';
-import { searchBooks } from '@/lib/search';
+import { bookKey, searchBooks } from '@/lib/search';
 
 import { rankCircleCopies, summarizeCircleCopies } from '@/features/book/circle-copies';
 import { CatalogueResults } from '@/features/discover/CatalogueResults';
@@ -52,13 +53,11 @@ export function BookSearch({
     if (focusToken) setTimeout(() => inputRef.current?.focus(), 50);
   }, [focusToken]);
   const [q, setQ] = useState('');
-  const [showCatalogue, setShowCatalogue] = useState(false);
   // Reset while rendering (not in an effect) when a new token arrives.
   const [seenReset, setSeenReset] = useState(resetToken);
   if (resetToken !== seenReset) {
     setSeenReset(resetToken);
     setQ('');
-    setShowCatalogue(false);
   }
   const { items, loading, error, retry } = useCircleItems();
   const requestedItemIds = useRequestedItemIds();
@@ -107,13 +106,17 @@ export function BookSearch({
 
   const onChangeQuery = (text: string) => {
     setQ(text);
-    if (!text.trim()) setShowCatalogue(false);
   };
 
-  const catalogueVisible =
-    searching &&
-    q.trim().length >= CATALOGUE_MIN_LENGTH &&
-    (showCatalogue || (!loading && results.length === 0));
+  const catalogueVisible = searching && q.trim().length >= CATALOGUE_MIN_LENGTH;
+  // Books already listed under In your circle are left out of Not in your circle.
+  const inCircle = useMemo(
+    () => ({
+      workIds: new Set(results.flatMap((r) => r.group.workIds)),
+      keys: new Set(results.map((r) => bookKey(r.group.title, r.group.authors))),
+    }),
+    [results]
+  );
 
   return (
     <>
@@ -199,28 +202,24 @@ export function BookSearch({
               </View>
             </View>
           ) : (
-            <Card className="flex-row items-center gap-3 px-4 py-4">
-              <View className="size-10 items-center justify-center rounded-full bg-muted">
-                <Icon as={Search} size={18} className="text-muted-foreground" />
-              </View>
-              <View className="flex-1">
-                <Text className="font-semibold">No one in your circle has it</Text>
-                <Text className="text-sm text-muted-foreground">
-                  {q.trim().length >= CATALOGUE_MIN_LENGTH
-                    ? 'Here’s what the catalogue found instead.'
-                    : 'Keep typing to search the catalogue.'}
-                </Text>
-              </View>
-            </Card>
+            <View>
+              <SectionHeader title="In your circle" />
+              <Text className="px-1 text-sm text-muted-foreground">
+                No one in your circle has it
+              </Text>
+            </View>
           )}
 
+          {/* Everything else, automatically, under a divider: no button to press. */}
           {catalogueVisible ? (
-            <CatalogueResults query={q} />
-          ) : !loading && results.length && q.trim().length >= CATALOGUE_MIN_LENGTH ? (
-            <Button variant="outline" onPress={() => setShowCatalogue(true)}>
-              <Icon as={Globe} size={16} />
-              <Text>Search the catalogue for “{q.trim()}”</Text>
-            </Button>
+            <View className="gap-6">
+              <Separator />
+              <CatalogueResults query={q} exclude={inCircle} />
+            </View>
+          ) : !loading && !results.length ? (
+            <Text className="px-1 text-sm text-muted-foreground">
+              Keep typing to look beyond your circle.
+            </Text>
           ) : null}
         </View>
       )}

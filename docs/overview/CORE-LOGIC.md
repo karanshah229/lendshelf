@@ -178,7 +178,7 @@ The declined borrower never learns who got the book: their screens say "Lent to 
 | Reason | Set by | Push body | Borrower sees | Extra |
 |---|---|---|---|---|
 | `readingIt` | Owner chip "I'm reading it" | "<owner> is reading <title> right now." | "<owner> is reading it right now" | |
-| `notLending` | Owner chip "Not lending this one", or the app when hiding / making private | "<owner> isn't lending <title> at the moment." | "<owner> isn't lending it at the moment" | Owner may also tick "Also stop lending this copy" |
+| `notLending` | Owner chip "Not lending this one", or the app when hiding / making private | "<owner> isn't lending <title> at the moment." | "<owner> isn't lending it at the moment" | Owner may also tick "Also stop lending this book" |
 | `lentToSomeoneElse` | Owner chip, or the server on accept / recordLoan | "<title> went to someone else. We'll tell you when it's back." | "Lent to someone else · back around …" | Server creates a back-watch |
 | none | Owner without a chip | "<owner> can't lend <title> right now." | "<owner> can't lend it right now" | |
 

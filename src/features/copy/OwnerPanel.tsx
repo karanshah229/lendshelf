@@ -269,7 +269,7 @@ export function OwnerPanel({ item, state }: { item: WithId<Item>; state: OwnerCo
               }
             >
               <Icon as={Send} size={16} className="text-primary-foreground" />
-              <Text>Lend this copy</Text>
+              <Text>Lend this book</Text>
             </Button>
           ) : null}
           {state.returnLoanId ? (
@@ -390,7 +390,7 @@ export function DeleteCopySection({ item, state }: { item: WithId<Item>; state: 
     setBusy(true);
     try {
       await deleteItem(item.id);
-      toast.success('Copy deleted');
+      toast.success('Book deleted');
       if (router.canGoBack()) router.back();
       else router.replace('/my-books');
     } catch (e) {
@@ -405,12 +405,12 @@ export function DeleteCopySection({ item, state }: { item: WithId<Item>; state: 
         <AlertDialogTrigger asChild>
           <Button variant="ghost" disabled={!state.canDelete || busy} className="self-center">
             <Icon as={Trash2} size={16} className="text-destructive" />
-            <Text className="text-destructive">{busy ? 'Deleting…' : 'Delete this copy'}</Text>
+            <Text className="text-destructive">{busy ? 'Deleting…' : 'Delete this book'}</Text>
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this copy?</AlertDialogTitle>
+            <AlertDialogTitle>Delete this book?</AlertDialogTitle>
             <AlertDialogDescription>
               “{item.title}” will be removed from your shelves. Its loan history and reviews of the
               book stay.

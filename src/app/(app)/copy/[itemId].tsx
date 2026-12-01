@@ -134,7 +134,8 @@ export default function CopyScreen() {
     <Screen
       header={
         <ScreenHeader
-          title={isMine ? 'Your copy' : ownerName ? `${ownerName}’s copy` : 'Copy'}
+          // No title: the top block names the book and the Owner row (or Your book) the owner.
+          title=""
           right={
             showWishlist ? <WishlistHeaderButton workId={item.workId} title={item.title} /> : null
           }
@@ -156,7 +157,7 @@ export default function CopyScreen() {
         // page for other copies when I know which book it was (QA-ANDROID bug 7).
         <EmptyState
           icon={BookCopy}
-          title="This copy isn’t shared any more"
+          title="This book isn’t shared any more"
           description="The owner may have hidden or removed it."
         >
           {seenWorkId ? (
@@ -165,7 +166,7 @@ export default function CopyScreen() {
                 router.replace({ pathname: '/book/[workId]', params: { workId: seenWorkId } })
               }
             >
-              <Text>See other copies of this book</Text>
+              <Text>See who else has it</Text>
             </Button>
           ) : (
             <Button variant="outline" onPress={() => router.back()}>
@@ -185,7 +186,11 @@ export default function CopyScreen() {
           >
             <BookCover uri={item.coverUrl} title={item.title} size="md" />
             <View className="flex-1 justify-center gap-1.5">
-              <Text className="text-xl font-bold leading-6 tracking-tight" numberOfLines={3}>
+              <Text
+                className="text-xl font-bold leading-6 tracking-tight"
+                numberOfLines={3}
+                role="heading"
+              >
                 {item.title}
               </Text>
               {item.authors.length ? (

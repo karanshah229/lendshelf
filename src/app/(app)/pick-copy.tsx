@@ -29,7 +29,7 @@ export default function PickCopyScreen() {
       header={
         <ScreenHeader
           title="Lend a book"
-          subtitle="Which copy?"
+          subtitle="Which book?"
           back={close}
           safeTop={Platform.OS !== 'ios'}
         />

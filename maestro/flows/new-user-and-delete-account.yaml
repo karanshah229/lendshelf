@@ -74,7 +74,7 @@ tags:
 - tapOn: "Loans"
 - tapOn: "Lend a book"
 - extendedWaitUntil:
-    visible: "Which copy\\?"
+    visible: "Which book\\?"
     timeout: 15000
 - tapOn: "Search your books"
 - inputText: "Hobbit"

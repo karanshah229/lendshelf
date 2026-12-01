@@ -52,7 +52,11 @@ tags:
     visible: "In your circle"
     timeout: 20000
 - assertVisible: "Available from Asha Rao"
-- assertVisible: "Search the catalogue for “Atomic”"
+# Books beyond the circle show by themselves under a divider (from the phone, Open Library).
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Not in your circle"
+    timeout: 30000
 
 # A book Ravi owns shows "You own it".
 - tapOn: "Clear search"
@@ -71,7 +75,7 @@ tags:
     visible: "No one in your circle has it"
     timeout: 20000
 - extendedWaitUntil:
-    visible: "FROM THE CATALOGUE|From the catalogue"
+    visible: "Not in your circle"
     timeout: 30000
 - hideKeyboard
 - tapOn: "Clear search"
@@ -94,7 +98,7 @@ tags:
 - assertVisible: "Reviews"
 
 # Copy page, available: Ask to borrow and the owner's pickup note.
-- tapOn: "Asha Rao’s copy.*"
+- tapOn: "Asha Rao, .*"
 - extendedWaitUntil:
     visible: "Available to borrow"
     timeout: 15000

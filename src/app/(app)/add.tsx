@@ -216,7 +216,7 @@ export default function AddScreen() {
     step.kind === 'confirm'
       ? step.candidates.length > 1
         ? `Add ${step.candidates.length} books`
-        : 'Add a copy'
+        : 'Add this book'
       : step.kind === 'done'
         ? 'Added'
         : 'Add books';

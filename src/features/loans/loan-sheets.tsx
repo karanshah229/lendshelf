@@ -341,7 +341,7 @@ export function useLoanSheets() {
       const declined = loans.filter((l) => !failed.some((x) => x.l.id === l.id));
       let stopped = false;
       if (stopLending) {
-        // "Also stop lending this copy" (E5). Not lending stays visible, so sharing is unchanged.
+        // "Also stop lending this book" (E5). Not lending stays visible, so sharing is unchanged.
         const snap = await getDoc(doc(db, COLLECTIONS.items, loan.itemId));
         const item = snap.data() as
           { visibility?: string; sharedWithContacts?: boolean } | undefined;
@@ -355,7 +355,7 @@ export function useLoanSheets() {
       setSuccess({
         title: 'Declined',
         // F7: the app can't know whether push is on, so it doesn't claim they were told.
-        description: `${names} can see it in LendShelf${stopped ? '. This copy is now Not lending' : ''}.`,
+        description: `${names} can see it in LendShelf${stopped ? '. This book is now Not lending' : ''}.`,
         phone: people.phone(lead),
         message: declinedMessage({
           borrowerName: people.greetName(lead),
@@ -755,7 +755,7 @@ function DeclineDialog({
               onPress={() => setStopLending((v) => !v)}
               disabled={busy}
               accessibilityRole="switch"
-              accessibilityLabel="Also stop lending this copy"
+              accessibilityLabel="Also stop lending this book"
               accessibilityState={{ checked: stopLending }}
               aria-checked={stopLending}
               className="min-h-12 flex-row items-center gap-3 rounded-lg px-1"
@@ -768,7 +768,7 @@ function DeclineDialog({
               >
                 <SwitchIndicator checked={stopLending} disabled={busy} />
               </View>
-              <Text className="flex-1 text-sm">Also stop lending this copy</Text>
+              <Text className="flex-1 text-sm">Also stop lending this book</Text>
             </Pressable>
           ) : null}
           <DialogFooter>

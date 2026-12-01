@@ -23,7 +23,7 @@ appId: com.lendshelf.app
 - runFlow: ../../subflows/back-to-app.yaml
 - runFlow: ../../subflows/dismiss-push-ask.yaml
 - extendedWaitUntil:
-    visible: "Ravi Menon’s copy, Requested"
+    visible: "Ravi Menon, Requested"
     timeout: 15000
 
 # The Alchemist: Meera has a copy too, so ask on Ravi's row.
@@ -37,7 +37,7 @@ appId: com.lendshelf.app
 - runFlow: ../../subflows/back-to-app.yaml
 - runFlow: ../../subflows/dismiss-push-ask.yaml
 - extendedWaitUntil:
-    visible: "Ravi Menon’s copy, Requested"
+    visible: "Ravi Menon, Requested"
     timeout: 15000
 
 # The Hobbit.
@@ -51,7 +51,7 @@ appId: com.lendshelf.app
 - runFlow: ../../subflows/back-to-app.yaml
 - runFlow: ../../subflows/dismiss-push-ask.yaml
 - extendedWaitUntil:
-    visible: "Ravi Menon’s copy, Requested"
+    visible: "Ravi Menon, Requested"
     timeout: 15000
 
 # Siddhartha: ask, then cancel from the Copy page ("Not now" first).
@@ -65,9 +65,9 @@ appId: com.lendshelf.app
 - runFlow: ../../subflows/back-to-app.yaml
 - runFlow: ../../subflows/dismiss-push-ask.yaml
 - extendedWaitUntil:
-    visible: "Ravi Menon’s copy, Requested"
+    visible: "Ravi Menon, Requested"
     timeout: 15000
-- tapOn: "Ravi Menon’s copy.*"
+- tapOn: "Ravi Menon, .*"
 - extendedWaitUntil:
     visible: "Request sent"
     timeout: 15000

@@ -261,7 +261,7 @@ export function recentLine(
         return owner ? `Not collected by ${name}` : `Not collected from ${name}`;
       // The copy was deleted while requested (QA B16).
       if (l.closedReason === 'copyRemoved')
-        return owner ? 'Request cancelled · copy removed' : `${name} removed the book`;
+        return owner ? 'Request cancelled · book removed' : `${name} removed the book`;
       return owner ? `${name} cancelled the request` : 'You cancelled your request';
     case 'returned':
       return owner ? `Back from ${name}` : `Returned to ${name}`;

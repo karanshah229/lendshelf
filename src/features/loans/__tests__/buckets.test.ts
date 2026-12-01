@@ -260,7 +260,7 @@ describe('QA B1/B2 rows', () => {
 describe('QA B16: a request cancelled because the copy was deleted', () => {
   it('says so in Recent on both sides', () => {
     const owner = loan({ status: 'cancelled', closedReason: 'copyRemoved' });
-    expect(recentLine(owner, 'me', 'Kabir Shah')).toBe('Request cancelled · copy removed');
+    expect(recentLine(owner, 'me', 'Kabir Shah')).toBe('Request cancelled · book removed');
     const mine = asBorrower({ status: 'cancelled', closedReason: 'copyRemoved' });
     expect(recentLine(mine, 'me', 'Asha Rao')).toBe('Asha removed the book');
   });

@@ -270,7 +270,7 @@ function LoanDetails({ loan, focusReview }: { loan: L; focusReview: boolean }) {
         }
         disabled={!copyOpenable}
         accessibilityRole={copyOpenable ? 'button' : undefined}
-        accessibilityHint={copyOpenable ? 'Opens the copy' : undefined}
+        accessibilityHint={copyOpenable ? 'Opens the book' : undefined}
         className="flex-row items-center gap-3 rounded-xl active:opacity-70"
       >
         <BookCover uri={loan.coverUrl} title={loan.title} size="sm" />
@@ -279,7 +279,7 @@ function LoanDetails({ loan, focusReview }: { loan: L; focusReview: boolean }) {
             {loan.title}
           </Text>
           <Text className="text-sm text-muted-foreground">
-            {owner ? 'Your copy' : `${first(name)}’s copy`}
+            {owner ? 'Your book' : `${first(name)}’s book`}
           </Text>
         </View>
         {copyOpenable ? (

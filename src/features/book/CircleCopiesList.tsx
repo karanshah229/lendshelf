@@ -50,7 +50,7 @@ export function CircleCopiesList({
               }
               // Status and edition in words, not only the badge colour (F8).
               accessibilityLabel={[
-                c.isMine ? 'Your copy' : `${name}’s copy`,
+                c.isMine ? 'You' : name,
                 statusBadgeText(c.status),
                 edition,
               ]
@@ -59,7 +59,7 @@ export function CircleCopiesList({
               leading={<PersonAvatar name={c.isMine ? myName : name} size="md" />}
               title={
                 <Text className="text-sm font-medium" numberOfLines={1}>
-                  {c.isMine ? 'Your copy' : name}
+                  {c.isMine ? 'You' : name}
                 </Text>
               }
               subtitle={

@@ -79,7 +79,7 @@ export function deriveCopyState({
       canLend: !lent,
       returnLoanId: lent ? item.activeLoanId : null,
       canDelete: !lent,
-      deleteBlockedReason: lent ? 'Mark it returned before deleting this copy.' : null,
+      deleteBlockedReason: lent ? 'Mark it returned before deleting this book.' : null,
     };
   }
 

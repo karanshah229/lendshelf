@@ -256,7 +256,7 @@ export function loanView({
           };
         case 'cancelled':
           return loan.closedReason === 'copyRemoved'
-            ? closed('Request cancelled', 'You removed this copy.')
+            ? closed('Request cancelled', 'You removed this book.')
             : closed('Request cancelled', `${name} cancelled the request.`);
         case 'ownerLeft':
           return closed('Closed', null);

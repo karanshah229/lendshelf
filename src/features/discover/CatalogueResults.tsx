@@ -1,10 +1,10 @@
 /**
- * Open Library catalogue results on Discover: open the Book (resolveBook → /book/[workId])
- * or add it to the wishlist.
+ * "Not in your circle" on Browse search: Open Library catalogue results. Open the Book
+ * (resolveBook → /book/[workId]) or add it to the wishlist with the heart.
  */
 import { router } from 'expo-router';
-import { Globe, Heart, RotateCw } from 'lucide-react-native';
-import { useState } from 'react';
+import { Heart, RotateCw } from 'lucide-react-native';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { BookCover } from '@/components/book-cover';
@@ -16,6 +16,7 @@ import { useUid } from '@/hooks/use-auth';
 import { useWatches } from '@/hooks/use-watches';
 import { api } from '@/lib/api';
 import { errorCode } from '@/lib/errors';
+import { bookKey } from '@/lib/search';
 import { toast, toastError } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 
@@ -121,17 +122,33 @@ function CatalogueRow({
   );
 }
 
-export function CatalogueResults({ query }: { query: string }) {
+export function CatalogueResults({
+  query,
+  exclude,
+}: {
+  query: string;
+  /** Books already shown under In your circle (by work id, or same title and first author). */
+  exclude?: { workIds: ReadonlySet<string>; keys: ReadonlySet<string> };
+}) {
   const { state, retry } = useCatalogueSearch(query, true);
   const uid = useUid();
   const { isWishlisted } = useWatches();
+  const found = state.status === 'done' ? state.results : null;
+  const results = useMemo(
+    () =>
+      found?.filter(
+        (r) =>
+          !exclude ||
+          (!exclude.workIds.has(r.workId) && !exclude.keys.has(bookKey(r.title, r.authors)))
+      ) ?? [],
+    [found, exclude]
+  );
 
   return (
     <View>
       <SectionHeader
-        title="From the catalogue"
-        description="Open a book to see reviews, or add it to your wishlist"
-        action={<Icon as={Globe} size={14} className="mb-0.5 text-muted-foreground" />}
+        title="Not in your circle"
+        description="Tap the heart to add one to your wishlist. We’ll tell you when a friend has it."
       />
       {state.status === 'idle' ? (
         <Text className="px-1 text-sm text-muted-foreground">Type a little more to search.</Text>
@@ -147,15 +164,15 @@ export function CatalogueResults({ query }: { query: string }) {
             <Text>Try again</Text>
           </Button>
         </Card>
-      ) : state.results.length === 0 ? (
-        <Card className="px-6 py-6">
-          <Text className="text-center text-sm text-muted-foreground">
-            No books found for “{query.trim()}”. Check the spelling or try the author’s name.
-          </Text>
-        </Card>
+      ) : results.length === 0 ? (
+        <Text className="px-1 text-sm text-muted-foreground">
+          {state.results.length
+            ? 'No other books found.'
+            : `No books found for “${query.trim()}”. Check the spelling or try the author’s name.`}
+        </Text>
       ) : (
         <Card className="gap-0 py-0">
-          {state.results.map((r, i) => (
+          {results.map((r, i) => (
             <View key={r.olWorkKey} className={i > 0 ? 'border-t border-border' : undefined}>
               <CatalogueRow result={r} uid={uid} wishlisted={isWishlisted(r.workId)} />
             </View>

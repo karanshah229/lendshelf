@@ -266,7 +266,7 @@ export default function WishlistScreen() {
                         {item ? (
                           <View className="flex-row flex-wrap items-center gap-1.5">
                             <Text className="text-xs text-muted-foreground">
-                              {nameOf(item.ownerId)}’s copy
+                              {nameOf(item.ownerId)}’s book
                             </Text>
                             <StatusBadge status={itemStatus(item)} />
                           </View>

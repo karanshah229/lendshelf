@@ -277,11 +277,11 @@ tags:
           visible: "Sharing"
           timeout: 15000
       - scrollUntilVisible:
-          element: "Delete this copy"
+          element: "Delete this book"
           direction: DOWN
-      - tapOn: "Delete this copy"
+      - tapOn: "Delete this book"
       - extendedWaitUntil:
-          visible: "Delete this copy\\?"
+          visible: "Delete this book\\?"
           timeout: 10000
       - tapOn: "Delete"
       - extendedWaitUntil:
@@ -314,5 +314,5 @@ tags:
 - hideKeyboard
 - tapOn: "Animal Farm, .*"
 - scrollUntilVisible:
-    element: "Mark it returned before deleting this copy."
+    element: "Mark it returned before deleting this book."
     direction: DOWN

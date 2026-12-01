@@ -79,7 +79,7 @@ export function EditEditionDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Edition details</DialogTitle>
-          <DialogDescription>Helps borrowers know which copy they’re getting.</DialogDescription>
+          <DialogDescription>Helps borrowers know which edition they’re getting.</DialogDescription>
         </DialogHeader>
         <View className="gap-2">
           <Label nativeID="format-label">Format</Label>

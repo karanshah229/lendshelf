@@ -96,7 +96,7 @@ flowchart TD
 | `/person/[uid]` | The person's name | [`person/[uid].tsx`](<../../src/app/(app)/person/[uid].tsx>) |
 | `/browse/[list]` | Available now / New this week / Popular in your circle | [`browse/[list].tsx`](<../../src/app/(app)/browse/[list].tsx>) |
 | `/add` | Add books / Add a copy / Add n books | [`add.tsx`](<../../src/app/(app)/add.tsx>) |
-| `/pick-copy` | Lend a book · Which copy? | [`pick-copy.tsx`](<../../src/app/(app)/pick-copy.tsx>) |
+| `/pick-copy` | Lend a book · Which book? | [`pick-copy.tsx`](<../../src/app/(app)/pick-copy.tsx>) |
 | `/lend/[itemId]` | Lend, then Lent | [`lend/[itemId].tsx`](<../../src/app/(app)/lend/[itemId].tsx>) |
 | `/review/[workId]` | Write a review / Edit your review | [`review/[workId].tsx`](<../../src/app/(app)/review/[workId].tsx>) |
 | `/shelves` | Collections | [`shelves.tsx`](<../../src/app/(app)/shelves.tsx>) |
@@ -230,8 +230,8 @@ flowchart TD
     FEED -- yes --> CIRCLE{Circle copies match?}
     CIRCLE -- yes --> ROWS["In your circle: rows with<br/>Available from name / You own it / n editions"]
     ROWS --> BOOK["Book page: Who has it"]
-    ROWS -. optional .-> CAT
-    CIRCLE -- no --> CAT["No one in your circle has it<br/>From the catalogue"]
+    ROWS --> CAT
+    CIRCLE -- no --> CAT["Divider, then Not in your circle<br/>(catalogue, minus books listed above)"]
     CAT --> HEART["Heart: Add to wishlist (F11)"]
     CAT --> RESOLVE["Tap a result: resolveBook"] --> BOOK
     BOOK --> ASKROW["Ask on a copy row"] --> F3
@@ -247,7 +247,7 @@ flowchart TD
 | 1b | Browse, not searching | **Your circle** `n` ("n friends on LendShelf", avatars with book counts, a "+ Invite" avatar, a "New on LendShelf: `<names>`" chip after a sync finds someone new), then headed sections: **Available now** `n` (row of 6 with **Ask**; a one-line hint when empty), **New this week** `n` (row of 6), **Popular in your circle** `n` (5 rows; network copies only, books I own excluded; hidden below 3 entries). "Nothing shared yet" when the circle shares no books. |
 | 1c | List page (`/browse/available`, `/browse/new`, `/browse/popular`) | Opened by **See all ›**. Title, a count line ("12 books you can ask for now"), a search box "Search by title, author or friend", chips **All** plus one per friend with a count (only with 2+ owners; Popular: **All** / **Available now**), then a 3-column grid (**Ask** on Available) or Popular rows, 60 at a time with **Show more**. No match: "No books match" with **Show all**. An unknown list opens Browse. |
 | 2 | Browse, searching | Matches my circle's copies (and mine) by title or author on the device. Rows are grouped by book, and copies filed under different catalogue records with the same title and first author show as one row with an "n editions" badge. Each row shows an availability line ("Available from `<names>`", "With you · borrowed from `<name>`", "No one in your circle has it yet") or a "You own it" badge. |
-| 3 | Browse, no circle match | Card "No one in your circle has it", then **From the catalogue** (Open Library) once 2 or more characters are typed. Each result has a heart to add to the wishlist. With circle matches, a **Search the catalogue for "`<q>`"** button shows the catalogue too. |
+| 3 | Browse, beyond the circle | Once 2 or more characters are typed, a divider and **Not in your circle** ("Tap the heart to add one to your wishlist…") list Open Library results automatically, leaving out books already under In your circle (same work id, or same title and first author). No button to press. With no circle match, In your circle reads "No one in your circle has it". Each result opens the Book page; its heart adds it to the wishlist. |
 | 4 | Book page | A heart top right in the header: **Wishlist** / **On wishlist** (hidden when you own a copy; the same heart is on a friend's Copy page). Compact header (cover, title, authors, "First published", average rating from reviews you can see). **Who has it** comes first: your copy first, then contacts' copies ranked by availability, "n of m available to borrow", **Ask** on available rows, and "Other edition" on copies filed under another catalogue record. Then **I own this** / **Add another copy**, the reading panel (see F16), **About** (description, **Read more**) and **Reviews**. |
 | 5 | Person page | Title is their name. "Pickup: …", counts, **Message on WhatsApp** (greets them by their profile first name), copies grouped by collection with a count on each heading. When they share more than 6 books: a search box ("Search `<first name>`'s books", title or author) and chips **All** / **Available now** with counts; collections with nothing left hide, and "No books match" offers **Clear search** (or **Show all books**). |
 | 6 | Copy page (viewer) | Header heart **Wishlist** / **On wishlist** for the Book (hidden when I own a copy). Top block: cover, title, author, the edition on one line ("Paperback · English", only what is known; no ISBN), status badge and **Book details ›** (opens the Book page). Status card: "Available to borrow" (**Ask to borrow**), "Lent" (**Notify me when it's back**), "Not lending" ("`<name>` has it but isn't lending it right now"), "Request sent" (**Message `<name>` again**, **Open request**, **Cancel request**), or "With you" (**Open loan**). Owner row with "Pickup: …"; Reviews. The owner's own Copy page keeps the editable Edition card (format, language and ISBN) above Reviews. |
@@ -373,7 +373,7 @@ sequenceDiagram
         FS-->>B: Needs-you card: name said yes, Pick up from name
         FS-->>B2: History: Lent to someone else, back around date
     else Decline
-        O->>O: Decline sheet: optional reason, Also stop lending this copy
+        O->>O: Decline sheet: optional reason, Also stop lending this book
         O->>CF: respondToRequest(accept false, reason)
         CF->>FS: loan declined, declineReason
         CF-->>B: push Request declined with the reason text
@@ -403,7 +403,7 @@ sequenceDiagram
 
 | # | Where | Labels and behaviour |
 |---|---|---|
-| 1 | Decline sheet | "Decline `<name>`'s request?" (or "Decline all n requests?"), "`<name>` is told in LendShelf that you can't lend `<title>`. Add a reason if you like." Reason chips **I'm reading it**, **Not lending this one**, **Lent to someone else** (optional, tap again to clear). With Not lending: switch **Also stop lending this copy** (sets the copy to Not lending). **Cancel** / **Decline** ("Declining…"). |
+| 1 | Decline sheet | "Decline `<name>`'s request?" (or "Decline all n requests?"), "`<name>` is told in LendShelf that you can't lend `<title>`. Add a reason if you like." Reason chips **I'm reading it**, **Not lending this one**, **Lent to someone else** (optional, tap again to clear). With Not lending: switch **Also stop lending this book** (sets the copy to Not lending). **Cancel** / **Decline** ("Declining…"). |
 | 2 | Success sheet | Title "Declined", **Tell `<name>` on WhatsApp** with the reason prefilled, **Done**. |
 
 **What the other person sees**
@@ -596,7 +596,7 @@ sequenceDiagram
     participant FS as Firestore
     participant B as Borrower phone (if on the app)
     participant R as Requesters of this copy
-    O->>O: Lend a book, Which copy?, pick
+    O->>O: Lend a book, Which book?, pick
     O->>O: Who's borrowing it?, due date, Lend to name
     O->>CF: recordLoan(itemId, borrowerName, borrowerPhone, dueDate)
     CF->>FS: phoneIndex lookup: borrowerUid if the number is on LendShelf
@@ -615,7 +615,7 @@ sequenceDiagram
 
 | # | Screen | Labels and behaviour |
 |---|---|---|
-| 1 | Lend a book · Which copy? | Search my copies that are on my shelf now (lendable, Not lending or Hidden; books already out are not listed). Empty: "Nothing to lend" + **Add books**. |
+| 1 | Lend a book · Which book? | Search my copies that are on my shelf now (lendable, Not lending or Hidden; books already out are not listed). Empty: "Nothing to lend" + **Add books**. |
 | 2 | Lend | Book row. **Who's borrowing it?**: an "On LendShelf" section (my linked contacts), then "Your contacts" (phone address book; web: "Saved numbers"), then **Someone else** ("Type a name and, if you like, their number") with Name and Phone fields and **Use this person**. If someone asked for this copy: "`<name>` asked for this. Their request will be declined." |
 | 3 | Lend | **When should it come back?**: chips 1 week / 2 weeks / 3 weeks / 1 month and **Pick a date** (calendar). Button **Lend to `<name>`** ("Lending…"; "Choose who's borrowing it" until someone is picked). |
 | 4 | Lent | "Lent to `<name>`", "`<title>` is due back `<date>` (in n weeks)." plus "They'll see it in their Loans tab." when the number belongs to an app user. If not on the app: "`<name>` isn't on LendShelf. Invite them?" with **Invite `<name>`**. **Tell them on WhatsApp** (only with a number) and **Done**. |
@@ -746,7 +746,7 @@ flowchart TD
 | 2 | Sharing | Segmented **Lendable** / **Not lending** / **Hidden** with help text: "People who have your number saved can see it and ask to borrow it." / "…can see you have it, but can't ask." / "Only you can see it." |
 | 3 | Collection | Select of my collections (private ones marked); toast "Moved to `<collection>`". |
 | 4 | Edition | **Edit** → format, language → **Save** (toast "Edition details saved"). |
-| 5 | Delete | **Delete this copy** (disabled while out: "Mark it returned before deleting this copy.") → "Delete this copy?" → **Delete** → toast "Copy deleted". Open requests are cancelled by the server trigger. |
+| 5 | Delete | **Delete this book** (disabled while out: "Mark it returned before deleting this book.") → "Delete this book?" → **Delete** → toast "Book deleted". Open requests are cancelled by the server trigger. |
 | 6 | Collections screen | Each row: "n books · Shared/Private", **Move up/down**, **Share with contacts** switch, **Rename**, **Delete** (disabled for the last one). **New collection** → "New collection" dialog with name and **Share with contacts** ("People who have your number saved can see these books." / "Private: only you can see these books.") → **Create**. |
 | 7 | Delete collection | "Its n books move to the collection you pick. No books are deleted." **Move books to** → **Delete collection** → toast "Deleted `<collection>`. n books moved to …". |
 

@@ -43,7 +43,7 @@ appId: com.lendshelf.app
     env:
       TITLE: "Alchemist"
       AUTHOR: "Paulo Coelho.*"
-- tapOn: "Ravi Menon’s copy, Lent.*"
+- tapOn: "Ravi Menon, Lent.*"
 - extendedWaitUntil:
     visible: "Notify me when it’s back"
     timeout: 15000
