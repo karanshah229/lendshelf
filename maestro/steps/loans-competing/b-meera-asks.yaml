@@ -1,9 +1,12 @@
 # Meera asks Asha for the same copy (S3, second requester). Meera and Ravi don't see each
-# other: Asha is the only friend on Meera's Home (S0).
+# other: Asha is the only friend in Meera's circle on Browse (S0).
 appId: com.lendshelf.app
 ---
 - runFlow: ../../subflows/as-meera.yaml
-- assertVisible: "1 friend on LendShelf"
+- tapOn: "Browse"
+- extendedWaitUntil:
+    visible: "1 friend on LendShelf"
+    timeout: 20000
 - assertNotVisible: "Ravi"
 - runFlow:
     file: ../../subflows/open-book.yaml

@@ -48,9 +48,8 @@ tags:
 # Asha has Ravi saved: she sees the review, and Ravi's reading.
 - runFlow: ../subflows/as-asha.yaml
 - scrollUntilVisible:
-    element: "YOUR CIRCLE IS READING"
+    element: "Ravi is reading it"
     direction: DOWN
-- assertVisible: "Ravi is reading it"
 - runFlow:
     file: ../subflows/open-book.yaml
     env:
@@ -60,7 +59,7 @@ tags:
     element: "E2E review, please ignore"
     direction: DOWN
 - runFlow: ../subflows/to-tabs.yaml
-- tapOn: "Home"
+- tapOn: "Browse"
 - runFlow:
     when:
       visible: "Clear search"

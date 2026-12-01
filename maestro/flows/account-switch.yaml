@@ -9,7 +9,10 @@ tags:
   - visibility
 ---
 - runFlow: ../subflows/as-meera.yaml
-- assertVisible: "1 friend on LendShelf"
+- tapOn: "Browse"
+- extendedWaitUntil:
+    visible: "1 friend on LendShelf"
+    timeout: 20000
 - assertNotVisible: "Ravi"
 - tapOn: "Me"
 - assertVisible: "Meera Iyer"
