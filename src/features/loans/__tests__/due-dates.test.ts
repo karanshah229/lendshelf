@@ -2,7 +2,9 @@ import {
   acceptChips,
   clampDueDate,
   defaultDueDate,
+  dueDateFields,
   dueDateParam,
+  dueSheetChoices,
   durationLabel,
   extendChips,
   relativeDueHint,
@@ -22,6 +24,41 @@ describe('durationLabel', () => {
     [60, '2 months'],
     [10, '10 days'],
   ])('%p → %p', (days, label) => expect(durationLabel(days)).toBe(label));
+});
+
+describe('dueSheetChoices (DECISIONS #12a)', () => {
+  const labels = (c: { label: string }[]) => c.map((x) => x.label);
+
+  it('accept: 1 week … 2 months, then No due date', () => {
+    const chips = dueSheetChoices('accept', null, NOW);
+    expect(labels(chips)).toEqual([
+      '1 week',
+      '2 weeks',
+      '3 weeks',
+      '1 month',
+      '2 months',
+      'No due date',
+    ]);
+    expect(chips.at(-1)).toEqual({ key: 'none', label: 'No due date', date: null });
+    expect(chips[2]!.date).toEqual(d(2026, 11, 12));
+  });
+
+  it('change a dated loan: extensions, then Remove due date', () => {
+    const chips = dueSheetChoices('change', d(2026, 11, 1), NOW);
+    expect(labels(chips)).toEqual(['+1 week', '+2 weeks', '+1 month', 'Remove due date']);
+    expect(chips.at(-1)!.date).toBeNull();
+  });
+
+  it('set a date on a loan without one: counted from today, no "remove"', () => {
+    const chips = dueSheetChoices('change', null, NOW);
+    expect(labels(chips)).toEqual(['1 week', '2 weeks', '3 weeks', '1 month', '2 months']);
+    expect(chips.every((c) => c.date)).toBe(true);
+  });
+
+  it('wire fields: a date, or noDueDate', () => {
+    expect(dueDateFields(d(2026, 11, 12))).toEqual({ dueDate: '2026-12-12' });
+    expect(dueDateFields(null)).toEqual({ noDueDate: true });
+  });
 });
 
 describe('acceptChips', () => {

@@ -26,16 +26,19 @@ export function requestFollowUpMessage(ownerProfileName: Name, title: string): s
   return `${greeting(ownerProfileName)} I've asked to borrow ${quoted(title)} on LendShelf. Would that work?`;
 }
 
-/** Owner → borrower after accepting ("Tell Zoya on WhatsApp", E5). */
+/** Owner → borrower after accepting ("Tell Zoya on WhatsApp", E5). `dueDate` null: no due date. */
 export function acceptedMessage(input: {
   borrowerName: Name;
   title: string;
-  dueDate: DateInput;
+  dueDate: DateInput | null;
   pickupNote?: string | null;
 }): string {
+  const due = input.dueDate
+    ? `Due back ${formatShortDate(input.dueDate)}.`
+    : 'Keep it as long as you like.';
   return `${greeting(input.borrowerName)} Yes, you can borrow ${quoted(input.title)}!${pickupLine(
     input.pickupNote
-  )} Due back ${formatShortDate(input.dueDate)}.`;
+  )} ${due}`;
 }
 
 /** Owner → borrower after declining ("Tell Zoya on WhatsApp", E5), with the reason prefilled. */
@@ -111,15 +114,25 @@ export function moreTimeMessage(input: {
   return `${greeting(input.ownerName)} Could I keep ${quoted(input.title)} a little longer? Maybe till ${until}?`;
 }
 
-/** Owner → borrower after changing the due date ("Tell Zoya on WhatsApp", E6). */
+/**
+ * Owner → borrower after changing the due date ("Tell Zoya on WhatsApp", E6). `dueDate` null:
+ * the owner removed it; `previousDue` null (not just absent): the loan had none and the owner set
+ * one (DECISIONS #12a).
+ */
 export function dueChangedMessage(input: {
   borrowerName: Name;
   title: string;
-  dueDate: DateInput;
+  dueDate: DateInput | null;
   /** The due date before the change: an earlier new date reads as a request, not "no problem". */
   previousDue?: DateInput | null;
 }): string {
+  if (!input.dueDate) {
+    return `${greeting(input.borrowerName)} No rush with ${quoted(input.title)}, keep it as long as you like. I've removed the due date on LendShelf.`;
+  }
   const date = formatShortDate(input.dueDate);
+  if (input.previousDue === null) {
+    return `${greeting(input.borrowerName)} Could I have ${quoted(input.title)} back by ${date}? I've added a due date on LendShelf.`;
+  }
   if (input.previousDue && toDate(input.dueDate) < toDate(input.previousDue)) {
     return `${greeting(input.borrowerName)} Could I have ${quoted(input.title)} back by ${date}? I've changed the due date on LendShelf.`;
   }

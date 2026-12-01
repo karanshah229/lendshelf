@@ -97,6 +97,9 @@ describe("dailyMaintenance (handler invoked directly)", () => {
       dueSoon: { ...base, status: "active", requestedAt: null, dueDate: at(DAY) },
       dueLater: { ...base, status: "active", requestedAt: null, dueDate: at(10 * DAY) },
       overdue: { ...base, status: "active", requestedAt: null, dueDate: at(-DAY) },
+      // DECISIONS #12a: no due date (lent that way, or removed after it was overdue): no reminders.
+      noDueDate: { ...base, status: "active", requestedAt: null, dueDate: null },
+      dueRemoved: { ...base, status: "active", requestedAt: null, dueDate: null, firstDueDate: at(-DAY) },
       overdueNonApp: { ...base, borrowerUid: null, borrowerName: "Uncle", status: "active", requestedAt: null, dueDate: at(-8 * DAY) },
       returned: { ...base, status: "returned", requestedAt: null, dueDate: at(-DAY) },
       // B5: the owner left; no reminders to anyone.
@@ -134,6 +137,7 @@ describe("dailyMaintenance (handler invoked directly)", () => {
     ]);
     expect(overdue.find((s) => s.message.data?.role === "owner")?.uids).toEqual([asha.uid]);
     expect(sent.filter((s) => String(s.message.data?.loanId).startsWith("m_ownerLeft"))).toEqual([]);
+    expect(sent.filter((s) => ["m_noDueDate", "m_dueRemoved"].includes(String(s.message.data?.loanId)))).toEqual([]);
 
     // Running again the same day doesn't expire anything new.
     sent.length = 0;

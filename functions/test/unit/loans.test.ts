@@ -6,6 +6,7 @@ import {
   canTransition,
   isOpenStatus,
   isRequestExpired,
+  loanDueDate,
   loanRole,
   nextStatus,
   reminderKind,
@@ -125,6 +126,44 @@ describe("due dates", () => {
     expect(() => resolveDueDate("next tuesday", now)).toThrowError(expect.objectContaining({ code: "invalid-argument" }));
     expect(() => resolveDueDate("2026-11-01", now)).toThrow(/past/);
     expect(() => resolveDueDate("2028-01-01", now)).toThrow(/within a year/);
+  });
+});
+
+describe("no due date (DECISIONS #12a)", () => {
+  it("only an explicit noDueDate: true gives no date; missing or null dueDate still means +21 days", () => {
+    expect(loanDueDate({ noDueDate: true }, now)).toBeNull();
+    expect(loanDueDate({ noDueDate: true, dueDate: null }, now)).toBeNull();
+    expect(loanDueDate({}, now)).toEqual(addDays(now, 21));
+    expect(loanDueDate({ dueDate: null }, now)).toEqual(addDays(now, 21));
+    expect(loanDueDate({ dueDate: null, noDueDate: false }, now)).toEqual(addDays(now, 21));
+    expect(loanDueDate({ noDueDate: null }, now)).toEqual(addDays(now, 21));
+    expect(loanDueDate({ dueDate: "2026-12-12" }, now)?.toISOString()).toBe("2026-12-12T06:30:00.000Z");
+  });
+
+  it("rejects a date together with noDueDate, and still checks the date otherwise", () => {
+    expect(() => loanDueDate({ dueDate: "2026-12-12", noDueDate: true }, now)).toThrowError(
+      expect.objectContaining({ code: "invalid-argument" }),
+    );
+    expect(() => loanDueDate({ dueDate: "2026-11-01", noDueDate: false }, now)).toThrow(/past/);
+  });
+
+  it("no reminders, ever, for a loan with no due date", () => {
+    for (let d = -60; d <= 60; d++) expect(reminderKind(null, addDays(now, d))).toBeNull();
+  });
+
+  it("pushes read naturally without a date", () => {
+    expect(msg.requestAccepted("Ravi Menon", "Dune", "L1", null).body).toBe(
+      "Ravi Menon is lending you Dune. Keep it as long as you like.",
+    );
+    expect(msg.lentToYou("Ravi Menon", "Dune", "L1", null).body).toBe("Ravi Menon lent you Dune. Keep it as long as you like.");
+    expect(msg.requestAccepted("Ravi Menon", "Dune", "L1", new Date("2026-12-12T06:30:00Z")).body).toBe(
+      "Ravi Menon is lending you Dune. Due back 12 Dec.",
+    );
+    expect(msg.dueChanged("Ravi Menon", "Dune", "L1", null)).toEqual({
+      title: "Due date removed",
+      body: "Ravi Menon removed the due date for Dune. Keep it as long as you like.",
+      data: { type: "dueChanged", loanId: "L1" },
+    });
   });
 });
 

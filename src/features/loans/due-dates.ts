@@ -67,6 +67,43 @@ export function extendChips(currentDue: DateInput | null, now: Date = new Date()
   })).filter((c) => c.date <= max);
 }
 
+/** A choice in the accept / change sheet: a date, or `null` for no due date (DECISIONS #12a). */
+export interface DueChoice {
+  key: string;
+  label: string;
+  date: Date | null;
+}
+
+export const NO_DUE_DATE_LABEL = 'No due date';
+export const REMOVE_DUE_DATE_LABEL = 'Remove due date';
+/** Shown wherever a loan has no due date. */
+export const NO_DUE_DATE_HINT = 'Keep it as long as you like';
+
+/**
+ * Chips for the due-date sheet (DECISIONS #12a):
+ * - accept: 1 week … 2 months, then "No due date";
+ * - change a loan with a date: +1 week … +1 month, then "Remove due date";
+ * - change a loan without one ("Set a due date"): 1 week … 2 months from today.
+ */
+export function dueSheetChoices(
+  mode: 'accept' | 'change',
+  currentDue: DateInput | null,
+  now: Date = new Date()
+): DueChoice[] {
+  if (mode === 'accept')
+    return [...acceptChips(now), { key: 'none', label: NO_DUE_DATE_LABEL, date: null }];
+  if (!currentDue) return acceptChips(now);
+  return [
+    ...extendChips(currentDue, now),
+    { key: 'none', label: REMOVE_DUE_DATE_LABEL, date: null },
+  ];
+}
+
+/** Wire fields for a chosen due date: the date, or `noDueDate: true`. */
+export function dueDateFields(value: Date | null): { dueDate: string } | { noDueDate: true } {
+  return value ? { dueDate: dueDateParam(value) } : { noDueDate: true };
+}
+
 /** Default selection when accepting a request: today + 21 days. */
 export function defaultDueDate(now: Date = new Date()): Date {
   return addDays(startOfDay(now), DEFAULT_LOAN_DAYS);

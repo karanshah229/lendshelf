@@ -34,7 +34,7 @@ import { Icon } from '@/components/ui/icon';
 import { SwitchIndicator } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { DueDateDialog } from '@/features/loans/due-date-dialog';
-import { dueDateParam } from '@/features/loans/due-dates';
+import { dueDateFields, NO_DUE_DATE_HINT } from '@/features/loans/due-dates';
 import {
   acceptedMessage,
   declinedMessage,
@@ -274,10 +274,13 @@ export function useLoanSheets() {
     ask();
   }, [success]);
 
-  /** "Lent to Asha · due 12 Dec" + Tell Asha (P) + Tell Kabir (S) for each declined requester. */
+  /**
+   * "Lent to Asha · due 12 Dec" (or "· no due date") + Tell Asha (P) + Tell Kabir (S) for each
+   * declined requester.
+   */
   const acceptedSheet = (
     loan: L,
-    date: Date,
+    date: Date | null,
     others: readonly L[],
     note?: string
   ): SuccessSheet => {
@@ -286,7 +289,7 @@ export function useLoanSheets() {
       ? ` ${others.length === 1 ? 'The other request was' : 'The other requests were'} declined.`
       : ' Agree the pick-up on WhatsApp.';
     return {
-      title: `Lent to ${name} · due ${formatShortDate(date)}`,
+      title: `Lent to ${name} · ${date ? `due ${formatShortDate(date)}` : 'no due date'}`,
       // F7: the app can't know whether push is on, so no claim that a notification arrived.
       description: `${first(name)} can see it in LendShelf.${declined}`,
       phone: people.phone(loan),
@@ -455,7 +458,8 @@ export function useLoanSheets() {
     }
   };
 
-  const confirmDue = async (date: Date) => {
+  /** `date` null: lend with no due date, or remove it (DECISIONS #12a). */
+  const confirmDue = async (date: Date | null) => {
     if (!due) return;
     const { loan, mode, others } = due;
     const name = people.name(loan);
@@ -468,15 +472,19 @@ export function useLoanSheets() {
         if (note && me?.name && !me.pickupNote?.trim()) {
           await api.completeProfile({ name: me.name, pickupNote: note }).catch(() => undefined);
         }
-        await api.respondToRequest({ loanId: loan.id, accept: true, dueDate: dueDateParam(date) });
+        await api.respondToRequest({ loanId: loan.id, accept: true, ...dueDateFields(date) });
         askAfterSuccess.current = () =>
           void askForPushInContext('accept', { name, title: loan.title });
         setSuccess(acceptedSheet(loan, date, others, note));
       } else {
-        await api.updateDueDate({ loanId: loan.id, dueDate: dueDateParam(date) });
+        await api.updateDueDate({ loanId: loan.id, ...dueDateFields(date) });
         setSuccess({
-          title: `Due date moved to ${formatShortDate(date)}`,
-          description: `“${loan.title}” is now due back ${formatShortDate(date)}.`,
+          title: date
+            ? `Due date ${loan.dueDate ? 'moved' : 'set'} to ${formatShortDate(date)}`
+            : 'Due date removed',
+          description: date
+            ? `“${loan.title}” is now due back ${formatShortDate(date)}.`
+            : `No due date for “${loan.title}”. ${NO_DUE_DATE_HINT}.`,
           phone,
           message: dueChangedMessage({
             borrowerName: people.greetName(loan),
@@ -496,7 +504,7 @@ export function useLoanSheets() {
         const fresh = await getDoc(doc(db, COLLECTIONS.loans, loan.id)).catch(() => null);
         const data = fresh?.data() as Loan | undefined;
         if (acceptAlreadyDone(data)) {
-          setSuccess(acceptedSheet(loan, data?.dueDate?.toDate() ?? date, others));
+          setSuccess(acceptedSheet(loan, data ? (data.dueDate?.toDate() ?? null) : date, others));
           return;
         }
       }
@@ -550,7 +558,11 @@ export function useLoanSheets() {
         onOpenChange={(o) => !o && setDue(null)}
         mode={due?.mode ?? 'accept'}
         title={
-          due?.mode === 'change' ? 'Change due date' : `Lend to ${due ? people.name(due.loan) : ''}`
+          due?.mode === 'change'
+            ? due.loan.dueDate
+              ? 'Change due date'
+              : 'Set a due date'
+            : `Lend to ${due ? people.name(due.loan) : ''}`
         }
         description={due ? `When should “${due.loan.title}” come back?` : undefined}
         warning={
@@ -564,6 +576,7 @@ export function useLoanSheets() {
             ? 'Save due date'
             : `Lend to ${due ? first(people.name(due.loan)) : ''}`
         }
+        removeLabel="Remove due date"
         onConfirm={confirmDue}
       >
         {due?.mode === 'accept' && !me?.pickupNote?.trim() && !pickupDismissed ? (

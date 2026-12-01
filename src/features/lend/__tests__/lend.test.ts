@@ -5,8 +5,10 @@ import {
   dueDateToIso,
   isSameDay,
   isSelectableDueDate,
+  lendDueFields,
   matchPreset,
   maxDueDate,
+  NO_DUE_DATE_CHIP,
   monthGrid,
   presetDate,
   relativeDueLabel,
@@ -58,6 +60,23 @@ describe('due date presets', () => {
     expect(relativeDueLabel(day(2026, 11, 28), NOW)).toBe('in 1 week');
     expect(relativeDueLabel(day(2026, 12, 12), NOW)).toBe('in 3 weeks');
     expect(relativeDueLabel(day(2026, 12, 1), NOW)).toBe('in 10 days');
+  });
+});
+
+describe('no due date (DECISIONS #12a)', () => {
+  it('is its own chip, after the date presets', () => {
+    expect(NO_DUE_DATE_CHIP).toEqual({ id: 'none', label: 'No due date' });
+    expect(matchPreset(null, NOW)).toBe('none');
+    expect(matchPreset(presetDate('1w', NOW), NOW)).toBe('1w');
+  });
+
+  it('the default stays 3 weeks', () => {
+    expect(matchPreset(defaultDueDate(NOW), NOW)).toBe('3w');
+  });
+
+  it('sends noDueDate instead of a date', () => {
+    expect(lendDueFields(null)).toEqual({ noDueDate: true });
+    expect(lendDueFields(day(2026, 12, 12))).toEqual({ dueDate: dueDateToIso(day(2026, 12, 12)) });
   });
 });
 
@@ -129,8 +148,9 @@ describe('lentMessage', () => {
     ).toBe(
       "Hi Ravi! Here's “Dune”, enjoy! Could you get it back to me by 12 Dec? I've noted it on LendShelf."
     );
-    expect(lentMessage({ borrowerName: 'Gita', title: 'Dune', dueDate: null })).toContain(
-      "Here's “Dune”"
+    // No due date (DECISIONS #12a).
+    expect(lentMessage({ borrowerName: 'Gita', title: 'Dune', dueDate: null })).toBe(
+      "Hi Gita! Here's “Dune”, enjoy! Keep it as long as you like. I've noted it on LendShelf."
     );
     // Someone who isn't on the app is greeted without the name typed in (R21).
     expect(lentMessage({ borrowerName: null, title: 'Dune', dueDate: null })).toMatch(

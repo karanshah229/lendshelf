@@ -150,6 +150,24 @@ export function resolveDueDate(iso: string | null | undefined, now: Date): Date 
   return d;
 }
 
+/**
+ * Due date for a loan, or `null` for "no due date" (keep it as long as you like, DECISIONS #12a).
+ * Only an explicit `noDueDate: true` gives `null`: a missing or null `dueDate` still means
+ * `now + 21 days`, so older app versions keep their behaviour.
+ */
+export function loanDueDate(
+  input: { dueDate?: string | null; noDueDate?: boolean | null },
+  now: Date,
+): Date | null {
+  if (input.noDueDate === true) {
+    if (input.dueDate) {
+      throw new HttpsError("invalid-argument", "Send either a due date or noDueDate, not both.");
+    }
+    return null;
+  }
+  return resolveDueDate(input.dueDate, now);
+}
+
 /** A request older than 7 days has expired. */
 export function isRequestExpired(requestedAt: Date, now: Date): boolean {
   return now.getTime() - requestedAt.getTime() >= REQUEST_TTL_DAYS * DAY_MS;
@@ -163,12 +181,14 @@ export type ReminderKind = "dueSoon" | "overdue";
 
 /**
  * Which reminder (if any) the daily job sends for an active loan, by calendar day in India time,
+ * or none for a loan with no due date (DECISIONS #12a),
  * so the answer doesn't depend on the hour the job runs (QA two-phone run: a later run skipped the
  * first "Overdue").
  * - `dueSoon`: the day before the due date (sent once).
  * - `overdue`: the day after the due date, then every 7 days.
  */
-export function reminderKind(dueDate: Date, now: Date): ReminderKind | null {
+export function reminderKind(dueDate: Date | null, now: Date): ReminderKind | null {
+  if (!dueDate) return null;
   const days = daysUntil(dueDate, now);
   if (days === 1) return "dueSoon";
   if (days <= -1) return (-days - 1) % 7 === 0 ? "overdue" : null;

@@ -57,9 +57,10 @@ export async function runDailyMaintenance(deps: Deps): Promise<MaintenanceResult
   const active = await db.collection(COL.loans).where("status", "==", "active").get();
   for (const d of active.docs) {
     const loan = d.data() as LoanDoc;
-    if (!loan.dueDate) continue;
-    const due = loan.dueDate.toDate();
+    // A loan with no due date ("keep it as long as you like") never gets due-soon or overdue.
+    const due = loan.dueDate?.toDate() ?? null;
     const kind = reminderKind(due, now);
+    if (!due || !kind) continue;
     if (kind === "dueSoon") {
       dueSoon++;
       if (loan.borrowerUid) {

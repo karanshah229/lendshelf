@@ -154,7 +154,9 @@ export function loanView({
   const role: LoanRole = loan.ownerId === uid ? 'owner' : 'borrower';
   const phase = loanPhase(loan, now);
   const name = first(other);
-  const due = loan.dueDate ? dueLabel(loan.dueDate, now) : null;
+  // An open loan without a date says so ("no due date", DECISIONS #12a).
+  const open = loan.status === 'active' || loan.status === 'returnPending';
+  const due = loan.dueDate ? dueLabel(loan.dueDate, now) : open ? dueLabel(null) : null;
   const wa = <T extends LoanAction>(a: T): T | null => (otherHasPhone ? a : null);
   const list = (...a: (LoanAction | null | false)[]) => a.filter((x): x is LoanAction => !!x);
 
@@ -330,7 +332,7 @@ export function loanView({
             tone: phase === 'overdue' ? 'danger' : 'warning',
           },
           primary: otherHasPhone ? 'message' : 'markReturned',
-          secondary: list(otherHasPhone && 'markReturned', wa('askMoreTime')),
+          secondary: list(otherHasPhone && 'markReturned', !!loan.dueDate && wa('askMoreTime')),
           tertiary: [],
         };
       }
@@ -349,7 +351,7 @@ export function loanView({
                 tone: phase === 'dueSoon' ? 'warning' : 'info',
               },
         primary: 'markReturned',
-        secondary: list(wa('askMoreTime')),
+        secondary: list(!!loan.dueDate && wa('askMoreTime')),
         tertiary: [],
       };
     }
@@ -493,10 +495,15 @@ export function loanTimeline(loan: Loan, uid: string, other: string): TimelineEn
       at: started,
     });
   }
-  if (dueMoved && loan.dueDate) {
+  if (dueMoved) {
+    // DECISIONS #12a: a date can be removed, or set on a loan that started without one.
     out.push({
       key: 'dueMoved',
-      label: `Due date moved to ${formatShortDate(loan.dueDate)}`,
+      label: !loan.dueDate
+        ? 'Due date removed'
+        : loan.firstDueDate
+          ? `Due date moved to ${formatShortDate(loan.dueDate)}`
+          : `Due date set to ${formatShortDate(loan.dueDate)}`,
       at: dueMoved,
     });
   }

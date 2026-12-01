@@ -59,7 +59,12 @@ describe('loanView: owner', () => {
     // "Change" is on the due row, so the banner doesn't repeat it; Not collected is window-only.
     expect(v.tertiary).toEqual([]);
     const overdue = asOwner(
-      loan({ status: 'active', dueDate: ts(day(-3)), requestedAt: ts(day(-30)), startedAt: ts(day(-24)) })
+      loan({
+        status: 'active',
+        dueDate: ts(day(-3)),
+        requestedAt: ts(day(-30)),
+        startedAt: ts(day(-24)),
+      })
     );
     expect(overdue.tertiary).not.toContain('notCollected');
   });
@@ -320,7 +325,10 @@ describe('QA fixes', () => {
     expect(asBor(l, { otherHasPhone: false }).primary).toBe('markReturned');
     // Overdue keeps the words.
     const late = asBor({ ...l, dueDate: ts(day(-2)) });
-    expect(late.banner).toMatchObject({ tone: 'danger', detail: '2 days overdue · was due 19 Nov' });
+    expect(late.banner).toMatchObject({
+      tone: 'danger',
+      detail: '2 days overdue · was due 19 Nov',
+    });
     expect(loanTimeline(l, 'me', 'Ravi Menon').map((e) => e.label)).toEqual([
       'You asked',
       'Accepted (due 26 Nov)',
@@ -386,5 +394,37 @@ describe('QA fixes', () => {
     });
     expect(v.banner.title).toBe('Tara left LendShelf');
     expect(v.secondary).toContain('gotItBack');
+  });
+});
+
+describe('no due date (DECISIONS #12a)', () => {
+  const started = { status: 'active' as const, startedAt: ts(day(-10)), dueDate: null };
+
+  it('is never due soon or overdue; both sides see "no due date"', () => {
+    expect(loanPhase(loan(started), NOW)).toBe('reading');
+    expect(asOwner(loan(started)).banner).toMatchObject({
+      title: 'With Asha',
+      detail: 'No due date',
+    });
+    expect(asBor(asBorrower(started)).banner.detail).toBe('From Ravi · no due date');
+  });
+
+  it('the borrower has nothing to ask more time for; the owner can still nudge', () => {
+    const v = asBor(asBorrower(started));
+    expect([v.primary, v.secondary]).toEqual(['markReturned', []]);
+    expect(asOwner(loan(started)).secondary).toEqual(['gotItBack', 'nudge']);
+  });
+
+  it('timeline: date set later, removed, or moved', () => {
+    const labels = (l: Loan) => loanTimeline(l, 'me', 'Asha').map((e) => e.label);
+    const set = loan({ ...started, dueDate: ts(day(14)), dueChangedAt: ts(day(-1)) });
+    expect(labels(set)).toEqual(['Lent to Asha', 'Due date set to 5 Dec']);
+    const removed = loan({
+      ...started,
+      dueDate: null,
+      firstDueDate: ts(day(4)),
+      dueChangedAt: ts(day(-1)),
+    });
+    expect(labels(removed)).toEqual(['Lent to Asha (due 25 Nov)', 'Due date removed']);
   });
 });

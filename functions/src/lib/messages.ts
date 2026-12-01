@@ -16,15 +16,19 @@ function declineBody(ownerName: string, title: string, reason: DeclineReason | n
   }
 }
 
+/** "Due back 12 Dec." or, for a loan with no due date, "Keep it as long as you like." */
+const dueLine = (due: Date | null): string =>
+  due ? `Due back ${shortDate(due)}.` : "Keep it as long as you like.";
+
 export const msg = {
   loanRequested: (borrowerName: string, title: string, loanId: string): PushMessage => ({
     title: "Borrow request",
     body: `${borrowerName} would like to borrow ${title}.`,
     data: { type: "loanRequested", loanId },
   }),
-  requestAccepted: (ownerName: string, title: string, loanId: string, due: Date): PushMessage => ({
+  requestAccepted: (ownerName: string, title: string, loanId: string, due: Date | null): PushMessage => ({
     title: "Request accepted",
-    body: `${ownerName} is lending you ${title}. Due back ${shortDate(due)}.`,
+    body: `${ownerName} is lending you ${title}. ${dueLine(due)}`,
     data: { type: "requestAccepted", loanId },
   }),
   /** Text depends on the reason; `data.reason` is set when there is one. */
@@ -33,9 +37,9 @@ export const msg = {
     body: declineBody(ownerName, title, reason ?? null),
     data: reason ? { type: "requestDeclined", loanId, reason } : { type: "requestDeclined", loanId },
   }),
-  lentToYou: (ownerName: string, title: string, loanId: string, due: Date): PushMessage => ({
+  lentToYou: (ownerName: string, title: string, loanId: string, due: Date | null): PushMessage => ({
     title: "Book lent to you",
-    body: `${ownerName} lent you ${title}. Due back ${shortDate(due)}.`,
+    body: `${ownerName} lent you ${title}. ${dueLine(due)}`,
     data: { type: "lentToYou", loanId },
   }),
   markedReturned: (borrowerName: string, title: string, loanId: string): PushMessage => ({
@@ -99,11 +103,19 @@ export const msg = {
     body: `${ownerName} hasn't got ${title} back yet.`,
     data: { type: "notBackYet", loanId },
   }),
-  dueChanged: (ownerName: string, title: string, loanId: string, due: Date): PushMessage => ({
-    title: "Due date changed",
-    body: `${ownerName} changed the due date for ${title} to ${shortDate(due)}.`,
-    data: { type: "dueChanged", loanId },
-  }),
+  /** `due` null: the owner removed the due date. */
+  dueChanged: (ownerName: string, title: string, loanId: string, due: Date | null): PushMessage =>
+    due
+      ? {
+          title: "Due date changed",
+          body: `${ownerName} changed the due date for ${title} to ${shortDate(due)}.`,
+          data: { type: "dueChanged", loanId },
+        }
+      : {
+          title: "Due date removed",
+          body: `${ownerName} removed the due date for ${title}. Keep it as long as you like.`,
+          data: { type: "dueChanged", loanId },
+        },
   /** To the borrower when the owner deletes their account while the borrower has the book. */
   ownerLeft: (ownerName: string, title: string, loanId: string): PushMessage => ({
     title: `${ownerName} left LendShelf`,

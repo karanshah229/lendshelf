@@ -83,6 +83,8 @@ Re-run on 2026-12-01 after the Lend screen Got it back (G13): `npm test` 48 suit
 
 Re-run on 2026-12-01 on feat/batch-1 (Home redesign plus the viewer Edition card, Nudge, Lend screen Got it back and the wishlist prompt on add): `npm test` 49 suites, 482 tests; typecheck and lint exit 0.
 
+Re-run on 2026-12-02 on feat/no-due-date (lend with no due date, DECISIONS #12a, on top of feat/ux-pages): `npm test` 53 suites, 526 tests; backend unit 103, rules 53, integration 47; typecheck and lint exit 0 in the app and `functions/`.
+
 Maestro, 2026-11-28, Pixel 6a (Android 17), Maestro CLI 2.12.1, release APK against `lendshelf-dev`: the full `npm run e2e` run took 82 minutes (13 flows, 81 min, plus signing Ravi back in). 12 flows passed. Reviews failed only because it expected Meera to have no reviews of Atomic Habits, and dev has one of hers. The check was fixed and Reviews passed when run again on its own. Longest flows: Loans - lend and return 13m 44s, Loans - requests 12m 37s, Loans - competing requests 12m 24s.
 
 ## Test inventory
@@ -113,14 +115,14 @@ Counts are tests per file as reported by the runners (Jest and Vitest JSON outpu
 | [first-run.test.ts](../../src/features/first-run/__tests__/first-run.test.ts) | 15 | The three new-user cases, result copy, setup card, empty states, Me contacts row | F1 |
 | [home.test.ts](../../src/features/home/__tests__/home.test.ts) | 9 | Home Needs-you slice (1 card), the summary line under it, status text, setup card | F1, F5, F6 |
 | [invite-text.test.ts](../../src/features/invite/__tests__/invite-text.test.ts) | 5 | Invite message | F1, F13 |
-| [lend.test.ts](../../src/features/lend/__tests__/lend.test.ts) | 12 | Lend due presets, calendar, borrower options, lent message | F7 |
+| [lend.test.ts](../../src/features/lend/__tests__/lend.test.ts) | 15 | Lend due presets and the No due date chip, calendar, borrower options, lent message | F7 |
 | [lent-out.test.ts](../../src/features/lend/__tests__/lent-out.test.ts) | 4 | Lend screen copy for a copy that is out ("Already with `<name>`", says it's back, loading) | F7 |
 | [filter.test.ts](../../src/features/library/__tests__/filter.test.ts) | 6 | My books filters, counts, owner status | F9 |
 | [buckets.test.ts](../../src/features/loans/__tests__/buckets.test.ts) | 16 | Loans ledger, history filter, row lines, expiry labels | F3 to F7 |
 | [history.test.ts](../../src/features/loans/__tests__/history.test.ts) | 5 | Loan history chip counts, search by title or person, month groups | F3 to F7 |
-| [due-dates.test.ts](../../src/features/loans/__tests__/due-dates.test.ts) | 15 | Accept and extend chips, clamping, hints | F4, F5 |
-| [loan-view.test.ts](../../src/features/loans/__tests__/loan-view.test.ts) | 29 | Loan phases, owner and borrower banners and actions, timeline, QA fixes | F3 to F7, F15 |
-| [messages.test.ts](../../src/features/loans/__tests__/messages.test.ts) | 4 | WhatsApp loan texts, copy picker | F4 to F7 |
+| [due-dates.test.ts](../../src/features/loans/__tests__/due-dates.test.ts) | 19 | Accept and extend chips, No due date / Remove due date choices and wire fields, clamping, hints | F4, F5 |
+| [loan-view.test.ts](../../src/features/loans/__tests__/loan-view.test.ts) | 32 | Loan phases, owner and borrower banners and actions, timeline (incl. due date set or removed), loans with no due date, QA fixes | F3 to F7, F15 |
+| [messages.test.ts](../../src/features/loans/__tests__/messages.test.ts) | 5 | WhatsApp loan texts (incl. no due date), copy picker | F4 to F7 |
 | [needs-you.test.ts](../../src/features/loans/__tests__/needs-you.test.ts) | 15 | Pick-up window, Needs-you cards, order, expiry | F4 to F6 |
 | [requests.test.ts](../../src/features/loans/__tests__/requests.test.ts) | 19 | Decline reasons, back around, competing requests, R14, retries | F3, F4, F7 |
 | [stale.test.ts](../../src/features/loans/__tests__/stale.test.ts) | 6 | Stale actions | F4, F5 |
@@ -151,7 +153,7 @@ Counts are tests per file as reported by the runners (Jest and Vitest JSON outpu
 | [books.test.ts](../../functions/test/unit/books.test.ts) | 32 | Catalogue parsers, Open Library and Google Books fetchers, `resolveBook`, ISBN belongs to the work, timeouts | F8 |
 | [helpers.test.ts](../../functions/test/unit/helpers.test.ts) | 24 | Phone normalising, ISBN, `sharedWithContacts`, document ids | F1, F8, F9 |
 | [infra.test.ts](../../functions/test/unit/infra.test.ts) | 5 | Rolling quota window, tracked bulk writer | F13, F15 |
-| [loans.test.ts](../../functions/test/unit/loans.test.ts) | 18 | Loan state machine, actors, due dates, expiry, reminder days, push texts | F3 to F6 |
+| [loans.test.ts](../../functions/test/unit/loans.test.ts) | 22 | Loan state machine, actors, due dates (incl. `noDueDate` vs a missing date), expiry, reminder days (none without a date), push texts | F3 to F6 |
 | [push.test.ts](../../functions/test/unit/push.test.ts) | 17 | Push building, sender, Expo transport, texts, token list | F12 |
 
 ### Backend rules (Vitest + emulator), 46 tests
@@ -169,8 +171,8 @@ Counts are tests per file as reported by the runners (Jest and Vitest JSON outpu
 | [contacts-books-shelves.test.ts](../../functions/test/integration/contacts-books-shelves.test.ts) | 10 | `syncContacts` (matching, removal, shrink guard, input), `resolveBook` via the ISBN index, `setShelfVisibility`, `deleteShelf` | F1, F8, F9, F13 |
 | [delete-account.test.ts](../../functions/test/integration/delete-account.test.ts) | 1 | Full `deleteAccount`: `ownerLeft`, `borrowerLeftAt`, one push, everything removed | F15 |
 | [devices-quota.test.ts](../../functions/test/integration/devices-quota.test.ts) | 5 | Push token register, move between accounts, 20 newest, unregister; `syncContacts` 20-per-day quota | F12, F13 |
-| [loans.test.ts](../../functions/test/integration/loans.test.ts) | 19 | Request → accept → returned → confirm; decline, cancel, expiry on accept; `requestLoan` guards; `recordLoan`; pushes only to people who saved the owner; decline reasons and back-watches; not collected; not back yet and `returnEvents`; due-date push | F3 to F7, F11 |
-| [triggers-maintenance.test.ts](../../functions/test/integration/triggers-maintenance.test.ts) | 5 | Wishlist push on share (and not for hidden or private copies), `dailyMaintenance` expiry and reminders, requests cancelled when a copy is deleted, late delete trigger | F3, F6, F9, F11 |
+| [loans.test.ts](../../functions/test/integration/loans.test.ts) | 21 | Request → accept → returned → confirm; decline, cancel, expiry on accept; `requestLoan` guards; `recordLoan`; pushes only to people who saved the owner; decline reasons and back-watches; not collected; not back yet and `returnEvents`; due-date push; no due date on lend and accept, then set and removed | F3 to F7, F11 |
+| [triggers-maintenance.test.ts](../../functions/test/integration/triggers-maintenance.test.ts) | 5 | Wishlist push on share (and not for hidden or private copies), `dailyMaintenance` expiry and reminders (none for loans with no due date), requests cancelled when a copy is deleted, late delete trigger | F3, F6, F9, F11 |
 
 ## Flow to test map
 
@@ -180,11 +182,11 @@ Manual scenario IDs: **S0 to S19** are the two-phone scenarios in [MULTI-DEVICE-
 |---|---|---|---|---|---|---|
 | F1 Sign in and set up | first-run (15), session (8), contacts store (8), phone (25), errors (5), home (8), invite-text (5) | helpers (phone) | account (5), contacts-books-shelves (syncContacts part) | users, profiles | S0, S15; V-C10; A- coverage "E1 sign-up", "E2 / E2a", "Contacts denied" (Pixel), sign-in speed | sign-out-and-in, new-user-and-delete-account |
 | F2 Find a book | feed-and-book (12), browse-list (14), whatsapp (11), circle-copies (5), catalogue (5), search (11), search-books (10), copy-actions (11), small-helpers (16), status-text (3), short-names (7) | none | none | client list queries, items, shelves, works | S0, S8, S14; V-C8, V-C9, V-C13; A- "E3 search / who has it", Pixel fix 6 (hidden copy) | find-a-book, lists-and-history, account-switch |
-| F3 Ask to borrow | requests (19), copy-actions (11), whatsapp (11), messages (4), buckets (16), errors (5) | loans (state machine, actors) | loans (happy path, guards, cancel) | loans backend-only | S1, S4, S18; V-B4 (receipt); A- "E4 ask → accept", "Cancel request" (Pixel fix 2) | loans-requests, loans-competing |
-| F4 Answer a request | requests (19), needs-you (15), stale (6), due-dates (15), loan-view (29), pressable-label (10) | loans (push texts) | loans (decline reasons, competing requests, expiry on accept) | loans backend-only, watches | S1, S2, S3, S4; V-C2, V-C4, V-B3, V-B7, V-B15; A- "E5 accept", "E5 decline", Pixel fix 5 (keyboard) | loans-requests, loans-competing |
-| F5 Pick up, return and confirm | loan-view (29), needs-you (15), buckets (16), history (5), due-dates (15), dates (14) | loans (transitions, due dates) | loans (happy path, not collected, not back yet, due-date push) | loans backend-only | S1, S5, S6, S7, S14; V-C5, V-B1, V-B9, V-B10, V-B11; A- "E6", "Not collected", "Due-date change", Pixel fixes 7 and 8, time-based "End of the 48 h pick-up window" | loans-requests, loans-return, loans-competing, lists-and-history (Loan history) |
-| F6 Overdue and nudges | needs-you (15), home (8), dates (14), whatsapp (11), messages (4) | loans (expiry and reminders, due-soon wording) | triggers-maintenance (daily job), loans (reminders resume after Not back yet) | none | S17; A- time-based run (expiry, due tomorrow, overdue, weekly, Nudge) | long-confirm-label (a loan due today only) |
-| F7 Lend in person | lend (12), messages (4), requests (lend warning), phone (25) | helpers (phone) | loans (recordLoan to non-app and app users, privacy of pushes) | loans backend-only | S10, S12; A- "E7", re-check F (onApp) | loans-return, new-user-and-delete-account |
+| F3 Ask to borrow | requests (19), copy-actions (11), whatsapp (11), messages (5), buckets (16), errors (5) | loans (state machine, actors) | loans (happy path, guards, cancel) | loans backend-only | S1, S4, S18; V-B4 (receipt); A- "E4 ask → accept", "Cancel request" (Pixel fix 2) | loans-requests, loans-competing |
+| F4 Answer a request | requests (19), needs-you (15), stale (6), due-dates (19), loan-view (32), pressable-label (10) | loans (push texts) | loans (decline reasons, competing requests, expiry on accept) | loans backend-only, watches | S1, S2, S3, S4; V-C2, V-C4, V-B3, V-B7, V-B15; A- "E5 accept", "E5 decline", Pixel fix 5 (keyboard) | loans-requests, loans-competing |
+| F5 Pick up, return and confirm | loan-view (32), needs-you (15), buckets (16), history (5), due-dates (19), dates (14) | loans (transitions, due dates) | loans (happy path, not collected, not back yet, due-date push) | loans backend-only | S1, S5, S6, S7, S14; V-C5, V-B1, V-B9, V-B10, V-B11; A- "E6", "Not collected", "Due-date change", Pixel fixes 7 and 8, time-based "End of the 48 h pick-up window" | loans-requests, loans-return, loans-competing, lists-and-history (Loan history) |
+| F6 Overdue and nudges | needs-you (15), home (8), dates (14), whatsapp (11), messages (5) | loans (expiry and reminders, due-soon wording) | triggers-maintenance (daily job), loans (reminders resume after Not back yet) | none | S17; A- time-based run (expiry, due tomorrow, overdue, weekly, Nudge) | long-confirm-label (a loan due today only) |
+| F7 Lend in person | lend (15), messages (5), requests (lend warning), phone (25) | helpers (phone) | loans (recordLoan to non-app and app users, privacy of pushes) | loans backend-only | S10, S12; A- "E7", re-check F (onApp) | loans-return, new-user-and-delete-account |
 | F8 Add books | add-helpers (8), isbn (8), leave (5), save (6), scan-queue (7), search-books (10), feed-and-book (manual match) | books (32), helpers (ISBN) | contacts-books-shelves (resolveBook) | items create and batch sizes, cover URLs, custom works, storage covers | V-C13, V-B17; A- "E8 add", "E8 scanner", "Cover upload", Pixel fix 3 (Back), Pixel "Camera → live scanner" | library (no camera; the Remove from your wishlist prompt) |
 | F9 Manage my library | filter (6), shelves logic (6), pending-requests (10), copy-actions (11), feed-and-book (Main shelf) | helpers (sharedWithContacts) | contacts-books-shelves (shelves), triggers-maintenance (copy deleted) | shelves, items (sharedWithContacts, delete while lent) | S8, S9 (and re-check E); V-C1, V-C12; A- "E9 shelves, private collection, hide with request" | library, loans-requests |
 | F10 Reviews | small-helpers (review logic) | none | loans (review prompt push only) | reviews | S13; V-B8; A- "E10 reviews" | reviews, loans-return |

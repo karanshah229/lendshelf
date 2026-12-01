@@ -1,4 +1,10 @@
-import { CalendarDays, CircleAlert, Minus, Plus } from 'lucide-react-native';
+import {
+  CalendarDays,
+  CircleAlert,
+  Infinity as InfinityIcon,
+  Minus,
+  Plus,
+} from 'lucide-react-native';
 import { useMemo, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
@@ -14,10 +20,10 @@ import {
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import {
-  acceptChips,
   clampDueDate,
   defaultDueDate,
-  extendChips,
+  dueSheetChoices,
+  NO_DUE_DATE_HINT,
   relativeDueHint,
   sameDay,
   shiftDueDate,
@@ -41,15 +47,18 @@ export interface DueDateDialogProps {
   /** Current due date (change mode). */
   currentDue?: TimestampLike | null;
   confirmLabel: string;
-  /** Resolve to close; throw to keep the dialog open. */
-  onConfirm(date: Date): Promise<void>;
+  /** Change mode, when "Remove due date" is picked. Defaults to `confirmLabel`. */
+  removeLabel?: string;
+  /** Resolve to close; throw to keep the dialog open. `null`: no due date (DECISIONS #12a). */
+  onConfirm(date: Date | null): Promise<void>;
   /** Extra inputs under the warning, e.g. the pickup-note prompt on accept (E5 step 2). */
   children?: ReactNode;
 }
 
 /**
  * Due-date picker without a native date picker: quick chips plus a ±1 day stepper, limited
- * to today … +1 year like the backend. Remount (via `key`) to reset the selection.
+ * to today … +1 year like the backend, and "No due date" / "Remove due date" (DECISIONS #12a).
+ * Remount (via `key`) to reset the selection.
  */
 export function DueDateDialog(props: DueDateDialogProps) {
   return (
@@ -67,23 +76,25 @@ function DueDateBody({
   warning,
   currentDue,
   confirmLabel,
+  removeLabel,
   onConfirm,
   children,
 }: DueDateDialogProps) {
   const now = useMemo(() => new Date(), []);
   const chips = useMemo(
-    () => (mode === 'accept' ? acceptChips(now) : extendChips(currentDue ?? null, now)),
+    () => dueSheetChoices(mode, currentDue ?? null, now),
     [mode, currentDue, now]
   );
-  const [date, setDate] = useState<Date>(() =>
-    mode === 'accept'
+  // Accept, or setting a date on a loan without one: 3 weeks. Changing a date: the first chip.
+  const [date, setDate] = useState<Date | null>(() =>
+    mode === 'accept' || !currentDue
       ? defaultDueDate(now)
-      : (chips[0]?.date ?? clampDueDate(currentDue?.toDate() ?? addDays(now, 7), now))
+      : (chips[0]?.date ?? clampDueDate(currentDue.toDate() ?? addDays(now, 7), now))
   );
   const [busy, setBusy] = useState(false);
   const today = startOfDay(now);
-  const atMin = sameDay(date, today) || date < today;
-  const atMax = sameDay(date, shiftDueDate(today, 400, now));
+  const atMin = !date || sameDay(date, today) || date < today;
+  const atMax = !date || sameDay(date, shiftDueDate(today, 400, now));
 
   const busyLabel = mode === 'accept' ? 'Lending…' : 'Saving…';
 
@@ -123,7 +134,7 @@ function DueDateBody({
           their hitSlop lands inside it (on Android a touch outside the parent never arrives). */}
       <View className="-my-2 flex-row flex-wrap gap-2 py-2">
         {chips.map((c) => {
-          const selected = sameDay(c.date, date);
+          const selected = c.date && date ? sameDay(c.date, date) : c.date === date;
           return (
             <Pressable
               key={c.key}
@@ -152,43 +163,58 @@ function DueDateBody({
         })}
       </View>
 
-      <View className="flex-row items-center gap-3 rounded-lg border border-border bg-muted/40 p-3">
-        <Button
-          variant="outline"
-          size="icon"
-          className="rounded-full"
-          onPress={() => setDate((d) => shiftDueDate(d, -1, now))}
-          disabled={atMin || busy}
-          accessibilityLabel="One day earlier"
-        >
-          <Icon as={Minus} size={16} />
-        </Button>
-        {/* Read out the new date after each ±1 day step (F8). */}
+      {date ? (
+        <View className="flex-row items-center gap-3 rounded-lg border border-border bg-muted/40 p-3">
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-full"
+            onPress={() => setDate((d) => d && shiftDueDate(d, -1, now))}
+            disabled={atMin || busy}
+            accessibilityLabel="One day earlier"
+          >
+            <Icon as={Minus} size={16} />
+          </Button>
+          {/* Read out the new date after each ±1 day step (F8). */}
+          <View
+            className="flex-1 items-center gap-0.5"
+            accessible
+            accessibilityLabel={`Due ${formatLongDate(date)}, ${WEEKDAYS[date.getDay()]}, ${relativeDueHint(date, now)}`}
+            accessibilityLiveRegion="polite"
+          >
+            <View className="flex-row items-center gap-1.5">
+              <Icon as={CalendarDays} size={14} className="text-muted-foreground" />
+              <Text className="text-xs text-muted-foreground">
+                {WEEKDAYS[date.getDay()]} · {relativeDueHint(date, now)}
+              </Text>
+            </View>
+            <Text className="text-lg font-semibold">{formatLongDate(date)}</Text>
+          </View>
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-full"
+            onPress={() => setDate((d) => d && shiftDueDate(d, 1, now))}
+            disabled={atMax || busy}
+            accessibilityLabel="One day later"
+          >
+            <Icon as={Plus} size={16} />
+          </Button>
+        </View>
+      ) : (
         <View
-          className="flex-1 items-center gap-0.5"
+          className="min-h-[4.25rem] items-center justify-center gap-0.5 rounded-lg border border-border bg-muted/40 p-3"
           accessible
-          accessibilityLabel={`Due ${formatLongDate(date)}, ${WEEKDAYS[date.getDay()]}, ${relativeDueHint(date, now)}`}
+          accessibilityLabel={`No due date. ${NO_DUE_DATE_HINT}.`}
           accessibilityLiveRegion="polite"
         >
           <View className="flex-row items-center gap-1.5">
-            <Icon as={CalendarDays} size={14} className="text-muted-foreground" />
-            <Text className="text-xs text-muted-foreground">
-              {WEEKDAYS[date.getDay()]} · {relativeDueHint(date, now)}
-            </Text>
+            <Icon as={InfinityIcon} size={14} className="text-muted-foreground" />
+            <Text className="text-xs text-muted-foreground">{NO_DUE_DATE_HINT}</Text>
           </View>
-          <Text className="text-lg font-semibold">{formatLongDate(date)}</Text>
+          <Text className="text-lg font-semibold">No due date</Text>
         </View>
-        <Button
-          variant="outline"
-          size="icon"
-          className="rounded-full"
-          onPress={() => setDate((d) => shiftDueDate(d, 1, now))}
-          disabled={atMax || busy}
-          accessibilityLabel="One day later"
-        >
-          <Icon as={Plus} size={16} />
-        </Button>
-      </View>
+      )}
 
       <DialogFooter>
         <Button variant="outline" onPress={() => onOpenChange(false)} disabled={busy}>
@@ -196,7 +222,13 @@ function DueDateBody({
         </Button>
         <Button onPress={confirm} disabled={busy}>
           {busy ? <ActivityIndicator size="small" /> : null}
-          <Text>{busy ? busyLabel : confirmLabel}</Text>
+          <Text>
+            {busy
+              ? busyLabel
+              : !date && mode === 'change'
+                ? (removeLabel ?? confirmLabel)
+                : confirmLabel}
+          </Text>
         </Button>
       </DialogFooter>
     </DialogContent>

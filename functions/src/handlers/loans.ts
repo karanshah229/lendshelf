@@ -4,7 +4,7 @@ import * as logger from "firebase-functions/logger";
 import { z } from "zod";
 import { ts, type Caller, type Deps } from "../lib/context.js";
 import { denied, HttpsError, notFound, parseInput, precondition } from "../lib/errors.js";
-import { assertActor, isRequestExpired, nextStatus, resolveDueDate } from "../lib/loans.js";
+import { assertActor, isRequestExpired, loanDueDate, nextStatus } from "../lib/loans.js";
 import { msg } from "../lib/messages.js";
 import { normalisePhone } from "../lib/phone.js";
 import type { PushMessage } from "../lib/push.js";
@@ -32,6 +32,8 @@ export const respondToRequestSchema = z.object({
   loanId: id,
   accept: z.boolean(),
   dueDate: isoDate.nullable().optional(),
+  /** Accept only: `true` lends with no due date (`dueDate` must then be absent). */
+  noDueDate: z.boolean().nullable().optional(),
   /** Decline only; ignored when accepting. */
   reason: z.enum(["readingIt", "notLending", "lentToSomeoneElse"]).nullable().optional(),
 });
@@ -48,8 +50,15 @@ export const recordLoanSchema = z.object({
     .pipe(z.string().min(1, "Borrower name is required").max(60, "Borrower name must be at most 60 characters")),
   borrowerPhone: z.string().trim().max(40).nullable().optional(),
   dueDate: isoDate.nullable().optional(),
+  /** `true`: no due date. A missing or null `dueDate` without it still means +21 days. */
+  noDueDate: z.boolean().nullable().optional(),
 });
-export const updateDueDateSchema = z.object({ loanId: id, dueDate: isoDate });
+/** A new `dueDate`, or `noDueDate: true` to remove it; one of the two is required. */
+export const updateDueDateSchema = z
+  .object({ loanId: id, dueDate: isoDate.optional(), noDueDate: z.boolean().optional() })
+  .refine((v) => !!v.dueDate !== (v.noDueDate === true), {
+    message: "Send a due date, or noDueDate: true to remove it.",
+  });
 
 type Push = { uids: string[]; message: PushMessage };
 
@@ -224,7 +233,8 @@ export async function respondToRequest(deps: Deps, caller: Caller, data: unknown
       return { expired: false as const, pushes };
     }
 
-    const due = resolveDueDate(input.dueDate, nowDate);
+    const due = loanDueDate(input, nowDate);
+    const dueTs = due ? ts(due) : null;
     const itemRef = db.collection(COL.items).doc(loan.itemId);
     const [itemSnap, others] = await Promise.all([
       tx.get(itemRef),
@@ -236,11 +246,11 @@ export async function respondToRequest(deps: Deps, caller: Caller, data: unknown
 
     tx.update(ref, {
       status: nextStatus(loan.status, "accept"),
-      dueDate: ts(due),
+      dueDate: dueTs,
       startedAt: now,
       updatedAt: now,
     });
-    tx.update(itemRef, { loanState: "lent", activeLoanId: input.loanId, dueDate: ts(due), updatedAt: now });
+    tx.update(itemRef, { loanState: "lent", activeLoanId: input.loanId, dueDate: dueTs, updatedAt: now });
     pushes.push({ uids: loan.borrowerUid ? [loan.borrowerUid] : [], message: msg.requestAccepted(loan.ownerName, loan.title, input.loanId, due) });
     pushes.push(...declineOthers(tx, db, others, input.loanId, loan.ownerName, now));
     return { expired: false as const, pushes };
@@ -272,7 +282,8 @@ export async function recordLoan(
   const input = parseInput(recordLoanSchema, data);
   const { db } = deps;
   const nowDate = deps.now();
-  const due = resolveDueDate(input.dueDate, nowDate);
+  const due = loanDueDate(input, nowDate);
+  const dueTs = due ? ts(due) : null;
   let borrowerPhone: string | null = null;
   if (input.borrowerPhone) {
     borrowerPhone = normalisePhone(input.borrowerPhone);
@@ -315,7 +326,7 @@ export async function recordLoan(
       coverUrl: item.coverUrl,
       status: "active",
       message: null,
-      dueDate: ts(due),
+      dueDate: dueTs,
       requestedAt: null,
       startedAt: now,
       returnMarkedAt: null,
@@ -323,7 +334,7 @@ export async function recordLoan(
       updatedAt: now,
     };
     tx.create(loanRef, loan);
-    tx.update(itemRef, { loanState: "lent", activeLoanId: loanRef.id, dueDate: ts(due), updatedAt: now });
+    tx.update(itemRef, { loanState: "lent", activeLoanId: loanRef.id, dueDate: dueTs, updatedAt: now });
 
     const out: Push[] = [];
     if (borrowerUid && borrowerHasOwner) {
@@ -470,7 +481,8 @@ export async function updateDueDate(deps: Deps, caller: Caller, data: unknown): 
   const input = parseInput(updateDueDateSchema, data);
   const { db } = deps;
   const nowDate = deps.now();
-  const due = resolveDueDate(input.dueDate, nowDate);
+  const due = loanDueDate(input, nowDate);
+  const dueTs = due ? ts(due) : null;
   const loan = await db.runTransaction(async (tx) => {
     const { ref, loan } = await getLoan(tx, db, input.loanId);
     assertActor(loan, caller.uid, "updateDueDate");
@@ -479,15 +491,16 @@ export async function updateDueDate(deps: Deps, caller: Caller, data: unknown): 
     const itemSnap = await tx.get(itemRef);
     const now = ts(nowDate);
     // firstDueDate keeps the date set at accept/lend for the timeline ("Accepted (due 12 Dec) ·
-    // Due date moved to 19 Dec", D4); only the first change records it.
+    // Due date moved to 19 Dec", D4); only the first change records it. A loan lent with no due
+    // date has none to keep. `dueTs` null removes the due date ("Remove due date").
     tx.update(ref, {
-      dueDate: ts(due),
+      dueDate: dueTs,
       dueChangedAt: now,
       ...(loan.firstDueDate || !loan.dueDate ? {} : { firstDueDate: loan.dueDate }),
       updatedAt: now,
     });
     if (itemSnap.exists && (itemSnap.data() as ItemDoc).activeLoanId === input.loanId) {
-      tx.update(itemRef, { dueDate: ts(due), updatedAt: now });
+      tx.update(itemRef, { dueDate: dueTs, updatedAt: now });
     }
     return loan;
   });

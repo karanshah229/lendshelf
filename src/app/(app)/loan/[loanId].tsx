@@ -8,6 +8,7 @@ import {
   CircleAlert,
   Clock,
   Inbox,
+  Infinity as InfinityIcon,
   MessageCircle,
   UserX,
   type LucideIcon,
@@ -61,7 +62,7 @@ import { useLoan, useMyLoans } from '@/hooks/use-loans';
 import { useWatches } from '@/hooks/use-watches';
 import { announce, sentences } from '@/lib/a11y';
 import { dueLabel, formatLongDate, formatShortDate, isOverdue } from '@/lib/dates';
-import { relativeDueHint } from '@/features/loans/due-dates';
+import { NO_DUE_DATE_HINT, relativeDueHint } from '@/features/loans/due-dates';
 import { toast, toastError } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { useSessionStore } from '@/stores/session';
@@ -332,9 +333,9 @@ function LoanDetails({ loan, focusReview }: { loan: L; focusReview: boolean }) {
       </View>
 
       {/* 4. Due date */}
-      {loan.dueDate && (loan.status === 'active' || loan.status === 'returnPending') ? (
+      {loan.status === 'active' || loan.status === 'returnPending' ? (
         <DueRow
-          due={loan.dueDate.toDate()}
+          due={loan.dueDate?.toDate() ?? null}
           now={now}
           onChange={owner && loan.status === 'active' ? () => sheets.changeDue(loan) : undefined}
         />
@@ -501,18 +502,22 @@ function Banner({
   );
 }
 
-function DueRow({ due, now, onChange }: { due: Date; now: Date; onChange?: () => void }) {
+/** `due` null: no due date (DECISIONS #12a); the owner can set one ("Set date"). */
+function DueRow({ due, now, onChange }: { due: Date | null; now: Date; onChange?: () => void }) {
   const overdue = isOverdue(due, now);
-  const hint = overdue
-    ? dueLabel(due, now).replace(/^overdue (.*)$/, '$1 overdue')
-    : relativeDueHint(due, now);
+  const hint = !due
+    ? NO_DUE_DATE_HINT
+    : overdue
+      ? dueLabel(due, now).replace(/^overdue (.*)$/, '$1 overdue')
+      : relativeDueHint(due, now);
+  const heading = due ? `Due ${formatLongDate(due)}` : 'No due date';
   // The overdue / "in 3 days" hint is part of the label, not only the red text (F8).
-  const label = sentences([`Due ${formatLongDate(due)}`, hint]);
+  const label = sentences([heading, hint]);
   const content = (
     <>
-      <Icon as={CalendarDays} size={18} className="text-muted-foreground" />
+      <Icon as={due ? CalendarDays : InfinityIcon} size={18} className="text-muted-foreground" />
       <View className="flex-1">
-        <Text className="font-medium">Due {formatLongDate(due)}</Text>
+        <Text className="font-medium">{heading}</Text>
         <Text
           className={cn(
             'text-xs',
@@ -522,14 +527,16 @@ function DueRow({ due, now, onChange }: { due: Date; now: Date; onChange?: () =>
           {hint}
         </Text>
       </View>
-      {onChange ? <Text className="text-sm font-medium text-primary">Change</Text> : null}
+      {onChange ? (
+        <Text className="text-sm font-medium text-primary">{due ? 'Change' : 'Set date'}</Text>
+      ) : null}
     </>
   );
   return onChange ? (
     <Pressable
       onPress={onChange}
       accessibilityRole="button"
-      accessibilityLabel={`${label} Change due date`}
+      accessibilityLabel={`${label} ${due ? 'Change due date' : 'Set a due date'}`}
       className="min-h-12 flex-row items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 active:bg-accent"
     >
       {content}

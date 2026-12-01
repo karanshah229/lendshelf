@@ -387,8 +387,8 @@ sequenceDiagram
 | # | Where | Labels and behaviour |
 |---|---|---|
 | 1 | Card | One request: "`<borrower>` wants `<title>`", the note, "expires in n days", optional "Not in your contacts · `<number>`". **Accept** (primary), **Decline**, and a WhatsApp icon "Message `<borrower>` on WhatsApp". |
-| 2 | Due-date sheet | Title "Lend to `<borrower>`", "When should `<title>` come back?". Chips **1 week**, **2 weeks**, **3 weeks** (preselected), **1 month**, **2 months**, plus a date stepper. If other people asked: "`<name>`'s request will be declined. They'll be told it went to someone else, and we'll tell them when it's back." While my pickup note is empty: "Where can they pick it up?" with **Don't ask again** (a typed note is saved to my profile). **Cancel** / **Lend to `<borrower>`** ("Lending…"). |
-| 3 | Success sheet | "Lent to `<borrower>` · due `<date>`", "`<borrower>` can see it in LendShelf. Agree the pick-up on WhatsApp." (or "The other request was declined."). **Tell `<borrower>` on WhatsApp** (primary, prefilled "Yes, you can borrow…" with pickup and due date), **Tell `<other>` on WhatsApp** for each declined requester, **Done**. First accept also shows the notification pre-prompt. |
+| 2 | Due-date sheet | Title "Lend to `<borrower>`", "When should `<title>` come back?". Chips **1 week**, **2 weeks**, **3 weeks** (preselected), **1 month**, **2 months**, **No due date** (the stepper then reads "No due date · Keep it as long as you like", DECISIONS #12a), plus a date stepper. If other people asked: "`<name>`'s request will be declined. They'll be told it went to someone else, and we'll tell them when it's back." While my pickup note is empty: "Where can they pick it up?" with **Don't ask again** (a typed note is saved to my profile). **Cancel** / **Lend to `<borrower>`** ("Lending…"). |
+| 3 | Success sheet | "Lent to `<borrower>` · due `<date>`" (or "· no due date"), "`<borrower>` can see it in LendShelf. Agree the pick-up on WhatsApp." (or "The other request was declined."). **Tell `<borrower>` on WhatsApp** (primary, prefilled "Yes, you can borrow…" with pickup and due date, or "Keep it as long as you like."), **Tell `<other>` on WhatsApp** for each declined requester, **Done**. First accept also shows the notification pre-prompt. |
 | 4 | Afterwards | The card is gone. Loans › **Out with friends** shows "Waiting for `<borrower>` to pick up" for 48 hours. |
 
 **Steps: several requests for one copy**
@@ -488,10 +488,11 @@ sequenceDiagram
 | 5 | Owner | Card "`<borrower>` says they returned `<title>`", "Confirm when you have it": **Got it back** (one tap, no confirm, because both sides agree) and **Not back yet**. From any other place (Out with friends row, Copy page, Loan screen, overdue card) **Got it back** opens "Got `<title>` back from `<borrower>`?" with **Yes, it's back** / **Cancel**; it adds "`<borrower>` hasn't said they returned it." when that is true for an app borrower. Toast "Back on your shelf". |
 | 6 | Owner | **Not back yet** → "Tell `<borrower>` you haven't got `<title>` back? · The loan stays open and due-date reminders start again." → success sheet "Marked as not back yet", "The loan is open again. `<borrower>` can see it in LendShelf.", **Message `<borrower>` on WhatsApp**. |
 | 7 | Borrower | After Not back yet: card and banner "`<owner>` hasn't got it back yet" (card for 3 days), **Message `<owner>`** (prefilled reply), **I've returned it**, **Ask for more time**. |
-| 8 | Owner | **Change** on the Loan screen's due row (or the calendar icon on an overdue card) → sheet "Change due date", chips **+1 week**, **+2 weeks**, **+1 month** counted from the current due date, **Save due date** → success sheet "Due date moved to `<date>`" with **Tell `<borrower>` on WhatsApp** (text adapts when the date moves earlier). |
+| 8 | Owner | **Change** on the Loan screen's due row (or the calendar icon on an overdue card) → sheet "Change due date", chips **+1 week**, **+2 weeks**, **+1 month** counted from the current due date and **Remove due date**, **Save due date** (or **Remove due date**) → success sheet "Due date moved to `<date>`" or "Due date removed · No due date for `<title>`. Keep it as long as you like." with **Tell `<borrower>` on WhatsApp** (text adapts when the date moves earlier, or is removed). |
+| 9 | Owner | A loan with no due date (DECISIONS #12a): the Loan banner reads "With `<borrower>` · No due date" and the due row "No due date · Keep it as long as you like" with **Set date** → sheet "Set a due date", chips 1 week … 2 months from today → "Due date set to `<date>`" and WhatsApp "Could I have `<title>` back by `<date>`? I've added a due date on LendShelf." **Nudge** stays available. The borrower sees "From `<owner>` · no due date" and no **Ask for more time**. |
 | 9 | Borrower | After confirm: Loan "Returned to `<owner>` · Confirmed `<date>`" and **How was it?** stars (F10). History row "Returned to `<owner>`". |
 
-**What the other person sees.** Every change is live on the other phone through Firestore listeners (4 to 9 s in the two-phone run). The Loan screen timeline lists "You asked / `<name>` asked", "Accepted (due …)" or "Lent to `<name>`", "Due date moved to …", every "said it's back" and "not back yet", and how it ended ("Confirmed back", "Closed: not collected").
+**What the other person sees.** Every change is live on the other phone through Firestore listeners (4 to 9 s in the two-phone run). The Loan screen timeline lists "You asked / `<name>` asked", "Accepted (due …)" or "Lent to `<name>`", "Due date moved to …" (or "Due date set to …" / "Due date removed"), every "said it's back" and "not back yet", and how it ended ("Confirmed back", "Closed: not collected").
 
 | Event | Push (only if a token exists) |
 |---|---|
@@ -499,7 +500,7 @@ sequenceDiagram
 | confirmReturn | Borrower (if they saved the owner): "How was it? Thanks for returning `<title>`. Leave a quick review?"; back-watchers who saved the owner and could see the copy: "Book is back". |
 | Not collected | Back-watchers: "Available again". No review prompt. |
 | markNotReturned | Borrower (if they saved the owner): "Not back yet: `<owner>` hasn't got `<title>` back yet." |
-| updateDueDate | Borrower (if they saved the owner): "Due date changed: `<owner>` changed the due date for `<title>` to `<date>`." |
+| updateDueDate | Borrower (if they saved the owner): "Due date changed: `<owner>` changed the due date for `<title>` to `<date>`." Removed: "Due date removed: `<owner>` removed the due date for `<title>`. Keep it as long as you like." |
 
 **Edge cases and errors**
 
@@ -568,6 +569,7 @@ sequenceDiagram
 |---|---|---|
 | Due soon | The India calendar day before the due date, once | Borrower, only if they saved the owner |
 | Overdue | The day after the due date, then every 7 days | Owner always; borrower only if they saved the owner |
+| Loans with no due date | Never: no due-soon or overdue reminders (DECISIONS #12a) | n/a |
 | Request expired | First run after 7 days | Borrower |
 | Owner reminders for expiring requests or long returnPending | Not built (UX-FLOWS backlog G36) | n/a |
 
@@ -617,14 +619,14 @@ sequenceDiagram
 |---|---|---|
 | 1 | Lend a book · Which book? | Search my copies that are on my shelf now (lendable, Not lending or Hidden; books already out are not listed). Empty: "Nothing to lend" + **Add books**. |
 | 2 | Lend | Book row. **Who's borrowing it?**: an "On LendShelf" section (my linked contacts), then "Your contacts" (phone address book; web: "Saved numbers"), then **Someone else** ("Type a name and, if you like, their number") with Name and Phone fields and **Use this person**. If someone asked for this copy: "`<name>` asked for this. Their request will be declined." |
-| 3 | Lend | **When should it come back?**: chips 1 week / 2 weeks / 3 weeks / 1 month and **Pick a date** (calendar). Button **Lend to `<name>`** ("Lending…"; "Choose who's borrowing it" until someone is picked). |
-| 4 | Lent | "Lent to `<name>`", "`<title>` is due back `<date>` (in n weeks)." plus "They'll see it in their Loans tab." when the number belongs to an app user. If not on the app: "`<name>` isn't on LendShelf. Invite them?" with **Invite `<name>`**. **Tell them on WhatsApp** (only with a number) and **Done**. |
+| 3 | Lend | **When should it come back?**: chips 1 week / 2 weeks / 3 weeks (default) / 1 month, **No due date** and **Pick a date** (calendar). The line under the chips reads "Back by `<day>, <date>` · in n weeks" or "No due date · keep it as long as you like". Button **Lend to `<name>`** ("Lending…"; "Choose who's borrowing it" until someone is picked). |
+| 4 | Lent | "Lent to `<name>`", "`<title>` is due back `<date>` (in n weeks)." or, with no due date, "No due date: `<name>` can keep `<title>` as long as they like." plus "They'll see it in their Loans tab." when the number belongs to an app user. If not on the app: "`<name>` isn't on LendShelf. Invite them?" with **Invite `<name>`**. **Tell them on WhatsApp** (only with a number) and **Done**. |
 
 **What the other person sees**
 
 | Borrower | Sees | Push |
 |---|---|---|
-| On LendShelf, has the owner saved | Loans › With you "From `<owner>` · due …" (no pick-up window, because `requestedAt` is null); Loan banner "With you". | "Book lent to you: `<owner>` lent you `<title>`. Due back `<date>`." |
+| On LendShelf, has the owner saved | Loans › With you "From `<owner>` · due …" (no pick-up window, because `requestedAt` is null); Loan banner "With you". | "Book lent to you: `<owner>` lent you `<title>`. Due back `<date>`." (no due date: "Keep it as long as you like.") |
 | On LendShelf, has not saved the owner | The loan is linked and readable, but no push, no due-soon or overdue push and no review prompt. | None (privacy rule, DECISIONS #23). |
 | Not on LendShelf | Only the WhatsApp message, if the owner sends it. | None. |
 

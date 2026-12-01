@@ -479,3 +479,67 @@ describe("B6: updateDueDate tells the borrower", () => {
     expect(await pushesTo(kabir.uid)).toEqual([]);
   });
 });
+
+describe("DECISIONS #12a: no due date", () => {
+  it("recordLoan with noDueDate stores null on the loan and the copy; the push says so", async () => {
+    const itemId = await addItem(asha.uid);
+    const { loanId } = await asha.call<{ loanId: string }>("recordLoan", {
+      itemId, borrowerName: "Ravi", borrowerPhone: ravi.phone, noDueDate: true,
+    });
+    expect(await getDoc<LoanDoc>(COL.loans, loanId)).toMatchObject({ status: "active", dueDate: null });
+    expect(await getDoc<ItemDoc>(COL.items, itemId)).toMatchObject({ loanState: "lent", activeLoanId: loanId, dueDate: null });
+    expect((await pushesTo(ravi.uid)).map((p) => p.body)).toEqual([
+      "Asha Rao lent you The Hobbit. Keep it as long as you like.",
+    ]);
+    // A date and noDueDate together is a client bug.
+    const other = await addItem(asha.uid);
+    const later = new Date(Date.now() + 10 * DAY).toISOString();
+    await expectCode(
+      asha.call("recordLoan", { itemId: other, borrowerName: "X", dueDate: later, noDueDate: true }),
+      "invalid-argument",
+      /not both/,
+    );
+    // Older apps send dueDate: null and still get 3 weeks.
+    const { loanId: legacy } = await asha.call<{ loanId: string }>("recordLoan", { itemId: other, borrowerName: "X", dueDate: null });
+    const l = await getDoc<LoanDoc>(COL.loans, legacy);
+    expect(Math.round((l!.dueDate!.toMillis() - l!.startedAt!.toMillis()) / DAY)).toBe(21);
+  });
+
+  it("accepting with noDueDate, then setting and removing a date", async () => {
+    const itemId = await addItem(asha.uid);
+    const { loanId } = await ravi.call<RequestRes>("requestLoan", { itemId });
+    await clearPushes();
+    await asha.call("respondToRequest", { loanId, accept: true, noDueDate: true });
+    expect(await getDoc<LoanDoc>(COL.loans, loanId)).toMatchObject({ status: "active", dueDate: null });
+    expect((await getDoc<ItemDoc>(COL.items, itemId))?.dueDate).toBeNull();
+    expect((await pushesTo(ravi.uid)).map((p) => p.body)).toEqual([
+      "Asha Rao is lending you The Hobbit. Keep it as long as you like.",
+    ]);
+
+    // Set a date later: no firstDueDate to keep (there was none).
+    await clearPushes();
+    const due = new Date(Date.now() + 14 * DAY);
+    await asha.call("updateDueDate", { loanId, dueDate: due.toISOString() });
+    const dated = await getDoc<LoanDoc>(COL.loans, loanId);
+    expect(dated?.dueDate?.toMillis()).toBe(due.getTime());
+    expect(dated?.firstDueDate).toBeUndefined();
+    expect((await getDoc<ItemDoc>(COL.items, itemId))?.dueDate?.toMillis()).toBe(due.getTime());
+
+    // Remove it again: the first date is kept for the timeline; loan and copy go back to null.
+    await clearPushes();
+    await asha.call("updateDueDate", { loanId, noDueDate: true });
+    const removed = await getDoc<LoanDoc>(COL.loans, loanId);
+    expect(removed?.dueDate).toBeNull();
+    expect(removed?.firstDueDate?.toMillis()).toBe(due.getTime());
+    expect(removed?.dueChangedAt).toBeInstanceOf(Timestamp);
+    expect((await getDoc<ItemDoc>(COL.items, itemId))?.dueDate).toBeNull();
+    expect(await pushesTo(ravi.uid)).toEqual([
+      expect.objectContaining({ title: "Due date removed", data: { type: "dueChanged", loanId } }),
+    ]);
+
+    // updateDueDate needs exactly one of the two.
+    await expectCode(asha.call("updateDueDate", { loanId }), "invalid-argument");
+    await expectCode(asha.call("updateDueDate", { loanId, dueDate: due.toISOString(), noDueDate: true }), "invalid-argument");
+    await expectCode(ravi.call("updateDueDate", { loanId, noDueDate: true }), "permission-denied");
+  });
+});

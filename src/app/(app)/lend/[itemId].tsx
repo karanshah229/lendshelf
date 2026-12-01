@@ -25,7 +25,7 @@ import { lentMessage, type Borrower } from '@/features/lend/borrowers';
 import { lentOutCopy } from '@/features/lend/lent-out';
 import { BorrowerPicker } from '@/features/lend/components/borrower-picker';
 import { DueDatePicker } from '@/features/lend/components/due-date-picker';
-import { defaultDueDate, dueDateToIso, relativeDueLabel } from '@/features/lend/due-date';
+import { defaultDueDate, lendDueFields, relativeDueLabel } from '@/features/lend/due-date';
 import { useInvite } from '@/features/invite/use-invite';
 import { useLoanSheets } from '@/features/loans/loan-sheets';
 import { lendDeclinesWarning } from '@/features/loans/requests';
@@ -46,7 +46,7 @@ const close = () => (router.canGoBack() ? router.back() : router.replace('/my-bo
 
 /** Owner lends a copy to an app contact, a phone contact, or anyone typed in; with a due date. */
 /** What the success screen shows. `onApp`: the borrower is on LendShelf (picked or matched). */
-type Lent = { borrower: Borrower; due: Date; title: string; onApp: boolean };
+type Lent = { borrower: Borrower; due: Date | null; title: string; onApp: boolean };
 
 export default function LendScreen() {
   const { itemId } = useLocalSearchParams<{ itemId: string }>();
@@ -147,7 +147,8 @@ function AlreadyLent({ item }: { item: WithId<Item> }) {
 function LendForm({ item, onLent }: { item: WithId<Item>; onLent(r: Lent): void }) {
   const insets = useSafeAreaInsets();
   const [borrower, setBorrower] = useState<Borrower | null>(null);
-  const [due, setDue] = useState(() => defaultDueDate());
+  // `null`: no due date (DECISIONS #12a). The default stays 3 weeks.
+  const [due, setDue] = useState<Date | null>(() => defaultDueDate());
   const [saving, setSaving] = useState(false);
   // recordLoan declines open requests for this copy (E7): say who, before Lend.
   const { incomingRequests } = useMyLoans();
@@ -166,7 +167,7 @@ function LendForm({ item, onLent }: { item: WithId<Item>; onLent(r: Lent): void 
         itemId: item.id,
         borrowerName: borrower.name.slice(0, 60),
         ...(borrower.phone ? { borrowerPhone: borrower.phone } : {}),
-        dueDate: dueDateToIso(due),
+        ...lendDueFields(due),
       });
       // A typed number can belong to someone on LendShelf too (E7, QA F).
       onLent({ borrower, due, title: item.title, onApp: !!borrower.uid || res.onApp === true });
@@ -279,7 +280,9 @@ function LentSuccess({ borrower, due, title, onApp }: Lent) {
             Lent to {borrower.name}
           </Text>
           <Text className="text-center text-sm text-muted-foreground">
-            “{title}” is due back {formatShortDate(due)} ({relativeDueLabel(due)}).
+            {due
+              ? `“${title}” is due back ${formatShortDate(due)} (${relativeDueLabel(due)}).`
+              : `No due date: ${firstName} can keep “${title}” as long as they like.`}
             {onApp ? ' They’ll see it in their Loans tab.' : ''}
           </Text>
         </View>

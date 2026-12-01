@@ -34,6 +34,32 @@ describe('loan WhatsApp messages (greet by profile first name, R21)', () => {
     ).toBe('Hi! Yes, you can borrow “Animal Farm”! Due back 12 Dec.');
   });
 
+  it('no due date (DECISIONS #12a): accept, remove, and set one later', () => {
+    expect(acceptedMessage({ borrowerName: 'Zoya', title: 'Animal Farm', dueDate: null })).toBe(
+      'Hi Zoya! Yes, you can borrow “Animal Farm”! Keep it as long as you like.'
+    );
+    expect(
+      dueChangedMessage({
+        borrowerName: 'Zoya',
+        title: 'Animal Farm',
+        dueDate: null,
+        previousDue: day(21),
+      })
+    ).toBe(
+      "Hi Zoya! No rush with “Animal Farm”, keep it as long as you like. I've removed the due date on LendShelf."
+    );
+    expect(
+      dueChangedMessage({
+        borrowerName: 'Zoya',
+        title: 'Animal Farm',
+        dueDate: day(21),
+        previousDue: null,
+      })
+    ).toBe(
+      "Hi Zoya! Could I have “Animal Farm” back by 12 Dec? I've added a due date on LendShelf."
+    );
+  });
+
   it('due date changed, not back yet, leaving, request reply', () => {
     expect(
       dueChangedMessage({ borrowerName: 'Zoya', title: 'Animal Farm', dueDate: day(28) })
@@ -46,7 +72,9 @@ describe('loan WhatsApp messages (greet by profile first name, R21)', () => {
         dueDate: day(10),
         previousDue: day(21),
       })
-    ).toBe("Hi Zoya! Could I have “Animal Farm” back by 1 Dec? I've changed the due date on LendShelf.");
+    ).toBe(
+      "Hi Zoya! Could I have “Animal Farm” back by 1 Dec? I've changed the due date on LendShelf."
+    );
     expect(notBackYetMessage({ borrowerName: 'Asha Rao', title: 'Sapiens' })).toContain('Hi Asha!');
     expect(leavingMessage({ borrowerName: 'Asha', title: 'Animal Farm' })).toContain(
       '“Animal Farm”'

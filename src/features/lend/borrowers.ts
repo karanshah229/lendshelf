@@ -65,7 +65,9 @@ export function lentMessage(input: {
 }): string {
   const hi = greeting(input.borrowerName);
   const book = `“${input.title.trim()}”`;
-  if (!input.dueDate) return `${hi} Here's ${book}, enjoy! I've noted it on LendShelf.`;
+  // No due date (DECISIONS #12a): say so, rather than leave them wondering.
+  if (!input.dueDate)
+    return `${hi} Here's ${book}, enjoy! Keep it as long as you like. I've noted it on LendShelf.`;
   const when = formatShortDate(input.dueDate, input.now ?? new Date());
   return `${hi} Here's ${book}, enjoy! Could you get it back to me by ${when}? I've noted it on LendShelf.`;
 }

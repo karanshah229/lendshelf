@@ -96,6 +96,8 @@ export interface RespondToRequestRequest {
   accept: boolean;
   /** ISO date; defaults to +21 days on the server. */
   dueDate?: string;
+  /** Accept with no due date (DECISIONS #12a); `dueDate` must then be absent. */
+  noDueDate?: true;
   /** Decline only (optional). 'lentToSomeoneElse' also creates the borrower's back-watch. */
   reason?: DeclineReason;
 }
@@ -115,8 +117,10 @@ export interface RecordLoanRequest {
   borrowerName: string;
   /** E.164 */
   borrowerPhone?: string;
-  /** ISO date */
+  /** ISO date; defaults to +21 days on the server. */
   dueDate?: string;
+  /** Lend with no due date (DECISIONS #12a); `dueDate` must then be absent. */
+  noDueDate?: true;
 }
 export interface RecordLoanResponse {
   loanId: string;
@@ -124,11 +128,10 @@ export interface RecordLoanResponse {
   onApp: boolean;
 }
 
-export interface UpdateDueDateRequest {
-  loanId: string;
-  /** ISO date */
-  dueDate: string;
-}
+/** A new due date, or `noDueDate: true` to remove it (DECISIONS #12a). */
+export type UpdateDueDateRequest = { loanId: string } & (
+  { dueDate: string; noDueDate?: never } | { noDueDate: true; dueDate?: never }
+);
 
 // ---------- Push ----------
 

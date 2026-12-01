@@ -10,6 +10,9 @@ export interface DuePreset {
   label: string;
 }
 
+/** The Lend screen's last chip: lend with no due date (DECISIONS #12a). */
+export const NO_DUE_DATE_CHIP = { id: 'none', label: 'No due date' } as const;
+
 export const DUE_PRESETS: readonly DuePreset[] = [
   { id: '1w', label: '1 week' },
   { id: '2w', label: '2 weeks' },
@@ -39,8 +42,12 @@ export function presetDate(id: DuePreset['id'], now: Date = new Date()): Date {
   }
 }
 
-/** The preset a date corresponds to, if any (for highlighting the chip). */
-export function matchPreset(date: Date, now: Date = new Date()): DuePreset['id'] | null {
+/** The chip a choice corresponds to, if any (for highlighting it); `null` is "No due date". */
+export function matchPreset(
+  date: Date | null,
+  now: Date = new Date()
+): DuePreset['id'] | typeof NO_DUE_DATE_CHIP.id | null {
+  if (!date) return NO_DUE_DATE_CHIP.id;
   for (const p of DUE_PRESETS) {
     if (calendarDaysBetween(presetDate(p.id, now), date) === 0) return p.id;
   }
@@ -71,6 +78,11 @@ export function isSelectableDueDate(date: Date, now: Date = new Date()): boolean
  */
 export function dueDateToIso(date: Date): string {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12).toISOString();
+}
+
+/** `recordLoan` fields for the chosen due date: the date, or `noDueDate: true`. */
+export function lendDueFields(date: Date | null): { dueDate: string } | { noDueDate: true } {
+  return date ? { dueDate: dueDateToIso(date) } : { noDueDate: true };
 }
 
 /** "in 3 weeks", "tomorrow", "today", "in 10 days". */
