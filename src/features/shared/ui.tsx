@@ -1,7 +1,7 @@
 /**
  * Small presentational pieces shared by the Discover / Book / Copy / Person / Wishlist screens.
  */
-import type { LucideIcon } from 'lucide-react-native';
+import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -13,31 +13,78 @@ import { cn } from '@/lib/utils';
 
 import { initials } from '@/features/shared/people';
 
-/** Section heading with an optional right-side action. */
+/**
+ * Section heading (Dec 2026 page structure): a readable title in sentence case, an optional
+ * count beside it, and the section's action (usually "See all") on the title's line. The
+ * description sits under the title. The count is its own Text so Maestro and screen readers
+ * still see the title alone.
+ */
 export function SectionHeader({
   title,
+  count,
   description,
   action,
+  onSeeAll,
+  seeAllLabel,
   className,
 }: {
   title: string;
+  /** Shown muted after the title, e.g. "Needs you  2". */
+  count?: number;
   description?: string;
+  /** Right side of the title row. Wins over onSeeAll. */
   action?: ReactNode;
+  /** Shorthand for a SeeAllLink on the right. */
+  onSeeAll?: () => void;
+  /** Link text, default "See all". */
+  seeAllLabel?: string;
   className?: string;
 }) {
+  const right =
+    action ??
+    (onSeeAll ? <SeeAllLink label={seeAllLabel} onPress={onSeeAll} section={title} /> : null);
   return (
-    <View className={cn('mb-2 flex-row items-end justify-between gap-3 px-1', className)}>
-      <View className="flex-1 gap-0.5">
-        <Text
-          className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-          role="heading"
-        >
-          {title}
-        </Text>
-        {description ? <Text className="text-xs text-muted-foreground">{description}</Text> : null}
+    <View className={cn('mb-3 gap-0.5 px-1', className)}>
+      <View className="min-h-8 flex-row items-center justify-between gap-3">
+        <View className="flex-1 flex-row flex-wrap items-baseline gap-x-2">
+          <Text className="text-lg font-semibold text-foreground" role="heading">
+            {title}
+          </Text>
+          {count !== undefined ? (
+            <Text className="text-base tabular-nums text-muted-foreground">{count}</Text>
+          ) : null}
+        </View>
+        {right}
       </View>
-      {action}
+      {description ? <Text className="text-sm text-muted-foreground">{description}</Text> : null}
     </View>
+  );
+}
+
+/**
+ * "See all ›" at the end of a section heading. The Pressable itself is 48 dp (Android's
+ * accessibility check measures the view and ignores hitSlop).
+ */
+export function SeeAllLink({
+  onPress,
+  label = 'See all',
+  section,
+}: {
+  onPress(): void;
+  label?: string;
+  /** Section title, so a screen reader hears "See all: New this week". */
+  section?: string;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="link"
+      accessibilityLabel={section ? `${label}: ${section}` : label}
+      className="group -mr-2 min-h-12 min-w-12 flex-row items-center justify-end gap-0.5 rounded-md px-2 active:bg-accent"
+    >
+      <Text className="text-sm font-medium text-foreground">{label}</Text>
+      <Icon as={ChevronRight} size={16} className="text-foreground" />
+    </Pressable>
   );
 }
 

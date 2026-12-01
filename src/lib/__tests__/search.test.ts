@@ -1,4 +1,11 @@
-import { groupByWork, normaliseText, scoreWork, searchCopies, tokenize } from '@/lib/search';
+import {
+  filterByQuery,
+  groupByWork,
+  normaliseText,
+  scoreWork,
+  searchCopies,
+  tokenize,
+} from '@/lib/search';
 
 type Copy = { id: string; workId: string; title: string; authors: string[]; ownerId: string };
 
@@ -100,6 +107,39 @@ describe('malformed documents', () => {
     expect(() => searchCopies(bad, 'herbert')).not.toThrow();
     expect(() => searchCopies(bad, '')).not.toThrow();
     expect(searchCopies(bad, 'herbert').map((g) => g.workId)).toContain('wx');
-    expect(scoreWork('Dune Notes', 'Frank Herbert' as unknown as string[], 'dune')).toBeGreaterThan(0);
+    expect(scoreWork('Dune Notes', 'Frank Herbert' as unknown as string[], 'dune')).toBeGreaterThan(
+      0
+    );
+  });
+});
+
+describe('filterByQuery', () => {
+  const rows = [
+    { title: 'Sapiens', authors: ['Yuval Noah Harari'], owner: 'Asha Rao' },
+    { title: 'The Alchemist', authors: ['Paulo Coelho'], owner: 'Kabir' },
+    { title: 'Atomic Habits', authors: ['James Clear'], owner: 'Asha Rao' },
+  ];
+  const fields = (r: (typeof rows)[number]) => ({
+    title: r.title,
+    authors: r.authors,
+    people: [r.owner],
+  });
+
+  it('returns everything, in order, for an empty query', () => {
+    expect(filterByQuery(rows, '  ', fields)).toEqual(rows);
+  });
+
+  it('matches titles, authors and people', () => {
+    expect(filterByQuery(rows, 'alchem', fields).map((r) => r.title)).toEqual(['The Alchemist']);
+    expect(filterByQuery(rows, 'clear', fields).map((r) => r.title)).toEqual(['Atomic Habits']);
+    expect(filterByQuery(rows, 'asha', fields).map((r) => r.title)).toEqual([
+      'Sapiens',
+      'Atomic Habits',
+    ]);
+  });
+
+  it('needs every word to match', () => {
+    expect(filterByQuery(rows, 'asha sapiens', fields).map((r) => r.title)).toEqual(['Sapiens']);
+    expect(filterByQuery(rows, 'asha coelho', fields)).toEqual([]);
   });
 });

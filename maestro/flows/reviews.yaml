@@ -71,7 +71,7 @@ tags:
     direction: UP
 - tapOn: "Ravi.*, .* books"
 - extendedWaitUntil:
-    visible: "READING NOW"
+    visible: "Reading now"
     timeout: 15000
 
 # Meera hasn't saved Ravi: no review from him.

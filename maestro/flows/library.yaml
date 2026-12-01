@@ -123,7 +123,7 @@ tags:
 - hideKeyboard
 - tapOn: "Atomic Habits, .*"
 - extendedWaitUntil:
-    visible: "SHARING"
+    visible: "Sharing"
     timeout: 15000
 - assertVisible: "On your shelf \\(private\\)"
 - tapOn: "Not lending"
@@ -141,7 +141,7 @@ tags:
 
 # Edition details.
 - scrollUntilVisible:
-    element: "EDITION"
+    element: "Edition|EDITION"
     direction: DOWN
 - tapOn: "Edit"
 - extendedWaitUntil:
@@ -225,7 +225,7 @@ tags:
 - hideKeyboard
 - tapOn: "Atomic Habits, .*"
 - extendedWaitUntil:
-    visible: "SHARING"
+    visible: "Sharing"
     timeout: 15000
 - scrollUntilVisible:
     element: "Collection.*"
@@ -274,7 +274,7 @@ tags:
       - hideKeyboard
       - tapOn: "Atomic Habits, .*"
       - extendedWaitUntil:
-          visible: "SHARING"
+          visible: "Sharing"
           timeout: 15000
       - scrollUntilVisible:
           element: "Delete this copy"
@@ -285,7 +285,7 @@ tags:
           timeout: 10000
       - tapOn: "Delete"
       - extendedWaitUntil:
-          notVisible: "SHARING"
+          notVisible: "Sharing"
           timeout: 15000
 - runFlow: ../subflows/to-tabs.yaml
 - tapOn: "My books"

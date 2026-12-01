@@ -10,7 +10,7 @@ appId: com.lendshelf.app
     timeout: 20000
 - tapOn:
     text: "Sapiens"
-    below: "WITH YOU"
+    below: "With you"
 - extendedWaitUntil:
     visible: "With you"
     timeout: 15000
@@ -57,7 +57,7 @@ appId: com.lendshelf.app
 - tapOn: "Home"
 - tapOn: "Wishlist"
 - extendedWaitUntil:
-    visible: "WAITING FOR IT TO COME BACK"
+    visible: "Waiting for it to come back"
     timeout: 15000
 - assertVisible: "Stop waiting for The Alchemist"
 - back

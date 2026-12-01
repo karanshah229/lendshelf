@@ -12,7 +12,7 @@ tags:
 # Browse: Your circle with Asha's avatar and book count, and the list chips.
 - tapOn: "Browse"
 - extendedWaitUntil:
-    visible: "YOUR CIRCLE"
+    visible: "Your circle"
     timeout: 20000
 - assertVisible: "Asha Rao, .* books"
 - assertVisible: "Available now"
@@ -24,7 +24,7 @@ tags:
 - eraseText
 - inputText: "Atomic"
 - extendedWaitUntil:
-    visible: "IN YOUR CIRCLE"
+    visible: "In your circle"
     timeout: 20000
 - assertVisible: "Available from Asha Rao"
 - assertVisible: "Search the catalogue for “Atomic”"
@@ -53,7 +53,7 @@ tags:
 
 # Clearing the search brings back the circle and its lists.
 - hideKeyboard
-- assertVisible: "YOUR CIRCLE"
+- assertVisible: "Your circle"
 - tapOn: "Home"
 
 # Book page: Who has it, Ask, About.
@@ -64,9 +64,9 @@ tags:
       AUTHOR: "James Clear.*"
 - assertVisible: "1 of 1 available to borrow"
 - assertVisible: "Ask Asha Rao to borrow it"
-- assertVisible: "ABOUT"
+- assertVisible: "About"
 - assertVisible: "Read more"
-- assertVisible: "REVIEWS"
+- assertVisible: "Reviews"
 
 # Copy page, available: Ask to borrow and the owner's pickup note.
 - tapOn: "Asha Rao’s copy.*"
@@ -103,7 +103,7 @@ tags:
     timeout: 15000
 - assertVisible: ".*90000 00001"
 - assertVisible: "Message on WhatsApp"
-- assertVisible: "MAIN SHELF"
+- assertVisible: "Main shelf"
 - scrollUntilVisible:
     element: "Malgudi Days QA"
     direction: DOWN

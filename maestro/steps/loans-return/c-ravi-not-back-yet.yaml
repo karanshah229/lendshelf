@@ -31,7 +31,7 @@ appId: com.lendshelf.app
     timeout: 15000
 - tapOn:
     text: "Sapiens"
-    below: "OUT WITH FRIENDS"
+    below: "Out with friends"
 - extendedWaitUntil:
     visible: "With Asha"
     timeout: 15000

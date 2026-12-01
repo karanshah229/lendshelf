@@ -15,7 +15,7 @@ appId: com.lendshelf.app
     element: "Asha cancelled the request"
     direction: DOWN
 - scrollUntilVisible:
-    element: "NEEDS YOU"
+    element: "Needs you"
     direction: UP
 
 # Decline Sapiens with a reason.

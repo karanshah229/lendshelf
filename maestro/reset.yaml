@@ -44,7 +44,7 @@ name: Reset Ravi's test data
     commands:
       - tapOn: "Atomic Habits, .*"
       - extendedWaitUntil:
-          visible: "SHARING"
+          visible: "Sharing"
           timeout: 15000
       - scrollUntilVisible:
           element: "Delete this copy"
@@ -55,7 +55,7 @@ name: Reset Ravi's test data
           timeout: 10000
       - tapOn: "Delete"
       - extendedWaitUntil:
-          notVisible: "SHARING"
+          notVisible: "Sharing"
           timeout: 15000
       - runFlow:
           file: subflows/find-in-my-books.yaml
@@ -90,7 +90,7 @@ name: Reset Ravi's test data
           visible: "I’m reading this"
           timeout: 15000
 - scrollUntilVisible:
-    element: "WHO HAS IT"
+    element: "Who has it"
     direction: UP
 - runFlow:
     when:

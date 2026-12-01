@@ -142,7 +142,7 @@ tags:
     timeout: 20000
 - tapOn:
     text: "The Hobbit"
-    below: "OUT WITH FRIENDS"
+    below: "Out with friends"
 - extendedWaitUntil:
     visible: ".*left LendShelf"
     timeout: 15000

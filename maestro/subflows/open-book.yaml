@@ -16,5 +16,5 @@ appId: com.lendshelf.app
 - hideKeyboard
 - tapOn: ${AUTHOR}
 - extendedWaitUntil:
-    visible: "WHO HAS IT"
+    visible: "Who has it"
     timeout: 20000

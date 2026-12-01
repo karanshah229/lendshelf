@@ -315,3 +315,28 @@ export function likelyCatalogueMatches<T extends CatalogueLike>(
     .slice(0, limit)
     .map((x) => x.r);
 }
+
+/**
+ * Keeps the items whose title, authors or people (owner, borrower) match every token of the
+ * query, best match first; ties keep their order. An empty query returns the items as they are.
+ * Used by the search boxes on list pages (New this week, Loan history…).
+ */
+export function filterByQuery<T>(
+  items: readonly T[],
+  query: string,
+  fields: (item: T) => { title: string; authors?: readonly string[]; people?: readonly string[] }
+): T[] {
+  if (!tokenize(query).length) return [...items];
+  return items
+    .map((item, index) => {
+      const f = fields(item);
+      return {
+        item,
+        index,
+        score: scoreWork(f.title, [...(f.authors ?? []), ...(f.people ?? [])], query),
+      };
+    })
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map((r) => r.item);
+}
