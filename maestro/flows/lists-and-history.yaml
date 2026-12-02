@@ -15,7 +15,9 @@ tags:
 - scrollUntilVisible:
     element: "Available to borrow"
     direction: DOWN
-- assertVisible: "Ask Asha Rao for .*"
+- scrollUntilVisible:
+    element: "Ask Asha Rao for .*"
+    direction: DOWN
 - scrollUntilVisible:
     element: "Home"
     direction: UP

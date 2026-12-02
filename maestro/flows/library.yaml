@@ -59,7 +59,7 @@ tags:
 - assertVisible: "You have your own copy now."
 - tapOn: "Remove"
 - extendedWaitUntil:
-    visible: "Removed from your wishlist"
+    notVisible: "Remove Atomic Habits from your wishlist\\?"
     timeout: 15000
 - assertVisible: "Add more books"
 - tapOn: "Done"
@@ -323,9 +323,26 @@ tags:
 - inputText: "Atomic"
 - hideKeyboard
 - assertNotVisible: "Atomic Habits, .*"
+# Both copies are gone, so the Book page shows its heart again, and Remove took Atomic Habits
+# off the wishlist.
+- runFlow:
+    file: ../subflows/open-book.yaml
+    env:
+      TITLE: "Atomic Habits"
+      AUTHOR: "James Clear"
+- extendedWaitUntil:
+    visible: "Wishlist"
+    timeout: 15000
+- assertNotVisible: "On wishlist"
+- runFlow: ../subflows/to-tabs.yaml
+- tapOn: "My books"
 
 # A copy that is out can't be deleted (Animal Farm is with Asha).
-- tapOn: "Clear search"
+- runFlow:
+    when:
+      visible: "Clear search"
+    commands:
+      - tapOn: "Clear search"
 - tapOn:
     text: "All"
     below: "Search your books"
