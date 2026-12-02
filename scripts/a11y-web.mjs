@@ -192,9 +192,10 @@ try {
   const bookResult = page.getByRole('button').filter({ hasText: /^Atomic Habits/ });
   (await open(bookResult, /\/book\//, 'Book page')) &&
     (await open(
-      page
-        .getByRole('button', { name: /’s copy/ })
-        .or(page.getByRole('button', { name: /^Your copy/ })),
+      // A friend's Who has it row, e.g. "Asha Rao, Available" (not "You, …": no Owner row).
+      page.getByRole('button', {
+        name: /^(?!You,)[^,]+, (Available|Lent|Not lending|Requested|With you)/,
+      }),
       /\/copy\//,
       'Copy page'
     )) &&
