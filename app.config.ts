@@ -37,7 +37,7 @@ if (APP_ENV === 'prod' && APP_ID !== PROD_APP_ID) {
  * set EAS_PROJECT_ID (or EAS_PROJECT_ID_DEV / _PROD), or put `extra.eas.projectId` in an
  * app.json. Without it, push registration is skipped.
  */
-const EAS_PROJECT_ID_DEFAULT = '';
+const EAS_PROJECT_ID_DEFAULT = '191c43f4-5bf5-4af6-8ad1-8dde3cbc45f4';
 const EAS_PROJECT_ID =
   process.env[`EAS_PROJECT_ID_${APP_ENV.toUpperCase()}`] ||
   process.env.EAS_PROJECT_ID ||
