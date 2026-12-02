@@ -44,19 +44,19 @@ tags:
 - extendedWaitUntil:
     visible: "4 of 6"
     timeout: 10000
-- assertVisible: "Search your circle’s books, see who’s in your circle.*"
+- assertVisible: "Search for any book: your circle’s first.*"
 - tapOn: "Next"
 
 - extendedWaitUntil:
     visible: "5 of 6"
     timeout: 10000
-- assertVisible: "Requests to answer.*"
+- assertVisible: "Requests to answer.*loan history.*"
 - tapOn: "Next"
 
 - extendedWaitUntil:
     visible: "6 of 6"
     timeout: 10000
-- assertVisible: "Your profile, your circle.*"
+- assertVisible: "Your profile, circle, wishlist.*"
 - assertNotVisible: "Skip"
 - tapOn: "Done"
 - extendedWaitUntil:

@@ -1,0 +1,115 @@
+# F2, F4 to F7, F11 list pages: Home's sections, the Browse list pages (New this week, Popular in
+# your circle), the Browse search clearing when you leave the tab, Loan history (search and
+# chips) and the Wishlist page's search and chips.
+# Read-only: nothing is asked for, added or changed.
+appId: com.lendshelf.app
+name: Lists and history
+tags:
+  - discover
+---
+- runFlow: ../subflows/as-ravi.yaml
+- runFlow: ../subflows/to-tabs.yaml
+
+# --- Home: headed sections (Asha shares books Ravi can ask for) ------------------------------
+- tapOn: "Home"
+- scrollUntilVisible:
+    element: "Available to borrow"
+    direction: DOWN
+- assertVisible: "Ask Asha Rao for .*"
+- scrollUntilVisible:
+    element: "Home"
+    direction: UP
+
+# --- Browse: leaving the tab clears the search; opening a book keeps it ---------------------
+- tapOn: "Browse"
+- scrollUntilVisible:
+    element: "Does anyone have…?.*"
+    direction: UP
+- tapOn: "Does anyone have…?.*"
+- eraseText
+- inputText: "Atomic"
+- extendedWaitUntil:
+    visible: "In your circle"
+    timeout: 20000
+- hideKeyboard
+- tapOn: "James Clear"
+- extendedWaitUntil:
+    visible: "Who has it"
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible: "In your circle"
+    timeout: 10000
+- tapOn: "Home"
+- tapOn: "Browse"
+- extendedWaitUntil:
+    visible: "Your circle"
+    timeout: 10000
+- assertNotVisible: "In your circle"
+- assertVisible: "Does anyone have…?.*"
+
+# --- Browse list pages ----------------------------------------------------------------------
+- openLink: "lendshelf://browse/new"
+- extendedWaitUntil:
+    visible: "New this week"
+    timeout: 20000
+- assertVisible: "[0-9]+ books? added in the last 7 days"
+- back
+- openLink: "lendshelf://browse/popular"
+- extendedWaitUntil:
+    visible: "Popular in your circle"
+    timeout: 20000
+- assertVisible: "[0-9]+ books? several friends own that you don’t"
+- back
+
+# --- Loan history: count line, chips, search ------------------------------------------------
+- runFlow: ../subflows/to-tabs.yaml
+- tapOn: "Loans"
+- scrollUntilVisible:
+    element: "See all: History"
+    direction: DOWN
+    timeout: 30000
+- tapOn: "See all: History"
+- extendedWaitUntil:
+    visible: "[0-9]+ finished loans? (and|or) requests?"
+    timeout: 15000
+- assertVisible: "Search by title or person"
+- tapOn: "Lent.*"
+- assertVisible: "[0-9]+ of [0-9]+|[0-9]+ finished .*"
+- tapOn: "Borrowed.*"
+- assertVisible: "[0-9]+ of [0-9]+|[0-9]+ finished .*"
+- tapOn: "Requests.*"
+- assertVisible: "[0-9]+ of [0-9]+|[0-9]+ finished .*"
+- tapOn: "All.*"
+- tapOn: "Search by title or person"
+- inputText: "zzzz"
+- extendedWaitUntil:
+    visible: "No loans match"
+    timeout: 10000
+- assertVisible: "0 of [0-9]+"
+- tapOn: "Clear search"
+- hideKeyboard
+- assertVisible: "[0-9]+ finished loans? (and|or) requests?"
+- back
+
+# --- Wishlist page: search and chips show once the list is long enough ----------------------
+- openLink: "lendshelf://wishlist"
+- extendedWaitUntil:
+    visible: "Wishlist"
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "Search your wishlist"
+    commands:
+      - tapOn: "Search your wishlist"
+      - inputText: "zzzz"
+      - extendedWaitUntil:
+          visible: "No books match"
+          timeout: 10000
+      - tapOn: "Clear search"
+      - hideKeyboard
+      - tapOn: "Waiting.*"
+      - tapOn: "Available now.*"
+      - tapOn: "All.*"
+- back
+- runFlow: ../subflows/to-tabs.yaml

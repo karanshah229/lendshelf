@@ -12,6 +12,23 @@ tags:
 ---
 - runFlow: ../subflows/as-ravi.yaml
 
+# Put Atomic Habits on Ravi's wishlist (the header heart on the Book page), so adding his own
+# copy asks to take it off (E11). "Remove" below puts the wishlist back as it was.
+- runFlow:
+    file: ../subflows/open-book.yaml
+    env:
+      TITLE: "Atomic Habits"
+      AUTHOR: "James Clear"
+- runFlow:
+    when:
+      notVisible: "On wishlist"
+    commands:
+      - tapOn: "Wishlist"
+- extendedWaitUntil:
+    visible: "On wishlist"
+    timeout: 15000
+- runFlow: ../subflows/to-tabs.yaml
+
 # --- F8: by search -------------------------------------------------------------------------
 - tapOn: "My books"
 - tapOn: "Add a book"
@@ -35,12 +52,15 @@ tags:
 - extendedWaitUntil:
     visible: ".*is on your shelf"
     timeout: 30000
-# Atomic Habits left on Ravi's wishlist by an earlier broken run: answer the wishlist prompt.
-- runFlow:
-    when:
-      visible: "Remove .* from your wishlist\\?"
-    commands:
-      - tapOn: "Keep on wishlist"
+# The wishlist prompt: Ravi now owns a Book on his wishlist.
+- extendedWaitUntil:
+    visible: "Remove Atomic Habits from your wishlist\\?"
+    timeout: 15000
+- assertVisible: "You have your own copy now."
+- tapOn: "Remove"
+- extendedWaitUntil:
+    visible: "Removed from your wishlist"
+    timeout: 15000
 - assertVisible: "Add more books"
 - tapOn: "Done"
 

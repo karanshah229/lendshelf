@@ -24,7 +24,7 @@ export const TOUR_STEPS: TourStep[] = [
     target: 'tab-home',
     route: '/',
     title: 'Home',
-    body: 'Requests, due dates and anything else that needs you show up here first.',
+    body: 'Requests, due dates and anything else that needs you show up here first, then wishlist books you can borrow and what’s new in your circle.',
   },
   {
     target: 'tab-my-books',
@@ -42,19 +42,19 @@ export const TOUR_STEPS: TourStep[] = [
     target: 'tab-search',
     route: '/search',
     title: 'Browse',
-    body: 'Search your circle’s books, see who’s in your circle, and what’s new or free to borrow. Open a copy to ask for it.',
+    body: 'Search for any book: your circle’s first, then the rest. See who’s in your circle and what’s free to borrow. Tap the heart to add a book to your wishlist.',
   },
   {
     target: 'tab-loans',
     route: '/loans',
     title: 'Loans',
-    body: 'Requests to answer, what you’ve lent and borrowed, and what’s due. The red badge counts what needs you.',
+    body: 'Requests to answer, what you’ve lent and borrowed, what’s due, and your loan history. The red badge counts what needs you.',
   },
   {
     target: 'tab-me',
     route: '/me',
     title: 'Me',
-    body: 'Your profile, your circle, and settings. You can replay this tour from here any time.',
+    body: 'Your profile, circle, wishlist, reading and collections, and settings. You can replay this tour from here any time.',
   },
 ];
 
