@@ -160,7 +160,7 @@ Every user gets a default public shelf "My books" on sign-up.
 | closedReason | "notCollected" \| "copyRemoved" \| null, optional | on `cancelled` loans: the owner closed it because the borrower never picked the book up, or the copy was deleted while requested |
 | notBackYetAt | Timestamp \| null, optional | when the owner last said "Not back yet" |
 | returnEvents | { kind: "returnMarked" \| "notBackYet", at }[], optional | every "I've returned it" and "Not back yet", for the timeline |
-| dueChangedAt, firstDueDate | Timestamp \| null, optional | when the owner last moved the due date, and the due date before the first change |
+| dueChangedAt, firstDueDate | Timestamp \| null, optional | when the owner last moved the due date, and the due date before the first change (`null` when the loan started without one) |
 | borrowerLeftAt | Timestamp \| null, optional | the borrower deleted their account (`borrowerUid` is then null) |
 
 Readable by owner and borrower. **All writes go through callable functions.**
@@ -231,7 +231,7 @@ All callables require auth. Errors use `HttpsError` with clear messages.
 | `markReturned` | callable | `{ loanId }` | Borrower: `active` → `returnPending`. Push to owner. |
 | `confirmReturn` | callable | `{ loanId, reason? }` | Owner: `active`/`returnPending` → `returned`; item `available`; notify `back` watchers who have the owner saved (shared copies only) and delete all `back` watches for the item; push borrower to review. `reason: "notCollected"` (`active` only): → `cancelled` with `closedReason: "notCollected"`, item `available`, no review push, watchers get "<title> is available again" instead, watches deleted. |
 | `markNotReturned` | callable | `{ loanId }` | Owner: "Not back yet", `returnPending` → `active`, `returnMarkedAt` cleared. Push to borrower (if they have the owner saved). |
-| `updateDueDate` | callable | `{ loanId, dueDate }` or `{ loanId, noDueDate: true }` | Owner, active loans. Sets a new due date (also on a loan that had none), or removes it. `firstDueDate` keeps the date before the first change. Push to borrower (if they have the owner saved): "changed the due date … to 12 Dec" or "removed the due date … Keep it as long as you like." |
+| `updateDueDate` | callable | `{ loanId, dueDate }` or `{ loanId, noDueDate: true }` | Owner, active loans. Sets a new due date (also on a loan that had none), or removes it. `firstDueDate` keeps the date before the first change (`null` for a loan lent with no due date). Push to borrower (if they have the owner saved): "changed the due date … to 12 Dec" or "removed the due date … Keep it as long as you like." |
 | `registerPushToken` / `unregisterPushToken` | callable | `{ token }` → `{ ok }` | Add the device's Expo token to the caller (removing it from any other user; keep the 20 newest) / remove it. |
 | `onItemWritten` | Firestore trigger | — | When an item becomes `sharedWithContacts`, push "<owner> added <title>" to users with a `wishlist` watch on that Work who have the owner saved. When an item is deleted, cancel its `requested` loans and push the borrowers "<owner> removed <title>". |
 | `dailyMaintenance` | Scheduled 09:00 Asia/Kolkata | — | Expire `requested` loans older than 7 days; push "due soon" (the day before) and "overdue" (the day after, then weekly) reminders. Loans with no due date get neither. |

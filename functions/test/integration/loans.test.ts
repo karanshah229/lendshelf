@@ -516,21 +516,22 @@ describe("DECISIONS #12a: no due date", () => {
       "Asha Rao is lending you The Hobbit. Keep it as long as you like.",
     ]);
 
-    // Set a date later: no firstDueDate to keep (there was none).
+    // Set a date later: firstDueDate records that it was lent with none.
     await clearPushes();
     const due = new Date(Date.now() + 14 * DAY);
     await asha.call("updateDueDate", { loanId, dueDate: due.toISOString() });
     const dated = await getDoc<LoanDoc>(COL.loans, loanId);
     expect(dated?.dueDate?.toMillis()).toBe(due.getTime());
-    expect(dated?.firstDueDate).toBeUndefined();
+    expect(dated?.firstDueDate).toBeNull();
     expect((await getDoc<ItemDoc>(COL.items, itemId))?.dueDate?.toMillis()).toBe(due.getTime());
 
-    // Remove it again: the first date is kept for the timeline; loan and copy go back to null.
+    // Remove it again: loan and copy go back to null, and firstDueDate stays null (the date set
+    // in between isn't the lend-time one; a web check found "Lent (due 9 Dec)" otherwise).
     await clearPushes();
     await asha.call("updateDueDate", { loanId, noDueDate: true });
     const removed = await getDoc<LoanDoc>(COL.loans, loanId);
     expect(removed?.dueDate).toBeNull();
-    expect(removed?.firstDueDate?.toMillis()).toBe(due.getTime());
+    expect(removed?.firstDueDate).toBeNull();
     expect(removed?.dueChangedAt).toBeInstanceOf(Timestamp);
     expect((await getDoc<ItemDoc>(COL.items, itemId))?.dueDate).toBeNull();
     expect(await pushesTo(ravi.uid)).toEqual([

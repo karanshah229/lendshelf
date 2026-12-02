@@ -12,6 +12,7 @@ End-to-end flows that drive the real Android app on a phone over ADB, against th
 | Reading | [flows/reading.yaml](flows/reading.yaml) | `reading` | Ravi |
 | Wishlist Ask button | [flows/wishlist-ask-button.yaml](flows/wishlist-ask-button.yaml) | `home`, `wishlist` | Ravi |
 | Long confirm label | [flows/long-confirm-label.yaml](flows/long-confirm-label.yaml) | `dialogs`, `loans` | Ravi |
+| Loans - no due date | [flows/loans-no-due-date.yaml](flows/loans-no-due-date.yaml) | `loans` | Ravi |
 | Add books and manage the library | [flows/library.yaml](flows/library.yaml) | `library` | Ravi |
 | Profile and export | [flows/profile-and-export.yaml](flows/profile-and-export.yaml) | `me` | Ravi |
 | Feature tour | [flows/tour.yaml](flows/tour.yaml) | `me` | Ravi |
@@ -43,9 +44,9 @@ What each flow in [USER-FLOWS.md](../docs/overview/USER-FLOWS.md) and each scena
 | F2 Find a book | find-a-book, lists-and-history, account-switch | Browse tab: Your circle row and the headed sections, the Available now page (/browse/available: count line, search, no-match state), search with a circle match ("Available from"), "You own it", no match → catalogue results, Book page sections, Copy page available and not lending, Person page with filter | Catalogue outage, copy hidden while open (needs two phones) |
 | F3 Ask to borrow | loans-requests, loans-competing | Ask sheet with note and pickup, Send request, "Requested" row, Copy page "Request sent", Cancel request ("Not now" first) | The WhatsApp message itself (the flow comes straight back), request expiry (7 days) |
 | F4 Answer a request | loans-requests, loans-competing | Needs-you cards, decline with "I'm reading it", accept with the preset due date and success sheet, grouped card "2 people want" → Lend to one, the other declined as lent to someone else; borrower sees each answer in words | Choose who (3+ requesters), Decline all, racing a cancel (S4) |
-| F5 Pick up, return, confirm | loans-requests, loans-return, loans-competing | Pick-up window wording both sides, Not collected → Close loan, I've returned it ("Not yet" first), Not back yet, Change due date (+1 week) with timeline, Got it back from the card (one tap) and from a row (confirm sheet), closed loan timeline | Push texts |
+| F5 Pick up, return, confirm | loans-requests, loans-return, loans-competing, loans-no-due-date | Pick-up window wording both sides, Not collected → Close loan, I've returned it ("Not yet" first), Not back yet, Change due date (+1 week) with timeline, a loan with no due date: Set date (1 week) then Remove due date (loans-no-due-date), Got it back from the card (one tap) and from a row (confirm sheet), closed loan timeline | Push texts |
 | F6 Overdue and nudges | long-confirm-label (due-today loan) | "Due today" rows and the Got it back confirm on a loan due today | Anything that needs the date to pass (overdue cards, Nudge, reminders): backend tests cover the reminder rules |
-| F7 Lend in person | loans-return, new-user-and-delete-account | Lend a book → Which book? → On LendShelf contact or Someone else (with and without a number), due chips, Lent screen ("They'll see it…", "isn't on LendShelf. Invite them?"), borrower sees it under With you | Picking from the phone's address book list, Invite and Tell them on WhatsApp |
+| F7 Lend in person | loans-return, loans-no-due-date, new-user-and-delete-account | Lend a book → Which book? → On LendShelf contact or Someone else (with and without a number), due chips and the No due date chip, Lent screen ("They'll see it…", "isn't on LendShelf. Invite them?"), borrower sees it under With you | Picking from the phone's address book list, Invite and Tell them on WhatsApp |
 | F8 Add books | library | Search → add, ISBN → Look up this ISBN → add (duplicate warning), Type it in → catalogue check → confirm step, Discard confirm (Keep editing / Discard), the Remove from your wishlist prompt after adding a wishlisted book (wishlisted first from the Book page heart, then Remove) | Scan with the camera, cover photo; a typed book is not saved (it would leave a custom catalogue record) |
 | F9 Manage my library | library, loans-requests | Sharing Lendable / Not lending / Hidden, Hide with a pending request (Hide and decline), Edit edition, New collection, share switch, move up/down, rename, move a copy, delete collection (books move), delete a copy, Delete disabled while out | Make private / delete collection with pending requests (S9), 480-book limit |
 | F10 Reviews | reviews, loans-return | Write (stars and text), edit, delete; review stars on a returned loan open the review screen | Push "How was it?" |
@@ -68,7 +69,7 @@ What each flow in [USER-FLOWS.md](../docs/overview/USER-FLOWS.md) and each scena
 | S4 Stale actions and races | — | Needs two phones acting at the same moment |
 | S5 Return dispute | loans-return | Automated |
 | S6 Not collected | loans-requests, loans-competing | Automated |
-| S7 Due date change | loans-return | Automated |
+| S7 Due date change | loans-return, loans-no-due-date | Automated, including setting and removing a date on a loan with none |
 | S8 Hide while someone looks | loans-requests | Hiding with a pending request; the viewer's open Copy page switching live needs two phones |
 | S9 Delete a shared collection with a request | — | Manual |
 | S10 Owner records a loan to an app user | loans-return | Automated |
@@ -92,7 +93,7 @@ They rely on this existing data:
 |---|---|
 | Asha (01) and Ravi (02) have each other saved; Meera (03) has Asha saved; Ravi and Meera don't see each other | all multi-account flows |
 | Asha's *Atomic Habits* available, not marked or reviewed by Ravi, not on his wishlist | reading, wishlist-ask-button, find-a-book, library, reviews, loans-competing |
-| Ravi's *Sapiens*, *The Alchemist*, *The Hobbit* and *Siddhartha* available | loans-requests, loans-return, new-user-and-delete-account |
+| Ravi's *Sapiens*, *The Alchemist*, *The Hobbit* and *Siddhartha* available | loans-requests, loans-return, loans-no-due-date, new-user-and-delete-account |
 | A book Ravi has lent out (*Animal Farm* with Asha) | long-confirm-label, account-switch, library |
 | *Project Hail Mary* on Ravi's wishlist, a copy with Meera | account-switch |
 | Asha's *Malgudi Days QA* set to Not lending | find-a-book |

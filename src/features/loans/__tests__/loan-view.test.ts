@@ -426,5 +426,16 @@ describe('no due date (DECISIONS #12a)', () => {
       dueChangedAt: ts(day(-1)),
     });
     expect(labels(removed)).toEqual(['Lent to Asha (due 25 Nov)', 'Due date removed']);
+    // Lent with no date (firstDueDate null), a date set, then removed: no "(due …)" on the
+    // lend row (web check, 2026-12-02).
+    const setThenRemoved = loan({
+      ...started,
+      dueDate: null,
+      firstDueDate: null,
+      dueChangedAt: ts(day(-1)),
+    });
+    expect(labels(setThenRemoved)).toEqual(['Lent to Asha', 'Due date removed']);
+    const setNull = loan({ ...set, firstDueDate: null });
+    expect(labels(setNull)).toEqual(['Lent to Asha', 'Due date set to 5 Dec']);
   });
 });

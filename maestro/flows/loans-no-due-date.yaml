@@ -1,0 +1,115 @@
+# F7 and F5 with no due date (DECISIONS #12a): Ravi lends Siddhartha in person to "E2E Keeper"
+# (not on LendShelf, no number) with the No due date chip. The loan says "No due date" with
+# "Keep it as long as you like"; he sets a date (1 week), removes it again, then takes the book
+# back with Got it back, so Siddhartha ends available and the loan returned.
+#
+# Uses Ravi (+91 90000 00002) only; no pushes or WhatsApp (the borrower has no number).
+appId: com.lendshelf.app
+name: Loans - no due date
+tags:
+  - loans
+---
+- runFlow: ../subflows/as-ravi.yaml
+- tapOn: "Loans"
+- tapOn: "Lend a book"
+- extendedWaitUntil:
+    visible: "Which book\\?"
+    timeout: 15000
+- tapOn: "Search your books"
+- inputText: "Siddhartha"
+- hideKeyboard
+- tapOn:
+    text: "Siddhartha"
+    index: 1
+- extendedWaitUntil:
+    visible: "Who’s borrowing it\\?"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Someone else"
+    direction: DOWN
+- tapOn: "Someone else"
+- tapOn:
+    id: "borrower-name"
+- inputText: "E2E Keeper"
+- hideKeyboard
+- tapOn: "Use this person"
+
+# No due date: the summary under the chips says so instead of "Back by …".
+- tapOn: "No due date"
+- assertVisible: "No due date · keep it as long as you like"
+- assertNotVisible: "Back by .*"
+- tapOn: "Lend to E2E.*"
+- extendedWaitUntil:
+    visible: "Lent to E2E Keeper"
+    timeout: 20000
+- assertVisible: "No due date: E2E can keep “Siddhartha” as long as they like."
+- assertNotVisible: "Tell them on WhatsApp"
+- tapOn: "Done"
+- runFlow: ../subflows/dismiss-push-ask.yaml
+
+# The loan screen: "No due date" with the hint and a Set date link.
+- runFlow: ../subflows/to-tabs.yaml
+- tapOn: "Loans"
+- extendedWaitUntil:
+    visible: "Siddhartha"
+    timeout: 15000
+- tapOn:
+    text: "Siddhartha"
+    below: "Out with friends"
+- extendedWaitUntil:
+    visible: "No due date. Keep it as long as you like. Set a due date"
+    timeout: 15000
+- assertVisible: "With E2E"
+
+# Set a date: the sheet starts at 3 weeks and offers the from-today chips.
+- tapOn: "No due date. Keep it as long as you like. Set a due date"
+- extendedWaitUntil:
+    visible: "Set a due date"
+    timeout: 10000
+- assertVisible: "When should “Siddhartha” come back\\?"
+- tapOn: "1 week"
+- tapOn: "Save due date"
+- extendedWaitUntil:
+    visible: "Due date set to .*"
+    timeout: 20000
+- assertVisible: "“Siddhartha” is now due back .*"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Due .*\\. In 1 week\\. Change due date"
+    timeout: 15000
+
+# Remove it again: the chip turns the confirm button into "Remove due date".
+- tapOn: "Due .*\\. In 1 week\\. Change due date"
+- extendedWaitUntil:
+    visible: "Change due date"
+    timeout: 10000
+- tapOn:
+    text: "Remove due date"
+    index: 0
+- assertVisible: "No due date\\. Keep it as long as you like\\."
+- tapOn:
+    text: "Remove due date"
+    index: 1
+- extendedWaitUntil:
+    visible: "Due date removed"
+    timeout: 20000
+- assertVisible: "No due date for “Siddhartha”. Keep it as long as you like."
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "No due date. Keep it as long as you like. Set a due date"
+    timeout: 15000
+# Timeline: the lend row has no "(due …)": it was lent without a date (the date set in between
+# isn't the lend-time one).
+- assertVisible: "Due date removed"
+- assertVisible: "Lent to E2E"
+- assertNotVisible: "Lent to E2E \\(due .*"
+
+# Put the dev data back: Siddhartha returns to Ravi's shelf.
+- tapOn: "Got it back"
+- extendedWaitUntil:
+    visible: "Got “Siddhartha” back from E2E\\?"
+    timeout: 10000
+- tapOn: "Yes, it’s back"
+- extendedWaitUntil:
+    visible: "Back on your shelf"
+    timeout: 20000

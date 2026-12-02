@@ -492,11 +492,12 @@ export async function updateDueDate(deps: Deps, caller: Caller, data: unknown): 
     const now = ts(nowDate);
     // firstDueDate keeps the date set at accept/lend for the timeline ("Accepted (due 12 Dec) ·
     // Due date moved to 19 Dec", D4); only the first change records it. A loan lent with no due
-    // date has none to keep. `dueTs` null removes the due date ("Remove due date").
+    // date records null, so a date set and later removed doesn't pass for the lend-time one
+    // (DECISIONS #12a). `dueTs` null removes the due date ("Remove due date").
     tx.update(ref, {
       dueDate: dueTs,
       dueChangedAt: now,
-      ...(loan.firstDueDate || !loan.dueDate ? {} : { firstDueDate: loan.dueDate }),
+      ...(loan.dueChangedAt ? {} : { firstDueDate: loan.dueDate ?? null }),
       updatedAt: now,
     });
     if (itemSnap.exists && (itemSnap.data() as ItemDoc).activeLoanId === input.loanId) {
