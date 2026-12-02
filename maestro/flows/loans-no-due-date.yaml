@@ -95,9 +95,15 @@ tags:
     timeout: 20000
 - assertVisible: "No due date for “Siddhartha”. Keep it as long as you like."
 - tapOn: "Done"
+# Let the sheet finish closing first: once in 2 runs the loan screen's row was not found while
+# it was still going.
+- extendedWaitUntil:
+    notVisible: "No due date for “Siddhartha”. Keep it as long as you like."
+    timeout: 15000
+- waitForAnimationToEnd
 - extendedWaitUntil:
     visible: "No due date. Keep it as long as you like. Set a due date"
-    timeout: 15000
+    timeout: 20000
 # Timeline: the lend row has no "(due …)": it was lent without a date (the date set in between
 # isn't the lend-time one).
 - assertVisible: "Due date removed"
