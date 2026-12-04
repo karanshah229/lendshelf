@@ -132,7 +132,7 @@ Deploy steps, IAM gotchas and the budget alert are in [functions/README.md → D
 
 1. **Prod signing keys.** Add the SHA-1 and SHA-256 of the real release key and of the Play app signing key to the prod Android app, then run `npm run firebase:config -- prod`. Phone sign-in on prod doesn't work until then. Local release APKs are signed with the debug keystore (android/app/build.gradle), so they only work against dev.
 2. **App Check.** The app doesn't include the App Check SDK yet. Add it, then set `ENFORCE_APP_CHECK=true` for the functions (see functions/README.md).
-3. **Expo / EAS and push.** The EAS project is `@karanshah229/lendshelf` (id in `app.config.ts`). No push credentials or EAS environment variables yet: continue from step 3 of [Push notifications setup](#push-notifications-setup).
+3. **Expo / EAS and push.** Done: the EAS project `@karanshah229/lendshelf` (id in `app.config.ts`), `com.lendshelf.app.dev` registered in `lendshelf-dev` with the EAS key's SHA-1 / SHA-256, `GOOGLE_SERVICES_JSON` on EAS for all three environments, and EAS-managed keystores for both app ids. Left: the FCM V1 service account keys (steps 5 to 8 of [Push notifications setup](#push-notifications-setup)); iOS isn't set up.
 4. **Builds for testers**:
    - Android APK: `npx eas-cli build -p android --profile dev` (once EAS is set up), or build locally (see [Android build](#android-build)).
    - iOS: `npx eas-cli build -p ios`, then `npx eas-cli submit -p ios` to TestFlight (needs your Apple Developer account).

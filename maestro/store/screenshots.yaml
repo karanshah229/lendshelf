@@ -1,0 +1,44 @@
+# Raw Play Store screenshots as Ravi (dev test data with real covers), saved to
+# docs/release/store/raw/. Run from the repo root:
+#   npm run e2e -- maestro/store/screenshots.yaml --no-finish
+# then frame them with `node scripts/store-graphics.mjs`. Never opens Me (it shows the number).
+appId: com.lendshelf.app
+name: Store screenshots
+---
+- runFlow: ../subflows/as-ravi.yaml
+- runFlow: ../subflows/to-tabs.yaml
+
+- tapOn: "Home"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "Home"
+    direction: UP
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: docs/release/store/raw/1-home
+
+- tapOn: "Browse"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: docs/release/store/raw/2-browse
+
+- runFlow:
+    file: ../subflows/open-book.yaml
+    env:
+      TITLE: "Atomic Habits"
+      AUTHOR: "James Clear"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: docs/release/store/raw/3-book
+- runFlow: ../subflows/to-tabs.yaml
+
+- tapOn: "My books"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: docs/release/store/raw/4-my-books
+
+- tapOn: "Loans"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: docs/release/store/raw/5-loans
+- tapOn: "Home"

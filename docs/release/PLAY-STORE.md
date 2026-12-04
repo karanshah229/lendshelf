@@ -114,11 +114,17 @@ Not collected: location, financial info, health, messages (chats happen in Whats
 
 ### Graphics
 
+All made by scripts, so they can be redone after a redesign:
+
+1. `npm run e2e -- maestro/store/screenshots.yaml --no-finish` captures the raw screens on the phone as Ravi (dev test data with real covers; Me is never opened, since it shows the number) into `store/raw/`.
+2. `node scripts/store-graphics.mjs` renders the icon, the feature graphic and the captioned screenshots into `store/`. Captions are in the script.
+
+
 | Asset | Size | State |
 |---|---|---|
-| App icon | 512×512 PNG, 32-bit, no transparency needed | Scale down `assets/images/icon.png` (1024×1024) |
-| Feature graphic | 1024×500 JPG or PNG | Not made yet |
-| Phone screenshots | 2–8, 16:9 or 9:16, 320–3840 px on each side | Not made yet. Take them on the Pixel from a prod-like account with real covers. The QA screenshots in `docs/ux/screens/` show test data and aren't suitable |
+| App icon | 512×512 PNG, 32-bit, no transparency needed | [store/icon-512.png](store/icon-512.png) |
+| Feature graphic | 1024×500 JPG or PNG | [store/feature-graphic.png](store/feature-graphic.png) |
+| Phone screenshots | 2–8, 16:9 or 9:16, 320–3840 px on each side | [store/screenshot-1.png](store/screenshot-1.png) to `screenshot-5.png`, 1080×1920 with a caption |
 
 ## Release track
 
