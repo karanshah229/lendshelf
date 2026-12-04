@@ -2,7 +2,12 @@
 /**
  * Play Store graphics, rendered with the Chrome on this computer (Playwright's `chrome` channel).
  *
- *   node scripts/store-graphics.mjs
+ *   node scripts/store-graphics.mjs                  frame what is in docs/release/store/raw/
+ *   node scripts/store-graphics.mjs --from-maestro   first copy the captures of the newest
+ *                                                    maestro/store/screenshots.yaml run into raw/
+ *
+ * Maestro 2 saves `takeScreenshot` files under ~/.maestro/tests/<run>/<flow name>/takeScreenshot/,
+ * not in the repo, hence --from-maestro.
  *
  * Writes to docs/release/store/:
  *   icon-512.png            the app icon at 512×512 (from assets/images/icon.png)
@@ -11,7 +16,8 @@
  *                           docs/release/store/raw/ (made by maestro/store/screenshots.yaml; see
  *                           docs/release/PLAY-STORE.md)
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,6 +27,26 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'docs', 'release', 'store');
 const rawDir = join(out, 'raw');
 mkdirSync(out, { recursive: true });
+
+if (process.argv.includes('--from-maestro')) {
+  // Run folders are named by date and time, so the last one sorted is the newest.
+  const tests = join(homedir(), '.maestro', 'tests');
+  const runs = existsSync(tests) ? readdirSync(tests).sort().reverse() : [];
+  const run = runs
+    .map((r) =>
+      join(tests, r, 'Store screenshots', 'takeScreenshot', 'docs', 'release', 'store', 'raw')
+    )
+    .find((d) => existsSync(d));
+  if (!run)
+    throw new Error(
+      `No "Store screenshots" run in ${tests}. Run maestro/store/screenshots.yaml first.`
+    );
+  mkdirSync(rawDir, { recursive: true });
+  for (const f of readdirSync(run).filter((name) => name.endsWith('.png'))) {
+    copyFileSync(join(run, f), join(rawDir, f));
+    console.log(`docs/release/store/raw/${f}  (from ${run})`);
+  }
+}
 
 // The icon's colours (assets/images/icon.png).
 const C = { cream: '#F4EBD9', green: '#1F6F5F', red: '#C8573F', navy: '#2E3F57', amber: '#F2B544' };

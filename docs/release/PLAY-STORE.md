@@ -116,8 +116,8 @@ Not collected: location, financial info, health, messages (chats happen in Whats
 
 All made by scripts, so they can be redone after a redesign:
 
-1. `npm run e2e -- maestro/store/screenshots.yaml --no-finish` captures the raw screens on the phone as Ravi (dev test data with real covers; Me is never opened, since it shows the number) into `store/raw/`.
-2. `node scripts/store-graphics.mjs` renders the icon, the feature graphic and the captioned screenshots into `store/`. Captions are in the script.
+1. `npm run e2e -- maestro/store/screenshots.yaml --no-finish` captures the raw screens on the phone as Ravi (dev test data with real covers; Me is never opened, since it shows the number) (Maestro keeps them under `~/.maestro/tests/`).
+2. `node scripts/store-graphics.mjs --from-maestro` copies them into `store/raw/`, then renders the icon, the feature graphic and the captioned screenshots into `store/`. Captions are in the script.
 
 
 | Asset | Size | State |

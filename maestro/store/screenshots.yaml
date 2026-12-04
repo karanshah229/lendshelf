@@ -1,7 +1,7 @@
-# Raw Play Store screenshots as Ravi (dev test data with real covers), saved to
-# docs/release/store/raw/. Run from the repo root:
+# Raw Play Store screenshots as Ravi (dev test data with real covers). Run from the repo root:
 #   npm run e2e -- maestro/store/screenshots.yaml --no-finish
-# then frame them with `node scripts/store-graphics.mjs`. Never opens Me (it shows the number).
+# then copy and frame them with `node scripts/store-graphics.mjs --from-maestro` (Maestro saves
+# the captures under ~/.maestro/tests/, not here). Never opens Me (it shows the number).
 appId: com.lendshelf.app
 name: Store screenshots
 ---

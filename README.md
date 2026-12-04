@@ -123,14 +123,14 @@ The backend tests start their own throwaway Firebase emulator from `firebase.tes
 | Storage bucket in `us-central1` (inside the free tier), rules deployed | Yes | Yes |
 | Android, iOS and web apps registered (`com.lendshelf.app`) | Yes | Yes |
 | Test phone numbers (+91 90000 00001 to 05) | Yes | No |
-| SHA-1 / SHA-256 of the signing key | Standard React Native debug keystore | Not yet |
+| SHA-1 / SHA-256 of the signing key | Debug keystore and the EAS key of `com.lendshelf.app.dev` | EAS upload key; the Play app signing key not yet |
 | End-to-end check on web (sign-in, account setup, save name, contact matching) | Passed | Not run |
 
 Deploy steps, IAM gotchas and the budget alert are in [functions/README.md → Deploying to dev / prod](functions/README.md#deploying-to-dev--prod).
 
 ### Left to do
 
-1. **Prod signing keys.** Add the SHA-1 and SHA-256 of the real release key and of the Play app signing key to the prod Android app, then run `npm run firebase:config -- prod`. Phone sign-in on prod doesn't work until then. Local release APKs are signed with the debug keystore (android/app/build.gradle), so they only work against dev.
+1. **Play app signing key.** The EAS upload key of `com.lendshelf.app` is registered on prod. Once the app exists in Play Console, add the SHA-1 and SHA-256 of the Play app signing key (Play Console → Test and release → App integrity) to the prod Android app, then run `npm run firebase:config -- prod`. Phone sign-in on prod doesn't work until then. Local release APKs are signed with the debug keystore (android/app/build.gradle), so they only work against dev.
 2. **App Check.** The app doesn't include the App Check SDK yet. Add it, then set `ENFORCE_APP_CHECK=true` for the functions (see functions/README.md).
 3. **Expo / EAS and push.** Done: the EAS project `@karanshah229/lendshelf` (id in `app.config.ts`), `com.lendshelf.app.dev` registered in `lendshelf-dev` with the EAS key's SHA-1 / SHA-256, `GOOGLE_SERVICES_JSON` on EAS for all three environments, and EAS-managed keystores for both app ids. Left: the FCM V1 service account keys (steps 5 to 8 of [Push notifications setup](#push-notifications-setup)); iOS isn't set up.
 4. **Builds for testers**:
