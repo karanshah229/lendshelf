@@ -85,6 +85,10 @@ function webConfig(): Record<string, string> | null {
   return JSON.parse(readFileSync(firebaseFile('web.json'), 'utf8')) as Record<string, string>;
 }
 
+/** EAS sets these on its builders; the iOS Firebase file is not uploaded for Android builds. */
+const ANDROID_ON_EAS =
+  process.env.EAS_BUILD === 'true' && process.env.EAS_BUILD_PLATFORM === 'android';
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: APP_ID === DEV_APP_ID ? 'LendShelf Dev' : 'LendShelf',
@@ -97,7 +101,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     bundleIdentifier: APP_ID,
     supportsTablet: false,
-    googleServicesFile: firebaseFile('GoogleService-Info.plist'),
+    // An Android build on EAS has only the Android file (EAS file variables per platform).
+    googleServicesFile: ANDROID_ON_EAS
+      ? (findFirebaseFile('GoogleService-Info.plist') ?? undefined)
+      : firebaseFile('GoogleService-Info.plist'),
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
     },
