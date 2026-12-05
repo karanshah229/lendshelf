@@ -341,6 +341,7 @@ Every title added starts with `MD<n>`, except "Siddhartha" (S11 needs a catalogu
 - Asha: MD3 Asha Shared, MD16 Asha Lend; wishlist "Siddhartha". Meera: MD1 Meera Garden.
 - Every loan created in this run is closed (returned, declined, cancelled or not collected). MD10's `dueDate` was backdated to `2026-11-26T06:30Z`, then `2026-11-26T12:00Z`, before it was closed. The job run sent one round of "Overdue" (no tokens).
 - Throwaway 04 created and deleted. Asha's links to Ravi and Meera kept ("Keep everyone").
+- **Cleaned on 5 Dec for the Play Store screenshots:** Asha's MD3 Asha Shared, MD16 Asha Lend and QA Retest Pixel were deleted, with their custom works, loans and Ravi's MD16 review. Ravi's closed test loans went too (121 in all). His history keeps the newest returned loan per real book and person (Sapiens with Asha and with Nikhil, The Hobbit and Nineteen Eighty-Four with Asha, Dune with Nikhil), plus the active Animal Farm loan. A JSON backup of every deleted document is in the git-ignored `firebase-config/dev-cleanup-backup-2026-12-05.json`.
 
 ### Fixes after this run
 - **E fixed:** deleting a shared collection into a private one now shows the named confirm ("Delete Fiction? … The request from Asha (Dune) will be declined.") and declines with `notLending` before the delete (`deleteToPrivateSheet`, shelves screen).
