@@ -1,6 +1,6 @@
 # Ravi lends in person (F7, S10): Sapiens to Asha (an app user he has saved) and The Alchemist
 # to "E2E Friend", who isn't on LendShelf. Both loans stay open for the next steps.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-ravi.yaml
 - tapOn: "Loans"

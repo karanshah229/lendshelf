@@ -2,7 +2,7 @@
 # matches, the catalogue), the Book page, a Person page with its filter, and Copy page states
 # (available, not lending).
 # Read-only (the catalogue result opened is a book already in the circle).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Find a book
 tags:
   - discover

@@ -1,5 +1,5 @@
 # Signs out from Me and waits for the Welcome screen.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - tapOn: "Me"
 - scrollUntilVisible:

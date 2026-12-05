@@ -1,6 +1,6 @@
 # Opens a book page from the Browse tab's search ("Does anyone have…?").
 # Params: TITLE (what to type) and AUTHOR (shown on the result row; tapped to open it).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: to-tabs.yaml
 - tapOn: "Browse"

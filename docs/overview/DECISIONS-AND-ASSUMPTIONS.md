@@ -67,7 +67,8 @@ Where an older document and the code disagree, the code wins; those differences 
 | Storage bucket in `us-central1`; Firestore and functions in `asia-south1` | The Storage free tier covers US regions only; covers are small and cached | Bucket in `asia-south1` (billed from the first byte) | Slightly slower first cover load | D41, D7 |
 | SMS sign-in limited to India | Users are in India; limits SMS abuse and cost | All regions | Numbers outside India can't sign in | README "Going live" (console setting) |
 | Dev test phone numbers +91 90000 00001 to 05, none on prod | Sign in without SMS for testing | Real SMS on dev | The code is kept outside the repo | README, HANDOFF |
-| One EAS project with two app ids: `com.lendshelf.app.dev` (dev builds) and `com.lendshelf.app` (prod) | EAS stores push credentials per app id; one project id keeps all Expo tokens in one project; both apps can be installed | Separate EAS projects | The dev id must be registered in `lendshelf-dev`; local builds keep `com.lendshelf.app` unless `APP_ID` is set | README "Push notifications setup", [app.config.ts:24](../../app.config.ts#L24) |
+| One EAS project with two app ids: `com.karanshah229.lendshelf.dev` (dev builds) and `com.karanshah229.lendshelf` (prod) | EAS stores push credentials per app id; one project id keeps all Expo tokens in one project; both apps can be installed | Separate EAS projects | The dev id must be registered in `lendshelf-dev`; local builds keep `com.karanshah229.lendshelf` unless `APP_ID` is set | README "Push notifications setup", [app.config.ts:24](../../app.config.ts#L24) |
+| App id `com.karanshah229.lendshelf` (was `com.lendshelf.app`), chosen 5 Dec 2026 | Another developer already uses `com.lendshelf.app` on Google Play, and Play package names are permanent | `app.lendshelf` (free on Play) | Every Firebase app, EAS keystore and FCM key was set up again for the new ids; the old `com.lendshelf.app` builds on test phones are separate apps | [app.config.ts:24](../../app.config.ts#L24) |
 
 ## Assumptions
 
@@ -100,7 +101,7 @@ Where an older document and the code disagree, the code wins; those differences 
 
 | Item | Effect today | What's needed | Source |
 |---|---|---|---|
-| Push delivery | No device has a push token; every push logs "Push skipped: no tokens" | Owner steps: `eas init`, paste the project id into `EAS_PROJECT_ID_DEFAULT`, register `com.lendshelf.app.dev` in dev, upload Firebase files and FCM V1 / APNs keys to EAS | README "Push notifications setup" |
+| Push delivery | No device has a push token; every push logs "Push skipped: no tokens" | Owner steps: `eas init`, paste the project id into `EAS_PROJECT_ID_DEFAULT`, register `com.karanshah229.lendshelf.dev` in dev, upload Firebase files and FCM V1 / APNs keys to EAS | README "Push notifications setup" |
 | Prod release signing keys | Phone sign-in on prod doesn't work | Add the release and Play app signing SHA-1/SHA-256 to the prod Android app, re-run `npm run firebase:config -- prod` | README "Going live" |
 | App Check | Off in both projects; the app has no provider | Add the App Check SDK, register providers, set `ENFORCE_APP_CHECK=true`, deploy | functions/README "App Check" |
 | Old due dates | Loans saved on dev before the fix keep 05:30 IST times; prod data not checked | Check or migrate before prod use | QA-ANDROID bug D |

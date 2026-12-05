@@ -2,7 +2,7 @@
 #   npm run e2e -- maestro/store/screenshots.yaml --no-finish
 # then copy and frame them with `node scripts/store-graphics.mjs --from-maestro` (Maestro saves
 # the captures under ~/.maestro/tests/, not here). Never opens Me (it shows the number).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Store screenshots
 ---
 - runFlow: ../subflows/as-ravi.yaml

@@ -2,7 +2,7 @@
 # Meera signs in where Ravi was: nothing of Ravi's shows, and she doesn't see Ravi's books
 # (she hasn't saved him). Back as Ravi, his data is all there, and Meera's copy of a book on
 # his wishlist stays invisible to him. Read-only.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Account switch and visibility
 tags:
   - auth

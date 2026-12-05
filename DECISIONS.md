@@ -4,7 +4,7 @@ Product decisions agreed with the owner are in SPEC.md §1. This file records sy
 
 | # | Decision | Why |
 |---|---|---|
-| 1 | Project name **LendShelf**, app id `com.lendshelf.app` | Works for books now and "lend anything" later. Easy to rename before store release. |
+| 1 | Project name **LendShelf**, app id `com.karanshah229.lendshelf` | Works for books now and "lend anything" later. Easy to rename before store release. |
 | 2 | Native uses React Native Firebase; web uses the Firebase JS SDK behind one `@/lib/firebase` module | Phone sign-in on native needs RNFirebase; web build is used for dev/demo against emulators. **Superseded in part (row 38):** the web build is for development against `lendshelf-dev`. |
 | 3 | All loan writes go through callable functions | Loan state touches two users and an item; doing it server-side keeps it consistent and keeps rules simple. |
 | 4 | Shelf public/private toggles and shelf deletion go through callables | They must recompute `sharedWithContacts` on up to hundreds of items atomically. |

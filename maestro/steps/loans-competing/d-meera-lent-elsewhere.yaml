@@ -1,6 +1,6 @@
 # Meera sees "Lent to someone else" (never who has it) with a back-watch the server made, and
 # turns "Notify me" off and on again (F4, F11).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-meera.yaml
 - tapOn: "Loans"

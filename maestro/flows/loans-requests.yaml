@@ -2,7 +2,7 @@
 # Asha asks Ravi for four books and cancels one; Ravi declines one with a reason, accepts one
 # and hides one (which declines it); Asha sees each answer; Ravi closes the accepted loan as
 # not collected. Every loan it opens ends declined, cancelled or closed.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Loans - requests
 tags:
   - loans

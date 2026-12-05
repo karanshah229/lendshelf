@@ -1,5 +1,5 @@
 # Opens My books with no filter and searches it. Param: QUERY.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: to-tabs.yaml
 - tapOn: "My books"

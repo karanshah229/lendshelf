@@ -4,7 +4,7 @@
 # Uses the throwaway number +91 90000 00004, which the flow creates and deletes. Ravi lends it
 # The Hobbit by number; after the throwaway deletes its account Ravi sees it left and marks
 # the book back. Ends with Ravi signed in.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: New user and delete account
 tags:
   - auth

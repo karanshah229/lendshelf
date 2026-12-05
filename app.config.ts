@@ -16,13 +16,13 @@ if (APP_ENV !== 'dev' && APP_ENV !== 'prod') {
 }
 
 /**
- * Android application id and iOS bundle id. `com.lendshelf.app` unless APP_ID says otherwise.
- * The EAS dev builds (eas.json) use `com.lendshelf.app.dev`, so they install next to the
+ * Android application id and iOS bundle id. `com.karanshah229.lendshelf` unless APP_ID says otherwise.
+ * The EAS dev builds (eas.json) use `com.karanshah229.lendshelf.dev`, so they install next to the
  * store app and get their own FCM / APNs credentials on EAS; that id must be registered in
- * lendshelf-dev first (README → Push notifications setup). Prod is always `com.lendshelf.app`.
+ * lendshelf-dev first (README → Push notifications setup). Prod is always `com.karanshah229.lendshelf`.
  */
-const PROD_APP_ID = 'com.lendshelf.app';
-const DEV_APP_ID = 'com.lendshelf.app.dev';
+const PROD_APP_ID = 'com.karanshah229.lendshelf';
+const DEV_APP_ID = 'com.karanshah229.lendshelf.dev';
 const APP_ID = process.env.APP_ID || PROD_APP_ID;
 if (APP_ID !== PROD_APP_ID && APP_ID !== DEV_APP_ID) {
   throw new Error(`APP_ID must be ${PROD_APP_ID} or ${DEV_APP_ID} (got "${APP_ID}")`);

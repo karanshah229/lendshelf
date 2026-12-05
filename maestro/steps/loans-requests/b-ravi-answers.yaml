@@ -1,7 +1,7 @@
 # Ravi answers: declines Sapiens ("I'm reading it"), accepts The Alchemist with the preset
 # 3 weeks, and hides The Hobbit while Asha's request is open, which declines it (F4, F9, S8).
 # The Hobbit goes back to Lendable at once.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-ravi.yaml
 - tapOn: "Loans"

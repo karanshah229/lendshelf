@@ -1,6 +1,6 @@
 # Asha asks Ravi for Sapiens (with a note), The Alchemist and The Hobbit, and asks for
 # Siddhartha then cancels it (F3).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-asha.yaml
 

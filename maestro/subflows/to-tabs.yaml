@@ -1,5 +1,5 @@
 # Goes back to the tab bar from any pushed screen (Book, Copy, Loan, Wishlist...).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - repeat:
     times: 6

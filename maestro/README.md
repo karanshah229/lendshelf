@@ -148,7 +148,7 @@ cd android; ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a; cd .
 adb -s 32231JEGR12038 install -r android/app/build/outputs/apk/release/app-release.apk
 ```
 
-The APK is `com.lendshelf.app`, signed with the debug keystore, so it signs in on dev only. A cold build takes 30+ minutes; skip it when the installed app already matches the code you want to test.
+The APK is `com.karanshah229.lendshelf`, signed with the debug keystore, so it signs in on dev only. A cold build takes 30+ minutes; skip it when the installed app already matches the code you want to test.
 
 ## 3. Run the flows
 

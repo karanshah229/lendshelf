@@ -53,7 +53,7 @@ v1 is **books only**, but records are named generically (`Item`, `Loan`, `catego
 | Scanning | `expo-camera` barcode scanning (EAN-13), continuous mode |
 | Tests | Jest (`jest-expo`) for app logic; Vitest + `@firebase/rules-unit-testing` for rules; Vitest for functions, against a throwaway test-only emulator (`firebase.test.json`, project `demo-lendshelf`) |
 
-App id: `com.lendshelf.app` (Android package and iOS bundle id).
+App id: `com.karanshah229.lendshelf` (Android package and iOS bundle id).
 
 ---
 

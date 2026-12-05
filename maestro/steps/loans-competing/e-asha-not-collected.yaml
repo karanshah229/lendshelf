@@ -1,6 +1,6 @@
 # Asha closes Ravi's loan as not collected: the copy is available again and Meera's watch
 # fires and clears (F5, S3, S6).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-asha.yaml
 - tapOn: "Loans"

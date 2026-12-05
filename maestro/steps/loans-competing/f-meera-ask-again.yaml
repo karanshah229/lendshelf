@@ -1,6 +1,6 @@
 # Meera's declined request now says the copy is back and offers Ask again; her back-watch is
 # gone (S3).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-meera.yaml
 - tapOn: "Loans"

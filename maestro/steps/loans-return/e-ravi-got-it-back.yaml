@@ -1,6 +1,6 @@
 # Asha says it's back again: Ravi's card confirms it in one tap, with no confirm sheet because
 # both sides agree (F5 step 5, S1).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-ravi.yaml
 - tapOn: "Loans"

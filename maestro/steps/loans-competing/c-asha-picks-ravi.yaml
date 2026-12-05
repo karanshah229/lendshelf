@@ -1,6 +1,6 @@
 # Asha has two requests for one copy: the grouped card offers "Lend to Ravi" and "Lend to
 # Meera". She lends it to Ravi; Meera's request is declined as lent to someone else (F4).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-asha.yaml
 - tapOn: "Loans"

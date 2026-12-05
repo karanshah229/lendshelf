@@ -3,7 +3,7 @@
 # Uses Ravi (+91 90000 00002) and Asha's "Atomic Habits". Ravi must not have marked that book
 # yet; the flow puts it back that way at the end (Remove from Read) and leaves the share switch
 # as it found it. It opens the review screen but never posts a review.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Reading
 tags:
   - reading

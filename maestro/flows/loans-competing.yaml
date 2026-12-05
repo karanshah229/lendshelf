@@ -1,7 +1,7 @@
 # S3 competing requests and the server-made back-watch: Ravi and Meera both ask Asha for
 # Atomic Habits; Asha lends it to Ravi; Meera is told it went to someone else and can turn
 # "Notify me" off and on; Asha closes the loan as not collected; Meera can ask again.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Loans - competing requests
 tags:
   - loans

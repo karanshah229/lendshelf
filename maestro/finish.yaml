@@ -1,5 +1,5 @@
 # Run by `npm run e2e` after the flows, pass or fail: leave the phone signed in as Ravi on Home.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Finish as Ravi
 ---
 - runFlow: subflows/as-ravi.yaml

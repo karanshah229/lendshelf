@@ -1,7 +1,7 @@
 # Signs in from the Welcome screen with a dev test number.
 # Params: PHONE (10 digits, e.g. 9000000002) and CODE (that number's 6-digit code, from -e CODE_n).
 # A number with no profile yet (the throwaway 04) gets the name "E2E Throwaway".
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - extendedWaitUntil:
     visible: "Welcome to LendShelf"

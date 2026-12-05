@@ -2,7 +2,7 @@
 # the share sheet, F12 Me › Push notifications state, theme and the privacy policy.
 # Ravi's pickup note is changed and put back exactly as it was. Never taps Sync now (it would
 # re-check the phone's address book) or anything inside the share sheet.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Profile and export
 tags:
   - me

@@ -3,7 +3,7 @@
 #
 # Uses Ravi (+91 90000 00002) and Asha's "Atomic Habits", which must be available to borrow.
 # Adds it to Ravi's wishlist only if it isn't there already, and takes it off again at the end.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Wishlist Ask button
 tags:
   - home

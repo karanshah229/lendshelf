@@ -49,7 +49,7 @@ module.exports = function withA11yAudit(config) {
       app.provider.push({
         $: {
           'android:name': PROVIDER,
-          'android:authorities': `${cfg.android?.package ?? 'com.lendshelf.app'}.a11yaudit`,
+          'android:authorities': `${cfg.android?.package ?? 'com.karanshah229.lendshelf'}.a11yaudit`,
           'android:exported': 'false',
         },
       });

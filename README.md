@@ -121,18 +121,18 @@ The backend tests start their own throwaway Firebase emulator from `firebase.tes
 | Phone auth on, SMS limited to India (IN) | Yes | Yes |
 | All 19 Cloud Functions deployed in `asia-south1` | Yes | Yes |
 | Storage bucket in `us-central1` (inside the free tier), rules deployed | Yes | Yes |
-| Android, iOS and web apps registered (`com.lendshelf.app`) | Yes | Yes |
+| Android, iOS and web apps registered (`com.karanshah229.lendshelf`) | Yes | Yes |
 | Test phone numbers (+91 90000 00001 to 05) | Yes | No |
-| SHA-1 / SHA-256 of the signing key | Debug keystore and the EAS key of `com.lendshelf.app.dev` | EAS upload key; the Play app signing key not yet |
+| SHA-1 / SHA-256 of the signing key | Debug keystore and the EAS key of `com.karanshah229.lendshelf.dev` | EAS upload key; the Play app signing key not yet |
 | End-to-end check on web (sign-in, account setup, save name, contact matching) | Passed | Not run |
 
 Deploy steps, IAM gotchas and the budget alert are in [functions/README.md → Deploying to dev / prod](functions/README.md#deploying-to-dev--prod).
 
 ### Left to do
 
-1. **Play app signing key.** The EAS upload key of `com.lendshelf.app` is registered on prod. Once the app exists in Play Console, add the SHA-1 and SHA-256 of the Play app signing key (Play Console → Test and release → App integrity) to the prod Android app, then run `npm run firebase:config -- prod`. Phone sign-in on prod doesn't work until then. Local release APKs are signed with the debug keystore (android/app/build.gradle), so they only work against dev.
+1. **Play app signing key.** The EAS upload key of `com.karanshah229.lendshelf` is registered on prod. Once the app exists in Play Console, add the SHA-1 and SHA-256 of the Play app signing key (Play Console → Test and release → App integrity) to the prod Android app, then run `npm run firebase:config -- prod`. Phone sign-in on prod doesn't work until then. Local release APKs are signed with the debug keystore (android/app/build.gradle), so they only work against dev.
 2. **App Check.** The app doesn't include the App Check SDK yet. Add it, then set `ENFORCE_APP_CHECK=true` for the functions (see functions/README.md).
-3. **Expo / EAS and push.** Done: the EAS project `@karanshah229/lendshelf` (id in `app.config.ts`), `com.lendshelf.app.dev` registered in `lendshelf-dev` with the EAS key's SHA-1 / SHA-256, `GOOGLE_SERVICES_JSON` on EAS for all three environments, and EAS-managed keystores for both app ids. Left: the FCM V1 service account keys (steps 5 to 8 of [Push notifications setup](#push-notifications-setup)); iOS isn't set up.
+3. **Expo / EAS and push.** Done: the EAS project `@karanshah229/lendshelf` (id in `app.config.ts`), `com.karanshah229.lendshelf.dev` registered in `lendshelf-dev` with the EAS key's SHA-1 / SHA-256, `GOOGLE_SERVICES_JSON` on EAS for all three environments, and EAS-managed keystores for both app ids. Left: the FCM V1 service account keys (steps 5 to 8 of [Push notifications setup](#push-notifications-setup)); iOS isn't set up.
 4. **Builds for testers**:
    - Android APK: `npx eas-cli build -p android --profile dev` (once EAS is set up), or build locally (see [Android build](#android-build)).
    - iOS: `npx eas-cli build -p ios`, then `npx eas-cli submit -p ios` to TestFlight (needs your Apple Developer account).
@@ -147,16 +147,16 @@ Pushes go through the Expo push service. Expo hands them to FCM on Android and A
 
 | EAS build profile | `APP_ENV` | App id (Android and iOS) | Firebase project | Output |
 |---|---|---|---|---|
-| `development` | `dev` | `com.lendshelf.app.dev` | `lendshelf-dev` | Dev client APK / iOS internal build |
-| `dev` | `dev` | `com.lendshelf.app.dev` | `lendshelf-dev` | APK, internal distribution |
-| `prod` | `prod` | `com.lendshelf.app` | `lendshelf-prod` | AAB for Play, iOS store build |
+| `development` | `dev` | `com.karanshah229.lendshelf.dev` | `lendshelf-dev` | Dev client APK / iOS internal build |
+| `dev` | `dev` | `com.karanshah229.lendshelf.dev` | `lendshelf-dev` | APK, internal distribution |
+| `prod` | `prod` | `com.karanshah229.lendshelf` | `lendshelf-prod` | AAB for Play, iOS store build |
 
 Why:
 
 - EAS stores push credentials per app id. A separate dev id lets each id carry the FCM key of its own Firebase project.
 - Both variants share one EAS project id, so all Expo push tokens belong to one project.
 - The dev build installs next to the store app, and the two signing keys never clash.
-- Local builds are unchanged. They keep `com.lendshelf.app` unless you set `APP_ID=com.lendshelf.app.dev`.
+- Local builds are unchanged. They keep `com.karanshah229.lendshelf` unless you set `APP_ID=com.karanshah229.lendshelf.dev`.
 
 **Firebase config files on EAS.** `firebase-config/` is git-ignored, so EAS never sees it. app.config.ts first reads the path in `GOOGLE_SERVICES_JSON`, `GOOGLE_SERVICE_INFO_PLIST` and `FIREBASE_WEB_JSON`. If a variable is unset or its file doesn't exist, it falls back to `firebase-config/<env>/`. On EAS these are "file" environment variables. Native builds on EAS don't need `web.json`.
 
@@ -166,7 +166,7 @@ You need an Expo account. iOS also needs a paid Apple Developer account. Keep ev
 
 1. Log in to EAS: `npx eas-cli login`.
 2. Create the EAS project: `npx eas-cli init`. It can't edit the dynamic app.config.ts, so it prints the project id. Paste that id into `EAS_PROJECT_ID_DEFAULT` in app.config.ts and commit it. The id isn't a secret. `EAS_PROJECT_ID`, `EAS_PROJECT_ID_DEV` or `EAS_PROJECT_ID_PROD` still override it if set.
-3. Register the dev variant in Firebase. In the `lendshelf-dev` console, add an Android app and an iOS app, both with the id `com.lendshelf.app.dev`. Download the new `google-services.json` and `GoogleService-Info.plist` for these apps. For local builds of this variant, also add the debug keystore's SHA-1 and SHA-256 to the new Android app. (`npm run firebase:config` takes the first app it finds, so it may fetch the other app's `.plist`.)
+3. Register the dev variant in Firebase. In the `lendshelf-dev` console, add an Android app and an iOS app, both with the id `com.karanshah229.lendshelf.dev`. Download the new `google-services.json` and `GoogleService-Info.plist` for these apps. For local builds of this variant, also add the debug keystore's SHA-1 and SHA-256 to the new Android app. (`npm run firebase:config` takes the first app it finds, so it may fetch the other app's `.plist`.)
 4. Upload the Firebase config files to EAS. On expo.dev, open the project, then **Environment variables** → **Add variables**. Use type **File** and visibility **Secret**:
    - `GOOGLE_SERVICES_JSON`: the dev file for `development` and `preview`; `firebase-config/prod/google-services.json` for `production`.
    - `GOOGLE_SERVICE_INFO_PLIST`: the same split, with the `.plist` files.
@@ -174,7 +174,7 @@ You need an Expo account. iOS also needs a paid Apple Developer account. Keep ev
 5. Check that FCM V1 is on. In each Firebase project, open **Project settings** → **Cloud Messaging**. "Firebase Cloud Messaging API (V1)" must say Enabled.
 6. Create an FCM V1 key for `lendshelf-dev`. Open **Project settings** → **Service accounts** → **Generate new private key**.
 7. Upload it for the dev app id. Run `npx eas-cli credentials -p android`. Pick the `dev` profile, then **Google Service Account** → **Manage your Google Service Account Key for Push Notifications (FCM V1)** → **Set up** → **Upload a new service account key**.
-8. Repeat steps 6 and 7 for `lendshelf-prod`, with the `prod` profile (`com.lendshelf.app`).
+8. Repeat steps 6 and 7 for `lendshelf-prod`, with the `prod` profile (`com.karanshah229.lendshelf`).
 9. iOS only: register your test devices with `npx eas-cli device:create`. On the first iOS build, answer yes to "Setup Push Notifications" and to generating a new APNs key. One APNs key serves both bundle ids. You can also do this later from `npx eas-cli credentials -p ios`.
 10. Add the EAS signing fingerprints to Firebase, or phone sign-in fails. `npx eas-cli credentials -p android` shows the SHA-1 and SHA-256 per app id. Add them to the matching Android app in Firebase. For prod, also add the Play app signing key later.
 11. Optional, recommended before prod: turn on enhanced push security.
@@ -201,7 +201,7 @@ You need an Expo account. iOS also needs a paid Apple Developer account. Keep ev
 - iOS needs the Apple Developer Program (yearly fee). Play needs a one-off developer fee.
 - The access-token secret costs cents at most in Secret Manager.
 - Free alternatives to EAS Build:
-  - Build locally with Gradle (see [Android build](#android-build)). Pushes still work, because the credentials live in the EAS project, not the build. For the dev variant, set `APP_ID=com.lendshelf.app.dev` and put the dev app's `google-services.json` in `firebase-config/dev/`.
+  - Build locally with Gradle (see [Android build](#android-build)). Pushes still work, because the credentials live in the EAS project, not the build. For the dev variant, set `APP_ID=com.karanshah229.lendshelf.dev` and put the dev app's `google-services.json` in `firebase-config/dev/`.
   - `npx eas-cli build --local` runs the EAS build on your own machine. It needs macOS or Linux; on Windows, use WSL.
 
 ## Android build

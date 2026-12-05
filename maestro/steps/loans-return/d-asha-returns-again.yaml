@@ -1,6 +1,6 @@
 # Asha sees "Ravi hasn't got Sapiens back yet" with the moved due date and says she returned
 # it again (S5). Her back-watch on The Alchemist is gone now that it is back (F11, S12).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-asha.yaml
 - tapOn: "Loans"

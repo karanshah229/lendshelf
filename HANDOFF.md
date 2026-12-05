@@ -23,7 +23,7 @@ The UX v1.1 and environment changes are in commit `fd901b7`.
 | Phone auth, SMS limited to India | |
 | 19 Cloud Functions (`asia-south1`) | |
 | Storage bucket (`us-central1`, inside the free tier) and rules | |
-| Android, iOS and web apps (`com.lendshelf.app`) | |
+| Android, iOS and web apps (`com.karanshah229.lendshelf`) | |
 
 **Checked on dev.** Dev passed an end-to-end check on web: sign-in with a test number, account setup, saving a name and contact matching.
 
@@ -80,7 +80,7 @@ The Firebase emulators, demo users and emulator-mode builds are gone. `dist-apk/
 
 Steps 1 and 2 are done (see the 2026-11-21 update above); README → *Going live* has the current list. As written then:
 
-1. ~~Create a Firebase project on the Blaze plan. Enable Phone auth, Firestore (`asia-south1`) and Storage. Add Android and iOS apps (`com.lendshelf.app`), then replace `google-services.json` and `GoogleService-Info.plist`.~~ Done as `lendshelf-dev` and `lendshelf-prod`; configs now come from `firebase-config/<env>/`.
+1. ~~Create a Firebase project on the Blaze plan. Enable Phone auth, Firestore (`asia-south1`) and Storage. Add Android and iOS apps (`com.karanshah229.lendshelf`), then replace `google-services.json` and `GoogleService-Info.plist`.~~ Done as `lendshelf-dev` and `lendshelf-prod`; configs now come from `firebase-config/<env>/`.
 2. ~~Deploy the rules, indexes and functions.~~ Done on both projects.
 3. Run `npx eas-cli init`, then build an APK (`eas build -p android --profile preview`) and an iOS build for TestFlight.
 
@@ -88,7 +88,7 @@ Steps 1 and 2 are done (see the 2026-11-21 update above); README → *Going live
 
 All of them are in [DECISIONS.md](DECISIONS.md) (37 rows). The ones you might want to revisit:
 
-- The name **LendShelf** and the app id `com.lendshelf.app`.
+- The name **LendShelf** and the app id `com.karanshah229.lendshelf`.
 - `syncContacts` is limited to 20 calls per user per day, to slow down number probing.
 - Pushes about a loan the owner recorded reach the borrower only if the borrower has the owner saved.
 - Borrow requests expire after 7 days. The default due date is 3 weeks; due dates can be up to 1 year out.

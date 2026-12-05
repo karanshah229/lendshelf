@@ -5,7 +5,7 @@
 # Ravi adds two Hidden copies of Atomic Habits (by search and by ISBN), works on one, then
 # deletes both and the collection it made. The typed-in book is never saved (saving would
 # leave a custom catalogue record behind).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Add books and manage the library
 tags:
   - library

@@ -1,7 +1,7 @@
 # Asha has Sapiens from Ravi (S10: it shows under With you, no pick-up window). She says she
 # returned it ("Not yet" first). On Ravi's Alchemist, which is out with E2E Friend, she taps
 # "Notify me when it's back" and sees it on her wishlist (F11, S12).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-asha.yaml
 - tapOn: "Loans"

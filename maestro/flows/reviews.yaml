@@ -2,7 +2,7 @@
 # Ravi reviews Asha's Atomic Habits from the Book page and edits it. Asha (who saved Ravi) sees
 # it, and sees what Ravi is reading; Meera (who didn't) doesn't see the review. Ravi deletes
 # the review at the end. Needs Ravi to have no review of Atomic Habits yet.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Reviews
 tags:
   - reviews

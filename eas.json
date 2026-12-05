@@ -13,7 +13,7 @@
       },
       "env": {
         "APP_ENV": "dev",
-        "APP_ID": "com.lendshelf.app.dev"
+        "APP_ID": "com.karanshah229.lendshelf.dev"
       }
     },
     "dev": {
@@ -24,7 +24,7 @@
       },
       "env": {
         "APP_ENV": "dev",
-        "APP_ID": "com.lendshelf.app.dev"
+        "APP_ID": "com.karanshah229.lendshelf.dev"
       }
     },
     "prod": {
@@ -36,7 +36,7 @@
       },
       "env": {
         "APP_ENV": "prod",
-        "APP_ID": "com.lendshelf.app"
+        "APP_ID": "com.karanshah229.lendshelf"
       }
     }
   },

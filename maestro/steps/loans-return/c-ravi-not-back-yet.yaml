@@ -1,6 +1,6 @@
 # Ravi answers Asha's "returned" with Not back yet (S5), moves the due date a week (F5, S7),
 # and confirms The Alchemist back from E2E Friend through the confirm sheet (F7).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-ravi.yaml
 - tapOn: "Loans"

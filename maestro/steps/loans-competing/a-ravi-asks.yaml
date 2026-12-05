@@ -1,5 +1,5 @@
 # Ravi asks Asha for Atomic Habits (S3, first requester).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-ravi.yaml
 - runFlow:

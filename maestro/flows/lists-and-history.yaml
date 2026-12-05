@@ -2,7 +2,7 @@
 # your circle), the Browse search clearing when you leave the tab, Loan history (search and
 # chips) and the Wishlist page's search and chips.
 # Read-only: nothing is asked for, added or changed.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Lists and history
 tags:
   - discover

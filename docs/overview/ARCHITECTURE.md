@@ -296,7 +296,7 @@ PROGRESS.md records start-up going from about 2.4 s to 1.7 s on dev. New functio
 |---|---|---|
 | Firebase project | `lendshelf-dev` | `lendshelf-prod` |
 | Selected when | `APP_ENV=dev` or unset | Only `APP_ENV=prod` |
-| App id | `com.lendshelf.app` locally; `com.lendshelf.app.dev` for EAS dev builds | `com.lendshelf.app` (enforced) |
+| App id | `com.karanshah229.lendshelf` locally; `com.karanshah229.lendshelf.dev` for EAS dev builds | `com.karanshah229.lendshelf` (enforced) |
 | Test phone numbers | +91 90000 00001 to 05 (no SMS sent) | None |
 | Android signing fingerprints registered | Standard React Native debug keystore | None yet, so phone sign-in on prod does not work |
 | Backend code (rules, indexes, functions) | Up to date | Up to date: deployed 28 Nov 2026 from f6e4875 (all 19 functions) |
@@ -350,7 +350,7 @@ Native settings that matter: Kotlin 2.3.21 for Firebase BoM 35, iOS dynamic fram
 | App registration code, pre-prompt, Android channel | Done |
 | EAS project | **Not created.** `EAS_PROJECT_ID_DEFAULT` is `''` in [app.config.ts:40](../../app.config.ts#L40), so the app logs "No EAS projectId" and registers no token |
 | FCM V1 key and APNs key on EAS | Not done |
-| Dev variant `com.lendshelf.app.dev` registered in `lendshelf-dev` | Not done |
+| Dev variant `com.karanshah229.lendshelf.dev` registered in `lendshelf-dev` | Not done |
 
 Until the owner steps in README "Push notifications setup" are done, every push logs "Push skipped: no tokens". In-app state (Needs you, Loans, badge) works without push.
 

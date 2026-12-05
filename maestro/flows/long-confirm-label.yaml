@@ -4,7 +4,7 @@
 #
 # Uses Ravi (+91 90000 00002), who needs a book out with a friend (Loans › Out with friends ›
 # Got it back). Opens the confirm and cancels it: the loan is not touched.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Long confirm label
 tags:
   - dialogs

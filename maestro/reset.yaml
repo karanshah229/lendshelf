@@ -5,7 +5,7 @@
 #
 # `npm run e2e` runs it before the full suite (skip with --no-reset). On its own:
 #   npm run e2e -- maestro/reset.yaml
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Reset Ravi's test data
 ---
 - runFlow: subflows/as-ravi.yaml

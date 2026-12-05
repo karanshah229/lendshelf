@@ -1,12 +1,12 @@
 # After a WhatsApp hand-off (wa.me opens WhatsApp, or Chrome when WhatsApp isn't installed),
 # comes back to LendShelf without touching the other app: nothing is ever sent.
 # Also used after the system share sheet (Invite, Export).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - waitForAnimationToEnd:
     timeout: 3000
 - launchApp:
-    appId: com.lendshelf.app
+    appId: com.karanshah229.lendshelf
     stopApp: false
 - waitForAnimationToEnd:
     timeout: 3000

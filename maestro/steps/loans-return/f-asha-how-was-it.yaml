@@ -1,6 +1,6 @@
 # Asha sees the closed loan: "Returned to Ravi", every return event in the timeline, and the
 # review stars (F10 entry point). A star opens the review screen; she leaves without saving.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-asha.yaml
 - tapOn: "Loans"

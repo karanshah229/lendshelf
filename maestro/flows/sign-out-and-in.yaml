@@ -1,7 +1,7 @@
 # F1 sign-in and F15 sign out for a returning user (Ravi, +91 90000 00002): sign out from Me,
 # an invalid number, a wrong code, Back from the code screen, then the right code brings back
 # the same account (straight to Home: the Contacts step is remembered on this phone).
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Sign out and back in
 tags:
   - auth

@@ -1,6 +1,6 @@
 # Asha sees each answer in words (F4 "what the borrower sees"): the yes with pick-up details,
 # "Ravi is reading it right now", and "Ravi isn't lending it at the moment".
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 ---
 - runFlow: ../../subflows/as-asha.yaml
 - tapOn: "Loans"

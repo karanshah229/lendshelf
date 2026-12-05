@@ -63,7 +63,7 @@ if (reportOnly) {
   adb('logcat', '-c');
   adb('shell', 'setprop', 'debug.lendshelf.a11y', '1');
   // The switch is read when a screen opens: restart the app so the first screen counts too.
-  adb('shell', 'am', 'force-stop', 'com.lendshelf.app');
+  adb('shell', 'am', 'force-stop', 'com.karanshah229.lendshelf');
 
   const raw = createWriteStream(rawPath);
   const logcat = spawn('adb', adbArgs('logcat', '-v', 'raw', '-s', 'LendShelfA11y:I'), {
@@ -85,7 +85,7 @@ if (reportOnly) {
       'shell',
       'monkey',
       '-p',
-      'com.lendshelf.app',
+      'com.karanshah229.lendshelf',
       '-c',
       'android.intent.category.LAUNCHER',
       '1'

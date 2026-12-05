@@ -1,7 +1,7 @@
 # The spotlight feature tour from Me › Take the tour: every step forward, one step back, Done back
 # on Home, then Android back ends a second run part way. The accessibility audit
 # (npm run a11y:android) scans each step's screen with the tip on top.
-appId: com.lendshelf.app
+appId: com.karanshah229.lendshelf
 name: Feature tour
 tags:
   - me
