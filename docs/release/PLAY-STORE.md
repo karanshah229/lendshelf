@@ -1,8 +1,21 @@
 # Google Play release
 
-What Play Console asks for, with the answers drafted from the code. The owner fills these in in Play Console; nothing here is submitted automatically. Check every answer against the app before submitting: Play rejects listings whose Data safety form doesn't match what the app does.
+What Play Console asks for, with the answers drafted from the code. Check every answer against the app before submitting: Play rejects listings whose Data safety form doesn't match what the app does.
 
 Blocking steps outside Play Console (EAS, signing keys, prod sign-in) are in README → *Going live*.
+
+## Play Console state (5 Dec 2026)
+
+The app is `com.karanshah229.lendshelf` in the personal developer account (`com.lendshelf.app` is taken on Play).
+
+| Section | State |
+|---|---|
+| Privacy policy, Ads, Advertising ID, Target audience, Government apps, Financial features, Health apps, Data safety | Saved, with the answers below |
+| Sign-in details | +91 90000 00010 and the instructions are saved. **The code isn't entered yet**: the owner types it in from `firebase-config/TEST-NUMBERS.md` |
+| Content rating | **Not done.** The IARC questionnaire means accepting IARC's terms, so the owner fills it in |
+| Default store listing | Name "LendShelf: Book Lending", the descriptions below, icon, feature graphic, screenshots 1 to 5 in order. AI asset declaration: "Don't label" (all graphics are script renders or real captures) |
+| Store settings | Category Books & reference; contact email and website as below |
+| Closed testing - Alpha | India only. Email list "LendShelf testers" (only the owner's account so far). Feedback email set. **No release yet**: the 87 MB AAB has to be uploaded by hand |
 
 ## Public pages
 
@@ -39,11 +52,11 @@ The app has no ads, analytics or crash reporting SDKs. All traffic is HTTPS.
 | Personal info › Name | Yes | Required | No | App functionality, Account management |
 | Personal info › Phone number | Yes | Required (sign-in) | No | App functionality, Account management |
 | Personal info › User IDs | Yes (Firebase user id) | Required | No | App functionality, Account management |
-| Contacts › Contacts | Yes (phone numbers only) | Optional | Yes. Numbers that don't match a user are discarded right after the check; matches are kept | App functionality |
+| Contacts › Contacts | Yes (phone numbers only) | Optional | No. Numbers that don't match a user are discarded right after the check, but matches are kept as links | App functionality |
 | Photos and videos › Photos | Yes (cover photos for books added by hand) | Optional | No | App functionality |
 | App activity › Other user-generated content | Yes (books, collections, reviews, ratings, loan messages, wishlist) | Required | No | App functionality |
 | App activity › Other actions | Yes (reading history: started and finished dates) | Optional | No | App functionality |
-| Device or other IDs › Device or other IDs | Yes (push notification token) | Optional | No | App functionality |
+| Device or other IDs › Device or other IDs | Yes (push token; the Firebase installation ID exists on every install) | Required | No | App functionality |
 
 Not collected: location, financial info, health, messages (chats happen in WhatsApp), audio, files, calendar, web browsing, and app info and performance.
 
@@ -64,10 +77,10 @@ Not collected: location, financial info, health, messages (chats happen in Whats
 | Section | Answer |
 |---|---|
 | Privacy policy | Prod privacy URL above |
-| App access | All features need sign-in. Give reviewers a prod test phone number and its fixed code (Firebase console › Authentication › Sign-in method › Phone › test numbers). Prod has none yet. Mention that the app is more useful with a second account, and seed that account with a few books |
+| App access | All features need sign-in. Give reviewers a prod test phone number and its fixed code (Firebase console › Authentication › Sign-in method › Phone › test numbers). Prod has +91 90000 00010 (code in the git-ignored `firebase-config/TEST-NUMBERS.md`). Mention that the app is more useful with a second account, and seed that account with a few books |
 | Ads | No ads |
 | Content rating | IARC questionnaire: category "Social" or "Reference". Users interact (borrow requests, reviews visible to contacts). There is no chat inside the app, no location sharing and no purchases |
-| Target audience | 13 and over (matches the policy). Not designed for children |
+| Target audience | 18 and over. Any age group under 18 brings in the Families policy in some countries. The privacy policy ("not meant for children under 13") still holds |
 | News app | No |
 | Government app | No |
 | Financial features | None |
@@ -77,7 +90,7 @@ Not collected: location, financial info, health, messages (chats happen in Whats
 
 ## Store listing (draft)
 
-**App name** (30 characters max): `LendShelf: Lend Books Friends` (29)
+**App name** (30 characters max): `LendShelf: Book Lending` (23)
 
 **Short description** (80 characters max):
 
