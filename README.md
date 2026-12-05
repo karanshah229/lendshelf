@@ -122,7 +122,7 @@ The backend tests start their own throwaway Firebase emulator from `firebase.tes
 | All 19 Cloud Functions deployed in `asia-south1` | Yes | Yes |
 | Storage bucket in `us-central1` (inside the free tier), rules deployed | Yes | Yes |
 | Android, iOS and web apps registered (`com.karanshah229.lendshelf`) | Yes | Yes |
-| Test phone numbers (+91 90000 00001 to 05) | Yes | No |
+| Test phone numbers | +91 90000 00001 to 06 | +91 90000 00010 (Play reviewer) |
 | SHA-1 / SHA-256 of the signing key | Debug keystore and the EAS key of `com.karanshah229.lendshelf.dev` | EAS upload key; the Play app signing key not yet |
 | End-to-end check on web (sign-in, account setup, save name, contact matching) | Passed | Not run |
 
