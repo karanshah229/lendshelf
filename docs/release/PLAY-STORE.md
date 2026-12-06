@@ -11,7 +11,8 @@ The app is `com.karanshah229.lendshelf` in the personal developer account (`com.
 | Section | State |
 |---|---|
 | Privacy policy, Ads, Advertising ID, Target audience, Government apps, Financial features, Health apps, Data safety | Saved, with the answers below |
-| Sign-in details | +91 90000 00010 and the instructions are saved. **The code isn't entered yet**: the owner types it in from `firebase-config/TEST-NUMBERS.md` |
+| Sign-in details | +91 90000 00010, its code (entered by the owner) and the instructions are saved |
+| Review | All changes, including release 2 (0.1.0) on Closed testing - Alpha, sent for review on 6 Dec 2026 |
 | Content rating | Saved 6 Dec 2026, "All other app types". Yes to: user content sharing, user content as the main content, friends-only interaction, online content (book data from Open Library / Google Books). No to everything else: no block, report or chat moderation; no violence, sexual content, language or drugs in catalogue content; no location sharing, purchases or rewards. Result: 12+ (IARC, USK, ClassInd), Teen (ESRB), Parental guidance (PEGI), all "Users interact" |
 | Default store listing | Name "LendShelf: Book Lending", the descriptions below, icon, feature graphic, screenshots 1 to 5 in order. AI asset declaration: "Don't label" (all graphics are script renders or real captures) |
 | Store settings | Category Books & reference; contact email and website as below |
