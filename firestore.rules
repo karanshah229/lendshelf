@@ -249,13 +249,13 @@ service cloud.firestore {
       return work != null && work.data.isCustom == true && work.data.createdBy == me();
     }
 
-    // Catalogue works (ol_/gb_ ids) are created only by resolveBook, so their
+    // Catalogue works (ol_/gb_/web_ ids) are created only by the backend, so their
     // copies need no document read: that keeps a batch of new copies within
     // Firestore's 20 document-access calls per request. A custom work
     // (custom_ id) must exist (getAfter: it may be created in the same batch)
     // and be mine.
     function workConsistent(d) {
-      return (d.workId.matches('(ol|gb)_.+') && d.isCustom == false)
+      return (d.workId.matches('(ol|gb|web)_.+') && d.isCustom == false)
         || (d.workId.matches('custom_.+') && d.isCustom == true && customWorkIsMine(d.workId));
     }
 

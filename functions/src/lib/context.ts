@@ -7,6 +7,10 @@ import type { Auth } from "firebase-admin/auth";
 import { FieldValue, getFirestore, initializeFirestore, Timestamp, type Firestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import type { FetchLike } from "./books.js";
+import { GOOGLE_BOOKS_API_KEY_SECRET } from "./google-books-key.js";
+import type { CoverText } from "./cover-read.js";
+import type { GenerateContent } from "./gemini.js";
+import type { WebSuggestion } from "./web-lookup.js";
 import { createPushSender, EXPO_ACCESS_TOKEN_SECRET, expoTransport, type PushSender } from "./push.js";
 import { COL, type UserDoc } from "../model.js";
 
@@ -16,6 +20,12 @@ export interface Deps {
   now: () => Date;
   push: PushSender;
   fetch: FetchLike;
+  /** Google Books API key; unset when the secret isn't bound (tests, emulator). */
+  googleBooksKey?: string;
+  /** Web search for an ISBN; unset when web lookup is off (USE_WEB_LOOKUP). */
+  webLookup?: (isbn13: string) => Promise<WebSuggestion | null>;
+  /** Read a book's details from a photo (base64); unset when cover reading is off (USE_COVER_READING). */
+  readCover?: (image: string, mimeType: string) => Promise<CoverText | null>;
   /** Delete everything under `covers/{uid}/` in Cloud Storage. */
   deleteUserFiles: (uid: string) => Promise<void>;
 }
@@ -90,6 +100,35 @@ function restFirestore(app: App): Firestore {
   }
 }
 
+let gemini: GenerateContent | undefined;
+/** Gemini on Vertex AI in this project, built on first use. */
+function geminiFor(project: string): GenerateContent {
+  gemini ??= (require("./gemini.js") as typeof import("./gemini.js")).vertexGenerate(project);
+  return gemini;
+}
+
+const gcpProject = () => process.env.GCLOUD_PROJECT || process.env.GCP_PROJECT;
+
+/** Only where USE_WEB_LOOKUP=true (functions/.env.*). */
+function webLookupFromEnv(): Deps["webLookup"] {
+  const project = gcpProject();
+  if (process.env.USE_WEB_LOOKUP !== "true" || !project) return undefined;
+  return (isbn13) => {
+    const web = require("./web-lookup.js") as typeof import("./web-lookup.js");
+    return web.findBookOnWeb(isbn13, geminiFor(project));
+  };
+}
+
+/** Only where USE_COVER_READING=true (functions/.env.*). */
+function readCoverFromEnv(): Deps["readCover"] {
+  const project = gcpProject();
+  if (process.env.USE_COVER_READING !== "true" || !project) return undefined;
+  return (image, mimeType) => {
+    const cover = require("./cover-read.js") as typeof import("./cover-read.js");
+    return cover.readCoverText(image, mimeType, geminiFor(project));
+  };
+}
+
 let cached: Deps | null = null;
 
 /**
@@ -111,6 +150,9 @@ export function defaultDeps(): Deps {
     },
     now: () => new Date(),
     fetch: fetchImpl as unknown as FetchLike,
+    googleBooksKey: process.env[GOOGLE_BOOKS_API_KEY_SECRET]?.trim() || undefined,
+    webLookup: webLookupFromEnv(),
+    readCover: readCoverFromEnv(),
     push: createPushSender({
       getTokens: firestoreTokenLookup(db),
       // Set only when the EXPO_ACCESS_TOKEN secret is bound (USE_EXPO_ACCESS_TOKEN=true).

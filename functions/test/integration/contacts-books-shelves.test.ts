@@ -136,6 +136,62 @@ describe("resolveBook (isbnIndex path, no network)", () => {
   });
 });
 
+describe("lookupBook / confirmWebBook (no network)", () => {
+  type Lookup = { status: string; plan?: string[]; book?: { workId: string; work: { title: string; source: string } } };
+
+  it("library step: found for an indexed ISBN, notFound otherwise, with the plan of later steps", async () => {
+    await db.collection(COL.isbnIndex).doc("9780547928227").set({ workId: WORK.id });
+    const hit = await asha.call<Lookup>("lookupBook", { isbn: "9780547928227", source: "library" });
+    expect(hit.status).toBe("found");
+    expect(hit.book?.workId).toBe(WORK.id);
+    // Web lookup is off in the test emulator (no key), so it isn't in the plan.
+    expect(hit.plan).toEqual(["openLibrary", "googleBooks"]);
+    const miss = await asha.call<Lookup>("lookupBook", { isbn: "9780000000002", source: "library" });
+    expect(miss).toEqual({ status: "notFound", plan: ["openLibrary", "googleBooks"] });
+  });
+
+  it("readCover: unavailable while cover reading is off, and checks its input", async () => {
+    const image = "A".repeat(200);
+    expect(await asha.call("readCover", { image, mimeType: "image/jpeg" })).toEqual({ status: "unavailable" });
+    await expectCode(asha.call("readCover", { image, mimeType: "image/heic" }), "invalid-argument");
+    await expectCode(asha.call("readCover", { image: "not base64!", mimeType: "image/png" }), "invalid-argument");
+  });
+
+  it("web step with web lookup off: notFound", async () => {
+    expect(await asha.call<Lookup>("lookupBook", { isbn: "9780000000002", source: "web" })).toEqual({ status: "notFound" });
+  });
+
+  it("confirmWebBook makes a Book from the stored suggestion only, and the next lookup finds it", async () => {
+    const isbn = "9789352139071";
+    await expectCode(asha.call("confirmWebBook", { isbn }), "failed-precondition");
+    await db.collection(COL.webLookups).doc(isbn).set({
+      suggestion: {
+        title: "Database Internals",
+        authors: ["Alex Petrov"],
+        publisher: "Shroff",
+        year: 2019,
+        sources: [{ title: "Bookswagon", url: "https://www.bookswagon.com/x" }],
+      },
+      checkedAt: new Date(),
+    });
+    const r = await asha.call<{ workId: string; work: { title: string; source: string; isCustom: boolean }; edition: { isbn: string; publisher: string } }>(
+      "confirmWebBook",
+      { isbn: "9352139070" },
+    );
+    expect(r.workId).toBe(`web_${isbn}`);
+    expect(r.work).toMatchObject({ title: "Database Internals", source: "web", isCustom: false });
+    expect(r.edition).toMatchObject({ isbn, publisher: "Shroff" });
+    const next = await asha.call<Lookup>("lookupBook", { isbn, source: "library" });
+    expect(next.book?.workId).toBe(`web_${isbn}`);
+  });
+
+  it("rejects invalid input", async () => {
+    await expectCode(asha.call("lookupBook", { isbn: "9780547928227", source: "bing" }), "invalid-argument");
+    await expectCode(asha.call("lookupBook", { isbn: "12345", source: "library" }), "invalid-argument");
+    await expectCode(asha.call("confirmWebBook", { isbn: "9780547928227", title: "x" }), "invalid-argument");
+  });
+});
+
 describe("setShelfVisibility / deleteShelf", () => {
   it("recomputes sharedWithContacts for every item on the shelf", async () => {
     const shelf = defaultShelfId(ravi.uid);

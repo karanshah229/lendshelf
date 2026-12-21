@@ -58,18 +58,18 @@ Aliases in `../.firebaserc`: `dev` = `lendshelf-dev`, `prod` = `lendshelf-prod`.
 
 ### State on 2026-11-21 (both projects on Blaze)
 
-Done in both: Firestore `(default)` in `asia-south1` with rules and indexes; Auth with the Phone provider (SMS limited to India; dev also has test numbers +919000000001..5, codes in firebase-config/TEST-NUMBERS.md or the console); Android/iOS/web apps; the Storage bucket `lendshelf-<env>.firebasestorage.app` in **`us-central1`** (inside Cloud Storage's free tier) with `storage.rules`; all 19 functions. Dev was checked end to end: sign-in with a test number, `onUserCreated`, `completeProfile`, `syncContacts`.
+Done in both: Firestore `(default)` in `asia-south1` with rules and indexes; Auth with the Phone provider (SMS limited to India; dev also has test numbers +919000000001..5, codes in firebase-config/TEST-NUMBERS.md or the console); Android/iOS/web apps; the Storage bucket `lendshelf-<env>.firebasestorage.app` in **`us-central1`** (inside Cloud Storage's free tier) with `storage.rules`; all 19 functions (`lookupBook`, `confirmWebBook` and `readCover`, added later, are on dev only). Dev was checked end to end: sign-in with a test number, `onUserCreated`, `completeProfile`, `syncContacts`.
 
-`secretmanager` stays off (nothing uses it). `firebaseappcheck` turns on when you open App Check in the console. Neither project has an App Engine app or an organization.
+`secretmanager`, `books` and `apikeys` are on in dev for the Google Books key (see [Google Books key](#google-books-key)); prod still needs them. `firebaseappcheck` turns on when you open App Check in the console. Neither project has an App Engine app or an organization.
 
 ### First deploy, in order (do dev completely, then prod)
 
 1. **Upgrade the project to Blaze and set a budget alert** (see below).
 2. **Create the Storage bucket:** Console → Storage → Get started → location `us-central1` (the free tier only covers US buckets; cover photos are small and cached, so the distance doesn't matter), production-mode rules. Both existing projects already have theirs. Do this before deploying, because `deploy:dev` includes `storage` and fails without a bucket, and `deleteAccount` would leave cover photos behind (it only logs a warning).
 3. **`npm run deploy:dev:dry-run`**: builds, discovers the functions and turns on the missing APIs (answer yes if asked). It prints the IAM roles the real deploy will grant. It deploys nothing.
-4. **`npm run deploy:dev`**: deploys Firestore rules and indexes, Storage rules and all 19 functions. On the first run it asks how many days to keep container images in Artifact Registry: answer `1`. You can set this later with `npm run firebase -- functions:artifacts:setpolicy --project dev`. If it asks whether to delete indexes that aren't in `firestore.indexes.json`, answer no unless you know why they're there.
+4. **`npm run deploy:dev`**: deploys Firestore rules and indexes, Storage rules and all 22 functions. On the first run it asks how many days to keep container images in Artifact Registry: answer `1`. You can set this later with `npm run firebase -- functions:artifacts:setpolicy --project dev`. If it asks whether to delete indexes that aren't in `firestore.indexes.json`, answer no unless you know why they're there.
 5. **Check it:**
-   - `npm run firebase -- functions:list --project dev` lists 19 functions.
+   - `npm run firebase -- functions:list --project dev` lists 22 functions.
    - Sign in on a dev build with test number +919000000001 (code in firebase-config/TEST-NUMBERS.md). `users/{uid}`, `phoneIndex/+919000000001` and `shelves/default_{uid}` should appear (that's `onUserCreated`).
    - Read the logs with `npm run firebase -- functions:log --project dev`.
    - Cloud Scheduler shows `firebase-schedule-dailyMaintenance-asia-south1`. "Force run" it once to test.
@@ -91,7 +91,38 @@ The first deploy needs three roles: Pub/Sub service agent → Service Account To
 
 ### Secrets
 
-Only the optional `EXPO_ACCESS_TOKEN` (see the Push row above). To add one, declare `defineSecret("NAME")` in code and pass it in the function's `secrets` option. Then run `npm run firebase -- functions:secrets:set NAME --project dev` (it prompts for the value and turns on Secret Manager), and redeploy. Never put secrets in `.env*` files: `.env.dev` and `.env.prod` are committed.
+`GOOGLE_BOOKS_API_KEY` (next section) and the optional `EXPO_ACCESS_TOKEN` (see the Push row above). To add one, declare `defineSecret("NAME")` in code and pass it in the function's `secrets` option. Then run `npm run firebase -- functions:secrets:set NAME --project dev` (it prompts for the value and turns on Secret Manager), and redeploy. Never put secrets in `.env*` files: `.env.dev` and `.env.prod` are committed.
+
+### Google Books key
+
+`resolveBook` asks Google Books for ISBNs Open Library lacks. Google refuses requests without an API key (HTTP 429), so each project needs its own:
+1. Turn on `books.googleapis.com` and `secretmanager.googleapis.com` in the project.
+2. Create an API key in Cloud Console → APIs & Services → Credentials, restricted to the **Books API** only.
+3. `npm run firebase -- functions:secrets:set GOOGLE_BOOKS_API_KEY --project <env>` and paste the key.
+4. Set `USE_GOOGLE_BOOKS_KEY=true` in `functions/.env.<env>` and run `deploy:<env>:functions`. Without the secret, a deploy with this flag fails.
+
+Done for dev; not yet for prod. The Books API has no price: past its quota (1,000 requests a day per project by default) Google refuses requests instead of billing them. The key is sent in the `X-Goog-Api-Key` header because failed URLs are logged.
+
+### Step-by-step lookup and web search
+
+The app looks a scanned ISBN up one source at a time with `lookupBook({ isbn, source })`, so it can show each step: `library` (the `isbnIndex`), `openLibrary`, `googleBooks`, then `web`. The `library` answer carries `plan`, the steps the backend offers after it. `resolveBook({ isbn })` still runs the catalogue steps in one call for older app builds.
+
+The `web` step asks Gemini (`gemini-3.1-flash-lite` on Vertex AI, grounded with Google Search) which book the exact ISBN is. Its answer is a suggestion, with the sites it used when Gemini reports them; the user confirms it with `confirmWebBook({ isbn })`, which creates a `web_<isbn13>` Book from the answer stored in `webLookups/{isbn13}`, so the next scan finds it in LendShelf. Each lookup sends 3 requests at once and takes any hit, because Gemini's answers vary from run to run. Answers are reused (found for 30 days, "nothing found" for 1 day) and each user may run 30 uncached web lookups a day (`rateLimits/{uid}.webLookup`).
+
+It runs in the project itself as the functions' runtime service account, so it needs no key:
+1. Enable the Vertex AI API (`aiplatform.googleapis.com`) in the project.
+2. Grant the runtime service account (the Compute Engine default account, `<project-number>-compute@developer.gserviceaccount.com`, unless a function sets its own) the role `roles/aiplatform.user`. On dev that account already has Editor, which covers it.
+3. Set `USE_WEB_LOOKUP=true` in `functions/.env.<env>` and deploy `lookupBook`.
+
+On for dev; not set on prod. Cost: Google lists grounded searches on Gemini 3 models at $14 per 1,000 after a free monthly allowance (5,000 on the pricing page we read in December 2026; check the Vertex AI pricing page); the model's own tokens cost a fraction of a cent per lookup.
+
+Known trade-off: Google's terms for Grounding with Google Search restrict storing grounded results and ask for Google's Search Suggestions chip next to each answer. We store confirmed answers and don't show the chip; this was a deliberate product decision (December 2026). Claude with web search was the alternative whose terms allow storing.
+
+### Reading a cover photo
+
+`readCover({ image, mimeType })` reads a book's title, authors and, when printed, ISBN and language from a photo (base64 JPEG, PNG or WebP, up to about 5 MB) with Gemini (`gemini-3.1-flash-lite`, no web search). The type-it-in form calls it when the user adds a cover photo, or a photo of the copyright page for the ISBN, and fills only the fields still empty. Nothing is stored. Each user may read 40 photos a day (`rateLimits/{uid}.coverRead`); over that, or when Gemini fails, it answers `{ status: "unavailable" }` and the user types instead.
+
+It needs the same Vertex AI access as the web step. Set `USE_COVER_READING=true` in `functions/.env.<env>` and deploy `readCover`. On for dev; not set on prod.
 
 ### App Check
 

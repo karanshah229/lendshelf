@@ -85,7 +85,7 @@ Where an older document and the code disagree, the code wins; those differences 
 | People save friends' numbers in their address book | Unchecked | Without saved numbers nobody appears; invites ask "save my number" |
 | WhatsApp is installed | Partly checked | QA on a phone without WhatsApp: hand-offs opened the browser; the app still works |
 | The other person may have push off | Checked (design) | Every state change that pushes also offers a WhatsApp button |
-| Open Library and Google Books cover most books | Partly checked | QA saw Open Library at about 19 s and Google Books 429 errors; manual add still works; Google Books runs without an API key |
+| Open Library and Google Books cover most books | Partly checked | QA saw Open Library at about 19 s and Google Books 429 errors; manual add still works; Google Books needs an API key (set on dev, not yet on prod); some Indian reprints are in neither catalogue, so a web search step (Gemini with Google Search, on for dev) suggests a match the user confirms; storing those answers goes against Google's grounding terms, a risk accepted for now |
 | Users read English | Unchecked | All copy is English |
 | Most testers use Android; iOS behaves the same | Unchecked | iOS never built or run |
 | Android 13+ notification permission flow | Checked | Pre-prompt and OS dialog passed on Android 16 and 17 |

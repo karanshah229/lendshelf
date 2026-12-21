@@ -21,12 +21,14 @@ import { Text } from '@/components/ui/text';
 import { AddedStep } from '@/features/add/components/added-step';
 import type { ScanOutcome } from '@/features/add/components/barcode-camera';
 import { ConfirmStep, type SavedResult } from '@/features/add/components/confirm-step';
+import { LookupDialog } from '@/features/add/components/lookup-steps';
 import { ManualPanel, type ManualPrefill } from '@/features/add/components/manual-panel';
 import { ScanPanel } from '@/features/add/components/scan-panel';
 import { SearchPanel } from '@/features/add/components/search-panel';
 import { WishlistPrompt } from '@/features/add/components/wishlist-prompt';
 import { readBarcode } from '@/features/add/isbn';
 import { discardCopy, leaveDecision } from '@/features/add/leave';
+import { runIsbnLookup, type LookupProgress } from '@/features/add/lookup';
 import type { OlSearchResult } from '@/features/add/open-library';
 import { initialScanQueue, scanQueueReducer, summariseScanQueue } from '@/features/add/scan-queue';
 import {
@@ -45,10 +47,11 @@ import { useMyItems } from '@/hooks/use-items';
 import { useWatches } from '@/hooks/use-watches';
 import { useWork } from '@/hooks/use-work';
 import { api } from '@/lib/api';
-import { errorCode, errorMessage } from '@/lib/errors';
-import { toast, toastError } from '@/lib/toast';
+import { errorMessage } from '@/lib/errors';
+import { toastError } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import type { Work, WithId } from '@/types/model';
+
 
 type Origin = AddMode | 'work';
 
@@ -114,14 +117,41 @@ export default function AddScreen() {
   const queued = useRef(new Set<string>());
 
   const lookup = async (isbn: string) => {
+    const { result } = await runIsbnLookup(isbn, { lookup: api.lookupBook }, (progress) =>
+      dispatch({ type: 'progress', isbn, progress })
+    );
+    if (!result) return;
+    if (result.kind === 'found') dispatch({ type: 'resolved', isbn, candidate: result.candidate });
+    else if (result.kind === 'suggested')
+      dispatch({ type: 'suggested', isbn, suggestion: result.suggestion });
+    else if (result.kind === 'notFound') dispatch({ type: 'notFound', isbn, limited: result.limited });
+    else dispatch({ type: 'failed', isbn, error: result.message });
+  };
+
+  /** "Yes, that's it" on a web match: it becomes a Book, ready to review. */
+  const confirmWeb = async (isbn: string) => {
+    dispatch({ type: 'confirming', isbn });
     try {
-      const res = await api.resolveBook({ isbn });
+      const res = await api.confirmWebBook({ isbn });
       dispatch({ type: 'resolved', isbn, candidate: candidateFromResolved(res, isbn) });
     } catch (e) {
-      if (errorCode(e) === 'not-found') dispatch({ type: 'notFound', isbn });
-      else dispatch({ type: 'failed', isbn, error: errorMessage(e) });
+      dispatch({ type: 'failed', isbn, error: errorMessage(e, 'Couldn’t save that. Try again.') });
     }
   };
+
+  const rejectWeb = (isbn: string) => {
+    dispatch({ type: 'notFound', isbn, rejected: true });
+    openManual({ isbn });
+  };
+
+  /** The scan row whose step-by-step details are open. */
+  const [detailIsbn, setDetailIsbn] = useState<string | null>(null);
+  const detailEntry = detailIsbn ? queue.entries.find((e) => e.isbn === detailIsbn) : undefined;
+  // A web match the user turned down reads as "not found" in its details.
+  const detailProgress: LookupProgress | null =
+    detailEntry?.progress && detailEntry.status === 'notFound'
+      ? { ...detailEntry.progress, result: { kind: 'notFound', limited: detailEntry.limited } }
+      : (detailEntry?.progress ?? null);
 
   const enqueue = (isbn: string): ScanOutcome => {
     if (queued.current.has(isbn)) return 'duplicate';
@@ -154,22 +184,66 @@ export default function AddScreen() {
     }
   };
 
+  /** A typed ISBN in Search: the steps show in a dialog unless the book turns up at once. */
+  const [single, setSingle] = useState<{
+    isbn: string;
+    progress: LookupProgress | null;
+    open: boolean;
+    confirming: boolean;
+    confirmError: string | null;
+  } | null>(null);
+  const singleRun = useRef(0);
+  const singleShown = useRef(false);
+
   const pickIsbn = async (isbn: string) => {
+    const run = ++singleRun.current;
+    const current = () => singleRun.current === run;
     setResolvingKey(isbn);
-    try {
-      const res = await api.resolveBook({ isbn });
-      setStep({
-        kind: 'confirm',
-        candidates: [candidateFromResolved(res, isbn)],
-        origin: 'search',
-      });
-    } catch (e) {
-      if (errorCode(e) === 'not-found') {
-        toast('That ISBN isn’t in the catalogues. Add the details yourself.');
-        openManual({ isbn });
-      } else toastError(e);
-    } finally {
+    setSingle({ isbn, progress: null, open: false, confirming: false, confirmError: null });
+    // A quick hit goes straight to the next step; only a slower lookup shows its steps.
+    singleShown.current = false;
+    const reveal = setTimeout(() => {
+      if (!current()) return;
+      singleShown.current = true;
+      setSingle((s) => (s ? { ...s, open: true } : s));
+    }, 600);
+    const final = await runIsbnLookup(isbn, { lookup: api.lookupBook }, (progress) => {
+      if (current()) setSingle((s) => (s ? { ...s, progress } : s));
+    });
+    clearTimeout(reveal);
+    if (!current()) return;
+    if (final.result?.kind === 'found') {
+      const shown = singleShown.current;
+      setSingle((s) => (s ? { ...s, progress: final } : s));
+      // If the steps were on screen, let "Found" register before moving on.
+      if (shown) await new Promise((r) => setTimeout(r, 700));
+      if (!current() || final.result?.kind !== 'found') return;
       setResolvingKey(null);
+      setSingle(null);
+      setStep({ kind: 'confirm', candidates: [final.result.candidate], origin: 'search' });
+    } else {
+      setResolvingKey(null);
+      setSingle((s) => (s ? { ...s, progress: final, open: true } : s));
+    }
+  };
+
+  const closeSingle = () => {
+    singleRun.current += 1;
+    setResolvingKey(null);
+    setSingle(null);
+  };
+
+  const confirmSingle = async () => {
+    if (!single) return;
+    const { isbn } = single;
+    setSingle((s) => (s ? { ...s, confirming: true, confirmError: null } : s));
+    try {
+      const res = await api.confirmWebBook({ isbn });
+      setSingle(null);
+      setStep({ kind: 'confirm', candidates: [candidateFromResolved(res, isbn)], origin: 'search' });
+    } catch (e) {
+      const message = errorMessage(e, 'Couldn’t save that. Try again.');
+      setSingle((s) => (s ? { ...s, confirming: false, confirmError: message } : s));
     }
   };
 
@@ -265,6 +339,9 @@ export default function AddScreen() {
               const candidates = summariseScanQueue(queue).readyCandidates;
               if (candidates.length) setStep({ kind: 'confirm', candidates, origin: 'scan' });
             }}
+            onConfirmWeb={(isbn) => void confirmWeb(isbn)}
+            onRejectWeb={rejectWeb}
+            onDetails={setDetailIsbn}
           />
         </View>
         <View className={cn('flex-1', mode !== 'manual' && 'hidden')}>
@@ -317,6 +394,49 @@ export default function AddScreen() {
           onAddMore={() => setStep({ kind: 'pick' })}
         />
       ) : null}
+      {/* Step-by-step details of a scanned book's lookup. */}
+      <LookupDialog
+        open={!!detailEntry}
+        isbn={detailEntry?.isbn ?? null}
+        progress={detailProgress}
+        confirming={detailEntry?.status === 'confirming'}
+        confirmError={detailEntry?.status === 'suggested' ? detailEntry.error : null}
+        dismissLabel="Close"
+        onClose={() => setDetailIsbn(null)}
+        onConfirm={() => {
+          if (detailEntry) void confirmWeb(detailEntry.isbn);
+          setDetailIsbn(null);
+        }}
+        onManual={() => {
+          setDetailIsbn(null);
+          if (detailEntry) rejectWeb(detailEntry.isbn);
+        }}
+        onRetry={() => {
+          setDetailIsbn(null);
+          if (detailEntry) {
+            dispatch({ type: 'retry', isbn: detailEntry.isbn });
+            void lookup(detailEntry.isbn);
+          }
+        }}
+      />
+      {/* A typed ISBN in Search. */}
+      <LookupDialog
+        open={!!single?.open}
+        isbn={single?.isbn ?? null}
+        progress={single?.progress ?? null}
+        confirming={single?.confirming}
+        confirmError={single?.confirmError}
+        onClose={closeSingle}
+        onConfirm={() => void confirmSingle()}
+        onManual={() => {
+          const isbn = single?.isbn;
+          closeSingle();
+          if (isbn) openManual({ isbn });
+        }}
+        onRetry={() => {
+          if (single) void pickIsbn(single.isbn);
+        }}
+      />
       <WishlistPrompt
         uid={uid}
         open={wishlistPrompt.open}

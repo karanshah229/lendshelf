@@ -61,6 +61,36 @@ export interface ResolveBookResponse {
   edition: ResolvedEdition;
 }
 
+/** Where an ISBN lookup looks, one step each, in order. */
+export type LookupSource = 'library' | 'openLibrary' | 'googleBooks' | 'web';
+
+export interface LookupBookRequest {
+  isbn: string;
+  source: LookupSource;
+}
+
+/** A page that shows the ISBN (shown as the suggestion's source). */
+export interface WebSource {
+  title: string;
+  url: string;
+}
+
+/** What web search thinks the book is; the user confirms it with `confirmWebBook`. */
+export interface WebSuggestion {
+  title: string;
+  authors: string[];
+  publisher: string | null;
+  year: number | null;
+  sources: WebSource[];
+}
+
+/** `plan` (on the `library` step): the sources still to try. `limit`: today's web lookups used up. */
+export type LookupBookResponse =
+  | { status: 'found'; book: ResolveBookResponse; plan?: LookupSource[] }
+  | { status: 'suggested'; suggestion: WebSuggestion }
+  | { status: 'notFound'; plan?: LookupSource[] }
+  | { status: 'unavailable'; reason?: 'limit' };
+
 // ---------- Shelves ----------
 
 export interface SetShelfVisibilityRequest {
@@ -152,10 +182,37 @@ export interface DeleteAccountResponse {
 //   resolveBook: 'not-found' → offer a custom book; 'unavailable' → catalogues are down.
 //   deleteAccount: sign out client-side after it resolves.
 
+/** A book's details as read from a photo of it (`readCover`). */
+export interface CoverText {
+  title: string;
+  authors: string[];
+  /** Only when printed on the photo. */
+  isbn: string | null;
+  /** ISO 639-1, e.g. "hi". */
+  language: string | null;
+}
+
+export interface ReadCoverRequest {
+  /** The photo as base64 (no data: prefix). */
+  image: string;
+  mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
+}
+
+export type ReadCoverResponse =
+  | { status: 'read'; book: CoverText }
+  | { status: 'unreadable' }
+  | { status: 'unavailable'; reason?: 'limit' };
+
 export const api = {
   completeProfile: callable<CompleteProfileRequest, OkResponse>('completeProfile'),
   syncContacts: callable<SyncContactsRequest, SyncContactsResponse>('syncContacts'),
   resolveBook: callable<ResolveBookRequest, ResolveBookResponse>('resolveBook'),
+  /** One step of a scan's lookup (see `@/features/add/lookup`). */
+  lookupBook: callable<LookupBookRequest, LookupBookResponse>('lookupBook'),
+  /** The user confirmed a web search suggestion: it becomes a Book everyone's scans find. */
+  confirmWebBook: callable<{ isbn: string }, ResolveBookResponse>('confirmWebBook'),
+  /** Read the title, authors and (if printed) ISBN off a photo of a book. */
+  readCover: callable<ReadCoverRequest, ReadCoverResponse>('readCover'),
   setShelfVisibility: callable<SetShelfVisibilityRequest, SetShelfVisibilityResponse>(
     'setShelfVisibility'
   ),

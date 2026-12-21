@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { Camera, ImagePlus, PenLine, Trash2 } from 'lucide-react-native';
+import { Camera, Check, ImagePlus, PenLine, ScanText, Trash2, TriangleAlert } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,10 +12,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
 import { ResultRow } from '@/features/add/components/search-panel';
+import {
+  fillFromCover,
+  listFields,
+  photoBase64,
+  readableMimeType,
+  type CoverReadState,
+} from '@/features/add/cover-read';
 import { formatIsbn, normaliseIsbn } from '@/features/add/isbn';
 import { findCatalogueMatches, type OlSearchResult } from '@/features/add/open-library';
 import { coverContentType, parseAuthors, UNSUPPORTED_COVER_MESSAGE } from '@/features/add/save';
 import type { AddCandidate } from '@/features/add/types';
+import { api } from '@/lib/api';
 import { toast, toastError } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 
@@ -36,6 +44,8 @@ interface Photo {
 
 /**
  * A book typed in by hand: title, authors, optional ISBN and cover photo.
+ * A photo of the cover (or of the copyright page) is read by the backend and fills the
+ * empty fields, so a book no catalogue knows needn't be typed letter by letter.
  * Creates a candidate; the Book itself is created when the copy is saved. Before that, the
  * catalogue is checked for the same title and any matches are offered ("Is it one of these?"),
  * because hand-entered books are private to whoever typed them in (E8, C13).
@@ -66,6 +76,14 @@ export function ManualPanel({
   const [authors, setAuthors] = useState('');
   const [isbn, setIsbn] = useState(prefill.isbn ? formatIsbn(prefill.isbn) : '');
   const [photo, setPhoto] = useState<Photo | null>(null);
+  const [language, setLanguage] = useState<string | null>(null);
+  const [coverRead, setCoverRead] = useState<CoverReadState>({ status: 'idle' });
+  /** Latest photo read; an older one finishing late is ignored. */
+  const readSeq = useRef(0);
+  const fieldsRef = useRef({ title, authors, isbn });
+  useEffect(() => {
+    fieldsRef.current = { title, authors, isbn };
+  }, [title, authors, isbn]);
   const hasDraft = !!(title.trim() || authors.trim() || isbn.trim() || photo);
   useEffect(() => {
     onDraftChange?.(hasDraft);
@@ -79,18 +97,49 @@ export function ManualPanel({
   const check = useRef<AbortController | null>(null);
   useEffect(() => () => check.current?.abort(), []);
 
-  const pick = async (source: 'camera' | 'library') => {
+  /** Read the photo and fill whatever the user hasn't typed yet. */
+  const readPhoto = async (base64: string, mimeType: string | null) => {
+    const type = readableMimeType(mimeType);
+    if (!type) return;
+    const seq = ++readSeq.current;
+    setCoverRead({ status: 'reading' });
+    try {
+      const res = await api.readCover({ image: base64, mimeType: type });
+      if (seq !== readSeq.current) return;
+      if (res.status === 'read') {
+        const { fields, filled } = fillFromCover(fieldsRef.current, res.book);
+        setTitle(fields.title);
+        setAuthors(fields.authors);
+        setIsbn(fields.isbn);
+        if (filled.includes('title')) setErrors((e) => ({ ...e, title: undefined }));
+        if (res.book.language) setLanguage((l) => l ?? res.book.language);
+        setCoverRead(filled.length ? { status: 'filled', fields: filled } : { status: 'nothingNew' });
+      } else if (res.status === 'unreadable') {
+        setCoverRead({ status: 'unreadable' });
+      } else {
+        setCoverRead({ status: 'failed', limit: res.reason === 'limit' });
+      }
+    } catch {
+      if (seq === readSeq.current) setCoverRead({ status: 'failed' });
+    }
+  };
+
+  /**
+   * `cover`: the photo becomes the book's cover and is read. `details`: a photo of the
+   * copyright page, only read (for the ISBN), never shown.
+   */
+  const pick = async (source: 'camera' | 'library', purpose: 'cover' | 'details' = 'cover') => {
     try {
       const options: ImagePicker.ImagePickerOptions = {
         mediaTypes: ['images'],
-        allowsEditing: true,
-        aspect: [2, 3],
+        ...(purpose === 'cover' ? { allowsEditing: true, aspect: [2, 3] as [number, number] } : {}),
         quality: 0.6,
+        base64: true,
       };
       if (source === 'camera') {
         const perm = await ImagePicker.requestCameraPermissionsAsync();
         if (!perm.granted) {
-          toast.error('Allow camera access in Settings to take a cover photo.');
+          toast.error('Allow camera access in Settings to take a photo.');
           return;
         }
       }
@@ -109,11 +158,17 @@ export function ManualPanel({
         toast.error(UNSUPPORTED_COVER_MESSAGE);
         return;
       }
-      setPhoto({ uri: asset.uri, mimeType });
+      if (purpose === 'cover') setPhoto({ uri: asset.uri, mimeType });
+      const base64 = photoBase64(asset);
+      if (base64) void readPhoto(base64, mimeType);
     } catch (e) {
       toastError(e, 'Couldn’t open the photo picker.');
     }
   };
+
+  /** Camera on phones, the file picker on the web. */
+  const photoSource: 'camera' | 'library' = Platform.OS === 'web' ? 'library' : 'camera';
+  const reading = coverRead.status === 'reading';
 
   const checkCatalogue = async (candidate: AddCandidate) => {
     check.current?.abort();
@@ -154,7 +209,7 @@ export function ManualPanel({
       coverUrl: photo?.uri ?? null,
       isCustom: true,
       isbn: cleanIsbn,
-      language: null,
+      language,
       newWork: { localCoverUri: photo?.uri ?? null, coverMimeType: photo?.mimeType ?? null },
     };
     void checkCatalogue(candidate);
@@ -181,6 +236,9 @@ export function ManualPanel({
         contentContainerClassName="gap-5 px-4 pb-8"
         keyboardShouldPersistTaps="handled"
       >
+        {!photo && !title.trim() ? (
+          <PhotoPrompt onTake={() => void pick(photoSource)} onChoose={() => void pick('library')} />
+        ) : null}
         <View className="flex-row gap-4">
           <View className="items-center gap-2">
             <Pressable
@@ -215,7 +273,11 @@ export function ManualPanel({
               ) : null}
               {photo ? (
                 <Pressable
-                  onPress={() => setPhoto(null)}
+                  onPress={() => {
+                    setPhoto(null);
+                    readSeq.current++;
+                    setCoverRead({ status: 'idle' });
+                  }}
                   className="size-12 items-center justify-center rounded-full border border-border active:bg-accent"
                   accessibilityRole="button"
                   accessibilityLabel="Remove cover photo"
@@ -235,7 +297,7 @@ export function ManualPanel({
                 setTitle(t);
                 if (errors.title) setErrors((e) => ({ ...e, title: undefined }));
               }}
-              placeholder="The book’s title"
+              placeholder={reading ? 'Reading the cover…' : 'The book’s title'}
               autoFocus={autoFocus && !prefill.title}
               autoCapitalize="words"
               maxLength={MAX_TITLE}
@@ -246,18 +308,20 @@ export function ManualPanel({
             <FieldError className="text-xs">{errors.title}</FieldError>
             {errors.title ? null : (
               <Text className="text-xs leading-4 text-muted-foreground">
-                As printed on the cover. Tap the box to add a photo of it.
+                As printed on the cover.
               </Text>
             )}
           </View>
         </View>
+
+        <CoverReadLine state={coverRead} />
 
         <View className="gap-1.5">
           <Label nativeID="manual-authors">Author</Label>
           <Input
             value={authors}
             onChangeText={setAuthors}
-            placeholder="e.g. R. K. Narayan"
+            placeholder={reading ? 'Reading the cover…' : 'e.g. R. K. Narayan'}
             autoCapitalize="words"
             aria-labelledby="manual-authors"
           />
@@ -283,6 +347,21 @@ export function ManualPanel({
             errorText={errors.isbn}
           />
           <FieldError className="text-xs">{errors.isbn}</FieldError>
+          {!isbn.trim() && !errors.isbn ? (
+            <Pressable
+              onPress={() => void pick(photoSource, 'details')}
+              disabled={reading}
+              accessibilityRole="button"
+              accessibilityHint="Reads the ISBN from a photo of the copyright page"
+              hitSlop={8}
+              className="flex-row items-center gap-1.5 self-start py-1 active:opacity-70"
+            >
+              <Icon as={ScanText} size={14} className="text-primary" />
+              <Text className="text-xs font-medium text-primary">
+                Read it from the copyright page
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       </ScrollView>
 
@@ -290,7 +369,7 @@ export function ManualPanel({
         className="border-t border-border bg-background px-4 pt-3"
         style={{ paddingBottom: insets.bottom + 12 }}
       >
-        <Button size="lg" onPress={submit} disabled={checking}>
+        <Button size="lg" onPress={submit} disabled={checking || reading}>
           {checking ? <ActivityIndicator size="small" color="#888" /> : null}
           <Text>{checking ? 'Checking the catalogue…' : 'Continue'}</Text>
         </Button>
@@ -357,6 +436,72 @@ function CatalogueMatches({
           <Text>Back to edit</Text>
         </Button>
       </View>
+    </View>
+  );
+}
+
+/** The first thing on an empty form: a photo fills it in, typing is the fallback. */
+function PhotoPrompt({ onTake, onChoose }: { onTake(): void; onChoose(): void }) {
+  const web = Platform.OS === 'web';
+  return (
+    <View className="gap-3 rounded-lg border border-border bg-card p-3">
+      <View className="flex-row items-start gap-3">
+        <View className="size-9 items-center justify-center rounded-full bg-muted">
+          <Icon as={ScanText} size={18} className="text-foreground" />
+        </View>
+        <View className="flex-1 gap-0.5">
+          <Text className="text-sm font-semibold">Snap the cover instead of typing</Text>
+          <Text className="text-xs leading-4 text-muted-foreground">
+            We’ll read the title and author from it, in any language, and use it as the cover.
+          </Text>
+        </View>
+      </View>
+      <View className="flex-row gap-2">
+        {web ? null : (
+          <Button size="sm" onPress={onTake} className="flex-1">
+            <Icon as={Camera} size={14} className="text-primary-foreground" />
+            <Text>Take a photo</Text>
+          </Button>
+        )}
+        <Button size="sm" variant={web ? 'default' : 'outline'} onPress={onChoose} className="flex-1">
+          <Icon as={ImagePlus} size={14} className={web ? 'text-primary-foreground' : 'text-foreground'} />
+          <Text>{web ? 'Choose a photo' : 'From gallery'}</Text>
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+/** What reading the photo did, under the photo and title. */
+function CoverReadLine({ state }: { state: CoverReadState }) {
+  if (state.status === 'idle') return null;
+  if (state.status === 'reading') {
+    return (
+      <View className="-mt-2 flex-row items-center gap-2" accessibilityLiveRegion="polite">
+        <ActivityIndicator size="small" />
+        <Text className="text-xs text-muted-foreground">Reading the photo… about 2 seconds.</Text>
+      </View>
+    );
+  }
+  const ok = state.status === 'filled' || state.status === 'nothingNew';
+  const message =
+    state.status === 'filled'
+      ? `Filled in the ${listFields(state.fields)} from your photo. Check ${state.fields.length > 1 ? 'them' : 'it'} before you continue.`
+      : state.status === 'nothingNew'
+        ? 'Read the photo; your typed details are unchanged.'
+        : state.status === 'unreadable'
+          ? 'Couldn’t read a title on that photo. Type it in, or try a sharper, straight-on photo.'
+          : state.limit
+            ? 'You’ve read a lot of photos today. Type the details in for now.'
+            : 'Couldn’t read the photo just now. Type the details in instead.';
+  return (
+    <View className="-mt-2 flex-row items-start gap-2" accessibilityLiveRegion="polite">
+      <Icon
+        as={ok ? Check : TriangleAlert}
+        size={14}
+        className={cn('mt-0.5', ok ? 'text-primary' : 'text-muted-foreground')}
+      />
+      <Text className="flex-1 text-xs leading-4 text-muted-foreground">{message}</Text>
     </View>
   );
 }

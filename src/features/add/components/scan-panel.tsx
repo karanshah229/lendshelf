@@ -1,7 +1,9 @@
 import {
   BookX,
+  Check,
   CircleAlert,
   CornerDownLeft,
+  Globe,
   PenLine,
   RotateCw,
   ScanBarcode,
@@ -22,6 +24,7 @@ import { summariseScanQueue, type ScanEntry, type ScanQueueState } from '@/featu
 import { cn } from '@/lib/utils';
 
 import { BarcodeCamera, CAMERA_SCANNING, type ScanOutcome } from './barcode-camera';
+import { LookupMeter, useLookupLine, WebSources } from './lookup-steps';
 
 export interface ScanPanelProps {
   queue: ScanQueueState;
@@ -35,6 +38,12 @@ export interface ScanPanelProps {
   onClear(): void;
   onManual(isbn: string): void;
   onReview(): void;
+  /** "Yes, that's it" on a web search match. */
+  onConfirmWeb(isbn: string): void;
+  /** "Not this one" on a web search match. */
+  onRejectWeb(isbn: string): void;
+  /** Tap a row: every step of its lookup. */
+  onDetails(isbn: string): void;
 }
 
 /** Continuous scanning with a review queue; "Review" moves the ready books to the confirm step. */
@@ -49,6 +58,9 @@ export function ScanPanel({
   onClear,
   onManual,
   onReview,
+  onConfirmWeb,
+  onRejectWeb,
+  onDetails,
 }: ScanPanelProps) {
   const insets = useSafeAreaInsets();
   const summary = summariseScanQueue(queue);
@@ -89,6 +101,9 @@ export function ScanPanel({
                 onRetry={() => onRetry(e.isbn)}
                 onRemove={() => onRemove(e.isbn)}
                 onManual={() => onManual(e.isbn)}
+                onConfirmWeb={() => onConfirmWeb(e.isbn)}
+                onRejectWeb={() => onRejectWeb(e.isbn)}
+                onDetails={() => onDetails(e.isbn)}
               />
             ))}
           </View>
@@ -115,7 +130,9 @@ export function ScanPanel({
                 ? `Review ${summary.ready} ${summary.ready === 1 ? 'book' : 'books'}`
                 : summary.resolving
                   ? 'Looking up…'
-                  : 'Nothing to add yet'}
+                  : summary.suggested
+                    ? 'Check the web match above'
+                    : 'Nothing to add yet'}
             </Text>
           </Button>
         </View>
@@ -189,88 +206,157 @@ function QueueRow({
   onRetry,
   onRemove,
   onManual,
+  onConfirmWeb,
+  onRejectWeb,
+  onDetails,
 }: {
   entry: ScanEntry;
   owned: boolean;
   onRetry(): void;
   onRemove(): void;
   onManual(): void;
+  onConfirmWeb(): void;
+  onRejectWeb(): void;
+  onDetails(): void;
 }) {
   const c = entry.candidate;
-  return (
-    <View className="flex-row items-center gap-3 rounded-lg border border-border bg-card p-2">
-      {entry.status === 'ready' && c ? (
-        <BookCover uri={c.coverUrl} title={c.title} size="xs" />
-      ) : (
-        <View className="aspect-[2/3] w-10 items-center justify-center rounded-md bg-muted">
-          {entry.status === 'resolving' ? (
-            <ActivityIndicator size="small" />
-          ) : (
-            <Icon
-              as={entry.status === 'notFound' ? BookX : CircleAlert}
-              size={16}
-              className={entry.status === 'error' ? 'text-destructive' : 'text-muted-foreground'}
-            />
-          )}
-        </View>
-      )}
+  const line = useLookupLine(entry.status === 'resolving' ? entry.progress : null);
+  const web = entry.status === 'suggested' || entry.status === 'confirming' ? entry.suggestion : null;
+  const checked = entry.progress?.steps.filter((s) => s.status === 'missing').length ?? 0;
+  // Rows whose lookup is still running or didn't find the book open the step-by-step details.
+  const detailed = entry.status !== 'ready' && !!entry.progress;
 
-      <View className="flex-1 gap-0.5">
-        {entry.status === 'ready' && c ? (
-          <>
-            <Text className="text-sm font-semibold leading-4" numberOfLines={2}>
-              {c.title}
-            </Text>
-            <Text className="text-xs text-muted-foreground" numberOfLines={1}>
-              {c.authors.join(', ') || formatIsbn(entry.isbn)}
-            </Text>
-            {owned ? (
-              <Text className="text-xs font-medium text-amber-700 dark:text-amber-400">
-                You already have a copy
-              </Text>
-            ) : null}
-          </>
-        ) : entry.status === 'resolving' ? (
-          <>
-            <Text className="text-sm font-medium">Looking up…</Text>
-            <Text className="text-xs text-muted-foreground">{formatIsbn(entry.isbn)}</Text>
-          </>
-        ) : entry.status === 'notFound' ? (
-          <>
-            <Text className="text-sm font-medium">Not found in the catalogue</Text>
-            <Text className="text-xs text-muted-foreground">{formatIsbn(entry.isbn)}</Text>
-          </>
-        ) : (
-          <>
-            <Text className="text-sm font-medium">Couldn’t look this up</Text>
-            <Text className="text-xs text-muted-foreground" numberOfLines={2}>
-              {entry.error ?? formatIsbn(entry.isbn)}
-            </Text>
-          </>
-        )}
+  return (
+    <View className="gap-2 rounded-lg border border-border bg-card p-2">
+      <View className="flex-row items-center gap-3">
+        <Pressable
+          onPress={onDetails}
+          disabled={!detailed}
+          className="flex-1 flex-row items-center gap-3"
+          accessibilityRole={detailed ? 'button' : undefined}
+          accessibilityHint={detailed ? 'Shows each place we looked' : undefined}
+        >
+          {entry.status === 'ready' && c ? (
+            <BookCover uri={c.coverUrl} title={c.title} size="xs" />
+          ) : (
+            <View className="aspect-[2/3] w-10 items-center justify-center rounded-md bg-muted">
+              {entry.status === 'resolving' ? (
+                <ActivityIndicator size="small" />
+              ) : (
+                <Icon
+                  as={web ? Globe : entry.status === 'notFound' ? BookX : CircleAlert}
+                  size={16}
+                  className={entry.status === 'error' ? 'text-destructive' : 'text-muted-foreground'}
+                />
+              )}
+            </View>
+          )}
+
+          <View className="flex-1 gap-0.5">
+            {entry.status === 'ready' && c ? (
+              <>
+                <Text className="text-sm font-semibold leading-4" numberOfLines={2}>
+                  {c.title}
+                </Text>
+                <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+                  {c.authors.join(', ') || formatIsbn(entry.isbn)}
+                </Text>
+                {owned ? (
+                  <Text className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                    You already have a copy
+                  </Text>
+                ) : null}
+              </>
+            ) : web ? (
+              <>
+                <Text className="text-sm font-semibold leading-4" numberOfLines={2}>
+                  {web.title}
+                </Text>
+                <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+                  {web.authors.join(', ') || formatIsbn(entry.isbn)}
+                </Text>
+                <Text className="text-xs font-medium text-warning" numberOfLines={1}>
+                  Found by web search · is this it?
+                </Text>
+              </>
+            ) : entry.status === 'resolving' ? (
+              <>
+                <Text className="text-sm font-medium" accessibilityLiveRegion="polite">
+                  {line.title}
+                </Text>
+                <Text className="text-xs text-muted-foreground">
+                  {formatIsbn(entry.isbn)}
+                  {line.detail ? ` · ${line.detail}` : ''}
+                </Text>
+                {entry.progress ? <LookupMeter progress={entry.progress} /> : null}
+              </>
+            ) : entry.status === 'notFound' ? (
+              <>
+                <Text className="text-sm font-medium">Not found</Text>
+                <Text className="text-xs text-muted-foreground" numberOfLines={2}>
+                  {formatIsbn(entry.isbn)}
+                  {checked ? ` · checked ${checked} ${checked === 1 ? 'source' : 'sources'}` : ''}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text className="text-sm font-medium">Couldn’t look this up</Text>
+                <Text className="text-xs text-muted-foreground" numberOfLines={2}>
+                  {entry.error ?? formatIsbn(entry.isbn)}
+                </Text>
+              </>
+            )}
+          </View>
+        </Pressable>
+
+        {entry.status === 'notFound' ? (
+          <Button size="sm" variant="outline" onPress={onManual}>
+            <Icon as={PenLine} size={14} />
+            <Text>Type it in</Text>
+          </Button>
+        ) : entry.status === 'error' ? (
+          <Button size="sm" variant="outline" onPress={onRetry}>
+            <Icon as={RotateCw} size={14} />
+            <Text>Retry</Text>
+          </Button>
+        ) : null}
+        <Pressable
+          onPress={onRemove}
+          className="size-8 items-center justify-center rounded-full active:bg-accent"
+          // 32 dp circle, 48 dp touch target (F8).
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Remove from list"
+        >
+          <Icon as={X} size={16} className="text-muted-foreground" />
+        </Pressable>
       </View>
 
-      {entry.status === 'notFound' ? (
-        <Button size="sm" variant="outline" onPress={onManual}>
-          <Icon as={PenLine} size={14} />
-          <Text>Type it in</Text>
-        </Button>
-      ) : entry.status === 'error' ? (
-        <Button size="sm" variant="outline" onPress={onRetry}>
-          <Icon as={RotateCw} size={14} />
-          <Text>Retry</Text>
-        </Button>
+      {web ? (
+        <View className="gap-1.5 pl-[52px]">
+          {entry.error ? <Text className="text-xs text-destructive">{entry.error}</Text> : null}
+          <View className="flex-row gap-2">
+            <Button size="sm" onPress={onConfirmWeb} disabled={entry.status === 'confirming'} className="flex-1">
+              {entry.status === 'confirming' ? (
+                <ActivityIndicator size="small" />
+              ) : (
+                <Icon as={Check} size={14} className="text-primary-foreground" />
+              )}
+              <Text>Yes, that’s it</Text>
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onPress={onRejectWeb}
+              disabled={entry.status === 'confirming'}
+              className="flex-1"
+            >
+              <Text>Not this one</Text>
+            </Button>
+          </View>
+          <WebSources suggestion={web} isbn={entry.isbn} />
+        </View>
       ) : null}
-      <Pressable
-        onPress={onRemove}
-        className="size-8 items-center justify-center rounded-full active:bg-accent"
-        // 32 dp circle, 48 dp touch target (F8).
-        hitSlop={8}
-        accessibilityRole="button"
-        accessibilityLabel="Remove from list"
-      >
-        <Icon as={X} size={16} className="text-muted-foreground" />
-      </Pressable>
     </View>
   );
 }

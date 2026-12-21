@@ -23,6 +23,7 @@ import * as logger from "firebase-functions/logger";
 
 import type { Caller, Deps } from "./lib/context.js";
 import { REGION, TIME_ZONE, type ItemDoc } from "./model.js";
+import { GOOGLE_BOOKS_API_KEY_SECRET } from "./lib/google-books-key.js";
 import { EXPO_ACCESS_TOKEN_SECRET } from "./lib/push.js";
 
 /**
@@ -36,11 +37,29 @@ import { EXPO_ACCESS_TOKEN_SECRET } from "./lib/push.js";
  */
 const USE_EXPO_ACCESS_TOKEN = process.env.USE_EXPO_ACCESS_TOKEN === "true";
 
+const PUSH_SECRETS = USE_EXPO_ACCESS_TOKEN ? [defineSecret(EXPO_ACCESS_TOKEN_SECRET)] : [];
+
 setGlobalOptions({
   region: REGION,
   maxInstances: 10,
-  ...(USE_EXPO_ACCESS_TOKEN ? { secrets: [defineSecret(EXPO_ACCESS_TOKEN_SECRET)] } : {}),
+  ...(PUSH_SECRETS.length ? { secrets: PUSH_SECRETS } : {}),
 });
+
+/**
+ * Google Books API key for `resolveBook`, opt-in for the same reason: set
+ * USE_GOOGLE_BOOKS_KEY=true only after creating the GOOGLE_BOOKS_API_KEY
+ * secret in that project (README, "Google Books key"). A function's own
+ * `secrets` replace the global ones, so the push secret is repeated.
+ */
+const USE_GOOGLE_BOOKS_KEY = process.env.USE_GOOGLE_BOOKS_KEY === "true";
+const BOOK_SECRETS = USE_GOOGLE_BOOKS_KEY ? [...PUSH_SECRETS, defineSecret(GOOGLE_BOOKS_API_KEY_SECRET)] : [];
+
+/**
+ * Web search as the last lookup step (`lookupBook` source "web"), opt-in: set
+ * USE_WEB_LOOKUP=true once the project's functions service account can call
+ * Vertex AI (README, "Web lookup"). It needs no secret. Off, the app shows no
+ * web step. Read at run time in lib/context.ts.
+ */
 
 /**
  * App Check on callables is opt-in: set ENFORCE_APP_CHECK=true (e.g. in
@@ -72,6 +91,9 @@ const FUNCTION_NAMES = [
   "completeProfile",
   "syncContacts",
   "resolveBook",
+  "lookupBook",
+  "confirmWebBook",
+  "readCover",
   "setShelfVisibility",
   "deleteShelf",
   "requestLoan",
@@ -109,9 +131,9 @@ function requireCaller(req: CallableRequest): Caller {
 }
 
 /** Wrap a lazily loaded handler as an authenticated callable with consistent error handling. */
-function callable<O>(name: FunctionName, handler: () => Handler<O>) {
+function callable<O>(name: FunctionName, handler: () => Handler<O>, secrets: ReturnType<typeof defineSecret>[] = []) {
   return only(name, () =>
-    onCall({ region: REGION, enforceAppCheck: ENFORCE_APP_CHECK }, async (req) => {
+    onCall({ region: REGION, enforceAppCheck: ENFORCE_APP_CHECK, ...(secrets.length ? { secrets } : {}) }, async (req) => {
       const caller = requireCaller(req);
       try {
         return await handler()(deps(), caller, req.data);
@@ -126,7 +148,10 @@ function callable<O>(name: FunctionName, handler: () => Handler<O>) {
 
 export const completeProfile = callable("completeProfile", () => load.account().completeProfile);
 export const syncContacts = callable("syncContacts", () => load.contacts().syncContacts);
-export const resolveBook = callable("resolveBook", () => load.books().resolveBook);
+export const resolveBook = callable("resolveBook", () => load.books().resolveBook, BOOK_SECRETS);
+export const lookupBook = callable("lookupBook", () => load.books().lookupBook, BOOK_SECRETS);
+export const confirmWebBook = callable("confirmWebBook", () => load.books().confirmWebBook);
+export const readCover = callable("readCover", () => load.books().readCover);
 export const setShelfVisibility = callable("setShelfVisibility", () => load.shelves().setShelfVisibility);
 export const deleteShelf = callable("deleteShelf", () => load.shelves().deleteShelf);
 export const requestLoan = callable("requestLoan", () => load.loans().requestLoan);

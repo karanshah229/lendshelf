@@ -101,3 +101,45 @@ describe('summariseScanQueue', () => {
     expect(sum.readyCandidates.map((c) => c.isbn)).toEqual(['A', 'C']);
   });
 });
+
+describe('web matches', () => {
+  const suggestion = { title: 'Om', authors: ['Archana Mirajkar'], publisher: null, year: null, sources: [] };
+
+  it('a web match waits for a yes; confirming, then resolved, makes it ready', () => {
+    let s = run({ type: 'scanned', isbn: 'A' }, { type: 'suggested', isbn: 'A', suggestion });
+    expect(s.entries[0]).toMatchObject({ status: 'suggested', suggestion });
+    expect(summariseScanQueue(s)).toMatchObject({ suggested: 1, ready: 0 });
+    s = scanQueueReducer(s, { type: 'confirming', isbn: 'A' });
+    expect(summariseScanQueue(s)).toMatchObject({ suggested: 1, resolving: 0 });
+    s = scanQueueReducer(s, { type: 'resolved', isbn: 'A', candidate: candidate('A') });
+    expect(summariseScanQueue(s)).toMatchObject({ suggested: 0, ready: 1 });
+  });
+
+  it('a failed confirmation keeps the match, with the error', () => {
+    const s = run(
+      { type: 'scanned', isbn: 'A' },
+      { type: 'suggested', isbn: 'A', suggestion },
+      { type: 'confirming', isbn: 'A' },
+      { type: 'failed', isbn: 'A', error: 'Offline' }
+    );
+    expect(s.entries[0]).toMatchObject({ status: 'suggested', error: 'Offline', suggestion });
+  });
+
+  it('"Not this one" drops the match', () => {
+    const s = run(
+      { type: 'scanned', isbn: 'A' },
+      { type: 'suggested', isbn: 'A', suggestion },
+      { type: 'notFound', isbn: 'A', rejected: true }
+    );
+    expect(s.entries[0]).toMatchObject({ status: 'notFound', suggestion: null });
+  });
+
+  it('progress is kept only while resolving, and a retry starts it over', () => {
+    const progress = { steps: [], stepStartedAt: 0, result: null };
+    let s = run({ type: 'scanned', isbn: 'A' }, { type: 'progress', isbn: 'A', progress });
+    expect(s.entries[0]?.progress).toBe(progress);
+    s = scanQueueReducer(s, { type: 'failed', isbn: 'A', error: 'x' });
+    s = scanQueueReducer(s, { type: 'retry', isbn: 'A' });
+    expect(s.entries[0]).toMatchObject({ status: 'resolving', progress: null });
+  });
+});

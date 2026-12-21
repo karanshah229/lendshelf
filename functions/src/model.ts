@@ -9,7 +9,8 @@ import type { Timestamp } from "firebase-admin/firestore";
 
 export type Category = "book";
 export type Visibility = "lendable" | "visible" | "hidden";
-export type WorkSource = "openlibrary" | "googlebooks" | "custom";
+/** `web`: found by web search and confirmed by the user who scanned it (`confirmWebBook`). */
+export type WorkSource = "openlibrary" | "googlebooks" | "web" | "custom";
 export type BookFormat = "paperback" | "hardcover" | "other";
 export type LoanState = "available" | "lent";
 export type LoanStatus =
@@ -72,6 +73,8 @@ export const COL = {
   watches: "watches",
   /** `rateLimits/{uid}` — backend-only per-user quotas. */
   rateLimits: "rateLimits",
+  /** `webLookups/{isbn13}` — backend-only cache of web-search answers. */
+  webLookups: "webLookups",
   testPushes: "_testPushes",
 } as const;
 
@@ -136,6 +139,19 @@ export interface EditionInfo {
 export interface IsbnIndexDoc {
   workId: string;
   edition?: EditionInfo;
+}
+
+/** `webLookups/{isbn13}` — backend only. What web search said, so a rescan costs nothing. */
+export interface WebLookupDoc<T = Timestamp> {
+  /** Null: web search found no page showing this ISBN. */
+  suggestion: {
+    title: string;
+    authors: string[];
+    publisher: string | null;
+    year: number | null;
+    sources: { title: string; url: string }[];
+  } | null;
+  checkedAt: T;
 }
 
 /** `shelves/{shelfId}` — a user's collection. */
@@ -266,3 +282,4 @@ export const watchId = (uid: string, type: WatchType, targetId: string): string 
 export const defaultShelfId = (uid: string): string => `default_${uid}`;
 export const olWorkId = (olWorkKey: string): string => `ol_${olWorkKey}`;
 export const gbWorkId = (volumeId: string): string => `gb_${volumeId}`;
+export const webWorkId = (isbn13: string): string => `web_${isbn13}`;

@@ -207,7 +207,7 @@ The unused ones cost a little on each write and nothing else; they would serve s
 
 ### 4.1 Functions
 
-All 19 functions live in one codebase, region `asia-south1`, Node 22, `maxInstances: 10` ([index.ts](../../functions/src/index.ts)). Every callable requires a signed-in user; role checks happen inside the handler. Handler errors that aren't `HttpsError` become a plain `internal` "Something went wrong" with the detail logged ([index.ts:112](../../functions/src/index.ts#L112)).
+All 22 functions live in one codebase, region `asia-south1`, Node 22, `maxInstances: 10` ([index.ts](../../functions/src/index.ts)). Every callable requires a signed-in user; role checks happen inside the handler. Handler errors that aren't `HttpsError` become a plain `internal` "Something went wrong" with the detail logged ([index.ts:112](../../functions/src/index.ts#L112)).
 
 | Name | Trigger | What it does | Who may call / effect on others |
 |---|---|---|---|

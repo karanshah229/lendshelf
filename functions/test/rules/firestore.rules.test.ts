@@ -330,6 +330,9 @@ describe("backend-only collections", () => {
     await assertFails(updateDoc(doc(db, "loans", "l1"), { status: "returned" }));
     await assertFails(updateDoc(doc(as(BOB), "loans", "l1"), { status: "returnPending" }));
     await assertFails(getDoc(doc(db, "_testPushes", "x")));
+    await assertFails(getDoc(doc(db, "webLookups", "9789352139071")));
+    await assertFails(setDoc(doc(db, "webLookups", "9789352139071"), { suggestion: null }));
+    await assertFails(setDoc(doc(db, "works", "web_9789352139071"), { title: "Mine now" }));
   });
 
   it("links and loans are readable by the right people only", async () => {
@@ -459,9 +462,11 @@ describe("items", () => {
     await assertSucceeds(setDoc(doc(as(ALICE), "items", "n1"), newItem({ workId: CUSTOM, isCustom: true })));
     await assertFails(setDoc(doc(as(ALICE), "items", "n2"), newItem({ workId: CUSTOM, isCustom: false })));
     await assertFails(setDoc(doc(as(ALICE), "items", "n3"), newItem({ workId: "custom_carol1", isCustom: true })));
-    // Catalogue ids (ol_/gb_) need no document read, but isCustom must be false;
+    // Catalogue ids (ol_/gb_/web_) need no document read, but isCustom must be false;
     // any other id must be an existing custom work of mine.
     await assertSucceeds(setDoc(doc(as(ALICE), "items", "n4"), newItem({ workId: "gb_abcd1234" })));
+    await assertSucceeds(setDoc(doc(as(ALICE), "items", "n4w"), newItem({ workId: "web_9789352139071" })));
+    await assertFails(setDoc(doc(as(ALICE), "items", "n4x"), newItem({ workId: "web_9789352139071", isCustom: true })));
     await assertFails(setDoc(doc(as(ALICE), "items", "n5"), newItem({ workId: "ol_OL1W", isCustom: true })));
     await assertFails(setDoc(doc(as(ALICE), "items", "n6"), newItem({ workId: "custom_missing", isCustom: true })));
     await assertFails(setDoc(doc(as(ALICE), "items", "n7"), newItem({ workId: "something_else" })));

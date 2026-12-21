@@ -5,6 +5,7 @@ import {
   BookSourceError,
   FETCH_TIMEOUT_MS,
   getJson,
+  lookupIsbnIn,
   fetchGoogleBooksByIsbn,
   fetchOpenLibraryEdition,
   fetchOpenLibraryWork,
@@ -203,6 +204,31 @@ describe("Google Books fetcher", () => {
   it("returns null when there are no items", async () => {
     const f = fakeFetch({ [`${GB}?q=isbn:9789386228017`]: { status: 200, body: fixture("gb-empty.json") } });
     expect(await fetchGoogleBooksByIsbn("9789386228017", f.fn)).toBeNull();
+  });
+});
+
+describe("Google Books API key", () => {
+  const KEY = "test-key";
+  const gbCalls = (calls: { url: string; headers: Record<string, string> }[]) => calls.filter((c) => c.url.startsWith(GB));
+
+  it("is sent as a header to Google Books only, never in a URL", async () => {
+    const f = fakeFetch(NAGAS_ROUTES);
+    await resolveBook({ isbn: "9789386228017" }, { store: memoryStore().store, fetch: f.fn, googleBooksKey: KEY });
+    expect(gbCalls(f.calls).map((c) => c.headers["X-Goog-Api-Key"])).toEqual([KEY]);
+    expect(f.calls.filter((c) => c.url.startsWith(OL)).every((c) => !("X-Goog-Api-Key" in c.headers))).toBe(true);
+    expect(f.calls.some((c) => c.url.includes(KEY))).toBe(false);
+  });
+
+  it("is sent when fetching a volume by id", async () => {
+    const f = fakeFetch({ [`${GB}/x3qBDwAAQBAJ`]: { status: 200, body: fixture("gb-volume-x3qBDwAAQBAJ.json") } });
+    await resolveBook({ gbVolumeId: "x3qBDwAAQBAJ" }, { store: memoryStore().store, fetch: f.fn, googleBooksKey: KEY });
+    expect(gbCalls(f.calls).map((c) => c.headers["X-Goog-Api-Key"])).toEqual([KEY]);
+  });
+
+  it("is left out when there is no key", async () => {
+    const f = fakeFetch(NAGAS_ROUTES);
+    await resolveBook({ isbn: "9789386228017" }, { store: memoryStore().store, fetch: f.fn });
+    expect(gbCalls(f.calls).every((c) => !("X-Goog-Api-Key" in c.headers))).toBe(true);
   });
 });
 
@@ -453,5 +479,43 @@ describe("fetch timeouts", () => {
     const f = fakeFetch({ ...NAGAS_ROUTES, [`${OL}/isbn/9789386228017.json`]: timeout });
     const r = await resolveBook({ isbn: "9789386228017" }, { store: memoryStore().store, fetch: f.fn });
     expect(r.workId).toBe("gb_x3qBDwAAQBAJ");
+  });
+});
+
+describe("lookupIsbnIn (one step per source)", () => {
+  let mem: ReturnType<typeof memoryStore>;
+  beforeEach(() => {
+    mem = memoryStore();
+  });
+  const deps = (routes: Record<string, Route>) => ({ store: mem.store, fetch: fakeFetch(routes).fn });
+
+  it("library: notFound until a catalogue step has indexed the ISBN, then found with no network", async () => {
+    const f = fakeFetch(HOBBIT_ROUTES);
+    expect(await lookupIsbnIn("library", "9780547928227", { store: mem.store, fetch: f.fn })).toEqual({ status: "notFound" });
+    expect(f.calls).toHaveLength(0);
+    const ol = await lookupIsbnIn("openLibrary", "9780547928227", { store: mem.store, fetch: f.fn });
+    expect(ol).toMatchObject({ status: "found", book: { workId: "ol_OL27482W" } });
+    const before = f.calls.length;
+    const lib = await lookupIsbnIn("library", "9780547928227", { store: mem.store, fetch: f.fn });
+    expect(lib).toMatchObject({ status: "found", book: { workId: "ol_OL27482W" } });
+    expect(f.calls.length).toBe(before);
+  });
+
+  it("openLibrary: notFound for an ISBN it doesn't know, unavailable when it fails", async () => {
+    expect(await lookupIsbnIn("openLibrary", "9789386228017", deps(NAGAS_ROUTES))).toEqual({ status: "notFound" });
+    const down = await lookupIsbnIn("openLibrary", "9789386228017", deps({ [`${OL}/isbn/9789386228017.json`]: { status: 503 } }));
+    expect(down.status).toBe("unavailable");
+  });
+
+  it("googleBooks: found and indexed; unavailable on a 429", async () => {
+    const r = await lookupIsbnIn("googleBooks", "9789386228017", deps(NAGAS_ROUTES));
+    expect(r).toMatchObject({ status: "found", book: { workId: "gb_x3qBDwAAQBAJ" } });
+    expect(mem.isbns.get("9789386228017")?.workId).toBe("gb_x3qBDwAAQBAJ");
+    const limited = await lookupIsbnIn("googleBooks", "9780000000002", deps({ [`${GB}?q=isbn:9780000000002`]: { status: 429 } }));
+    expect(limited.status).toBe("unavailable");
+  });
+
+  it("rejects a malformed ISBN", async () => {
+    await expect(lookupIsbnIn("library", "12345", deps({}))).rejects.toMatchObject({ code: "invalid-argument" });
   });
 });

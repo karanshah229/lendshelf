@@ -42,7 +42,7 @@ export interface Link {
 }
 
 // ---------- works/{workId} ----------
-export type WorkSource = 'openlibrary' | 'googlebooks' | 'custom';
+export type WorkSource = 'openlibrary' | 'googlebooks' | 'web' | 'custom';
 
 export interface Work {
   category: Category;

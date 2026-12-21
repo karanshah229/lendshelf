@@ -32,11 +32,16 @@ export class BookSourceError extends Error {}
  * Fetch JSON. Returns null on 404; throws BookSourceError on other failures,
  * including no response within `timeoutMs` (so the Google Books fallback runs).
  */
-export async function getJson(fetchImpl: FetchLike, url: string, timeoutMs = FETCH_TIMEOUT_MS): Promise<unknown | null> {
+export async function getJson(
+  fetchImpl: FetchLike,
+  url: string,
+  timeoutMs = FETCH_TIMEOUT_MS,
+  extraHeaders: Record<string, string> = {},
+): Promise<unknown | null> {
   const signal = AbortSignal.timeout(timeoutMs);
   let res: FetchResponseLike;
   try {
-    res = await fetchImpl(url, { headers: { "User-Agent": USER_AGENT, Accept: "application/json" }, signal });
+    res = await fetchImpl(url, { headers: { "User-Agent": USER_AGENT, Accept: "application/json", ...extraHeaders }, signal });
   } catch (err) {
     throw new BookSourceError(`Request to ${url} failed: ${String(err)}`);
   }
@@ -273,8 +278,13 @@ function parseGbVolume(item: unknown, isbnHint: string | null): GbVolume | null 
   };
 }
 
-export async function fetchGoogleBooksByIsbn(isbn13: string, fetchImpl: FetchLike): Promise<GbVolume | null> {
-  const json = await getJson(fetchImpl, `${GB_BASE}?q=isbn:${isbn13}`);
+/** The key goes in a header, not the URL: failed URLs are logged. */
+function getGoogleBooksJson(fetchImpl: FetchLike, url: string, apiKey: string | undefined): Promise<unknown | null> {
+  return getJson(fetchImpl, url, FETCH_TIMEOUT_MS, apiKey ? { "X-Goog-Api-Key": apiKey } : {});
+}
+
+export async function fetchGoogleBooksByIsbn(isbn13: string, fetchImpl: FetchLike, apiKey?: string): Promise<GbVolume | null> {
+  const json = await getGoogleBooksJson(fetchImpl, `${GB_BASE}?q=isbn:${isbn13}`, apiKey);
   if (!isObj(json) || !Array.isArray(json.items)) return null;
   for (const item of json.items) {
     const v = parseGbVolume(item, isbn13);
@@ -283,8 +293,8 @@ export async function fetchGoogleBooksByIsbn(isbn13: string, fetchImpl: FetchLik
   return null;
 }
 
-export async function fetchGoogleBooksVolume(volumeId: string, fetchImpl: FetchLike): Promise<GbVolume | null> {
-  const json = await getJson(fetchImpl, `${GB_BASE}/${encodeURIComponent(volumeId)}`);
+export async function fetchGoogleBooksVolume(volumeId: string, fetchImpl: FetchLike, apiKey?: string): Promise<GbVolume | null> {
+  const json = await getGoogleBooksJson(fetchImpl, `${GB_BASE}/${encodeURIComponent(volumeId)}`, apiKey);
   return parseGbVolume(json, null);
 }
 
@@ -345,7 +355,7 @@ function requireIsbn(raw: string): string {
   return isbn;
 }
 
-function unavailable(err: unknown): HttpsError {
+export function unavailable(err: unknown): HttpsError {
   // The cause is logged, not sent to the client (it holds internal URLs).
   logger.warn("Book catalogue unavailable", { error: String(err) });
   // `reason` lets the app tell a slow/blocked catalogue apart from "no connection" (QA Pixel C).
@@ -372,61 +382,95 @@ async function workFromEdition(ed: OlEdition, fetchImpl: FetchLike): Promise<Wor
   };
 }
 
-async function resolveByIsbn(rawIsbn: string, store: BookStore, fetchImpl: FetchLike): Promise<ResolveBookResult> {
-  const isbn = requireIsbn(rawIsbn);
+/** Where an ISBN lookup looks, in the order the app tries them. */
+export type CatalogueSource = "library" | "openLibrary" | "googleBooks";
 
+/** Result of looking an ISBN up in one place. `unavailable`: that source didn't answer. */
+export type SourceOutcome =
+  | { status: "found"; book: ResolveBookResult }
+  | { status: "notFound" }
+  | { status: "unavailable"; error: unknown };
+
+interface IsbnDeps {
+  store: BookStore;
+  fetch: FetchLike;
+  googleBooksKey?: string;
+}
+
+/** Books someone already added: the `isbnIndex` cache. */
+async function lookupLibrary(isbn: string, store: BookStore): Promise<SourceOutcome> {
   const indexed = await store.getIsbn(isbn);
-  if (indexed) {
-    const work = await store.getWork(indexed.workId);
-    if (work) {
-      return { workId: indexed.workId, work, edition: indexed.edition ?? emptyEdition(isbn, work) };
-    }
-  }
+  if (!indexed) return { status: "notFound" };
+  const work = await store.getWork(indexed.workId);
+  if (!work) return { status: "notFound" };
+  return { status: "found", book: { workId: indexed.workId, work, edition: indexed.edition ?? emptyEdition(isbn, work) } };
+}
 
-  let olError: unknown = null;
+async function lookupOpenLibrary(isbn: string, { store, fetch: fetchImpl }: IsbnDeps): Promise<SourceOutcome> {
   try {
     const ed = await fetchOpenLibraryEdition(isbn, fetchImpl);
-    if (ed && ed.workKey) {
-      const workId = olWorkId(ed.workKey);
-      let work = await store.getWork(workId);
-      if (!work) {
-        const fetched = (await fetchOpenLibraryWork(ed.workKey, fetchImpl)) ?? (await workFromEdition(ed, fetchImpl));
-        if (fetched) {
-          if (!fetched.coverUrl) fetched.coverUrl = ed.edition.coverUrl;
-          fetched.title = preferEditionTitle(fetched.title, ed.title);
-          work = await store.createWork(workId, fetched);
-        }
-      }
-      if (work) {
-        const edition = withCoverFallback(ed.edition, work);
-        await store.setIsbn(isbn, { workId, edition });
-        return { workId, work, edition };
-      }
+    if (!ed || !ed.workKey) return { status: "notFound" };
+    const workId = olWorkId(ed.workKey);
+    let work = await store.getWork(workId);
+    if (!work) {
+      const fetched = (await fetchOpenLibraryWork(ed.workKey, fetchImpl)) ?? (await workFromEdition(ed, fetchImpl));
+      if (!fetched) return { status: "notFound" };
+      if (!fetched.coverUrl) fetched.coverUrl = ed.edition.coverUrl;
+      fetched.title = preferEditionTitle(fetched.title, ed.title);
+      work = await store.createWork(workId, fetched);
     }
+    const edition = withCoverFallback(ed.edition, work);
+    await store.setIsbn(isbn, { workId, edition });
+    return { status: "found", book: { workId, work, edition } };
   } catch (err) {
-    if (!(err instanceof BookSourceError)) throw err;
-    olError = err;
+    if (err instanceof BookSourceError) return { status: "unavailable", error: err };
+    throw err;
   }
+}
 
+async function lookupGoogleBooks(isbn: string, { store, fetch: fetchImpl, googleBooksKey }: IsbnDeps): Promise<SourceOutcome> {
   let gb: GbVolume | null;
   try {
-    gb = await fetchGoogleBooksByIsbn(isbn, fetchImpl);
+    gb = await fetchGoogleBooksByIsbn(isbn, fetchImpl, googleBooksKey);
   } catch (err) {
-    if (!(err instanceof BookSourceError)) throw err;
-    throw unavailable(olError ?? err);
+    if (err instanceof BookSourceError) return { status: "unavailable", error: err };
+    throw err;
   }
-  if (!gb) {
-    if (olError) throw unavailable(olError);
-    throw new HttpsError(
-      "not-found",
-      `No book found for ISBN ${isbn}. You can add it as a custom book instead.`,
-    );
-  }
+  if (!gb) return { status: "notFound" };
   const workId = gbWorkId(gb.volumeId);
   const work = (await store.getWork(workId)) ?? (await store.createWork(workId, gb.work));
   const edition = withCoverFallback({ ...gb.edition, isbn }, work);
   await store.setIsbn(isbn, { workId, edition });
-  return { workId, work, edition };
+  return { status: "found", book: { workId, work, edition } };
+}
+
+/** Look an ISBN up in one source. Throws `invalid-argument` for a malformed ISBN. */
+export async function lookupIsbnIn(source: CatalogueSource, rawIsbn: string, deps: IsbnDeps): Promise<SourceOutcome> {
+  const isbn = requireIsbn(rawIsbn);
+  switch (source) {
+    case "library":
+      return lookupLibrary(isbn, deps.store);
+    case "openLibrary":
+      return lookupOpenLibrary(isbn, deps);
+    case "googleBooks":
+      return lookupGoogleBooks(isbn, deps);
+  }
+}
+
+/** All catalogues in order (older app versions call `resolveBook({ isbn })`, which uses this). */
+async function resolveByIsbn(rawIsbn: string, deps: IsbnDeps): Promise<ResolveBookResult> {
+  const isbn = requireIsbn(rawIsbn);
+  let firstError: unknown = null;
+  for (const source of ["library", "openLibrary", "googleBooks"] as const) {
+    const outcome = await lookupIsbnIn(source, isbn, deps);
+    if (outcome.status === "found") return outcome.book;
+    if (outcome.status === "unavailable") firstError ??= outcome.error;
+  }
+  if (firstError) throw unavailable(firstError);
+  throw new HttpsError(
+    "not-found",
+    `No book found for ISBN ${isbn}. You can add it as a custom book instead.`,
+  );
 }
 
 /**
@@ -459,9 +503,9 @@ async function editionForIsbn(
 
 export async function resolveBook(
   input: ResolveBookInput,
-  deps: { store: BookStore; fetch: FetchLike },
+  deps: { store: BookStore; fetch: FetchLike; googleBooksKey?: string },
 ): Promise<ResolveBookResult> {
-  const { store, fetch: fetchImpl } = deps;
+  const { store, fetch: fetchImpl, googleBooksKey } = deps;
 
   if ("olWorkKey" in input) {
     const key = normaliseOlWorkKey(input.olWorkKey);
@@ -503,7 +547,7 @@ export async function resolveBook(
     let vol: GbVolume | null = null;
     if (!work) {
       try {
-        vol = await fetchGoogleBooksVolume(id, fetchImpl);
+        vol = await fetchGoogleBooksVolume(id, fetchImpl, googleBooksKey);
       } catch (err) {
         if (err instanceof BookSourceError) throw unavailable(err);
         throw err;
@@ -514,12 +558,12 @@ export async function resolveBook(
     const fetched = vol;
     const edition = isbn
       ? await editionForIsbn(isbn, workId, work, store, async () => {
-          const v = fetched ?? (await fetchGoogleBooksVolume(id, fetchImpl));
+          const v = fetched ?? (await fetchGoogleBooksVolume(id, fetchImpl, googleBooksKey));
           return v && v.isbns.includes(isbn) ? v.edition : null;
         })
       : fetched?.edition ?? emptyEdition(null, work);
     return { workId, work, edition };
   }
 
-  return resolveByIsbn(input.isbn, store, fetchImpl);
+  return resolveByIsbn(input.isbn, { store, fetch: fetchImpl, googleBooksKey });
 }
