@@ -119,7 +119,7 @@ The backend tests start their own throwaway Firebase emulator from `firebase.tes
 | Plan | Blaze | Blaze |
 | Firestore in `asia-south1`, rules and indexes deployed | Yes | Yes |
 | Phone auth on, SMS limited to India (IN) | Yes | Yes |
-| All 19 Cloud Functions deployed in `asia-south1` | Yes | Yes |
+| All 22 Cloud Functions deployed in `asia-south1` | Yes | Yes |
 | Storage bucket in `us-central1` (inside the free tier), rules deployed | Yes | Yes |
 | Android, iOS and web apps registered (`com.karanshah229.lendshelf`) | Yes | Yes |
 | Test phone numbers | +91 90000 00001 to 06 | +91 90000 00010 (Play reviewer) |
@@ -137,7 +137,7 @@ Deploy steps, IAM gotchas and the budget alert are in [functions/README.md → D
    - Android APK: `npx eas-cli build -p android --profile dev` (once EAS is set up), or build locally (see [Android build](#android-build)).
    - iOS: `npx eas-cli build -p ios`, then `npx eas-cli submit -p ios` to TestFlight (needs your Apple Developer account).
 5. **Play Console.** Privacy policy and account deletion pages, Data safety answers, store listing text, permissions and the release track are in [docs/release/PLAY-STORE.md](docs/release/PLAY-STORE.md). The pages are live on dev (`npm run deploy:dev:hosting`). Once they have been reviewed, deploy them to prod with `npm run deploy:prod:hosting`.
-6. **Google Books key**: set up on dev. Prod lookups still run without one, so Google refuses them: follow [functions/README.md → Google Books key](functions/README.md#google-books-key).
+6. **Google Books key**: done on dev and prod (22 Dec 2026), see [functions/README.md → Google Books key](functions/README.md#google-books-key). Gemini web lookup and cover reading are also on for both.
 
 ## Push notifications setup
 

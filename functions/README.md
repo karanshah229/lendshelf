@@ -58,7 +58,7 @@ Aliases in `../.firebaserc`: `dev` = `lendshelf-dev`, `prod` = `lendshelf-prod`.
 
 ### State on 2026-11-21 (both projects on Blaze)
 
-Done in both: Firestore `(default)` in `asia-south1` with rules and indexes; Auth with the Phone provider (SMS limited to India; dev also has test numbers +919000000001..5, codes in firebase-config/TEST-NUMBERS.md or the console); Android/iOS/web apps; the Storage bucket `lendshelf-<env>.firebasestorage.app` in **`us-central1`** (inside Cloud Storage's free tier) with `storage.rules`; all 19 functions (`lookupBook`, `confirmWebBook` and `readCover`, added later, are on dev only). Dev was checked end to end: sign-in with a test number, `onUserCreated`, `completeProfile`, `syncContacts`.
+Done in both: Firestore `(default)` in `asia-south1` with rules and indexes; Auth with the Phone provider (SMS limited to India; dev also has test numbers +919000000001..5, codes in firebase-config/TEST-NUMBERS.md or the console); Android/iOS/web apps; the Storage bucket `lendshelf-<env>.firebasestorage.app` in **`us-central1`** (inside Cloud Storage's free tier) with `storage.rules`; all 22 functions (`lookupBook`, `confirmWebBook` and `readCover` added on 22 Dec 2026). Dev was checked end to end: sign-in with a test number, `onUserCreated`, `completeProfile`, `syncContacts`.
 
 `secretmanager`, `books` and `apikeys` are on in dev for the Google Books key (see [Google Books key](#google-books-key)); prod still needs them. `firebaseappcheck` turns on when you open App Check in the console. Neither project has an App Engine app or an organization.
 
@@ -101,7 +101,7 @@ The first deploy needs three roles: Pub/Sub service agent → Service Account To
 3. `npm run firebase -- functions:secrets:set GOOGLE_BOOKS_API_KEY --project <env>` and paste the key.
 4. Set `USE_GOOGLE_BOOKS_KEY=true` in `functions/.env.<env>` and run `deploy:<env>:functions`. Without the secret, a deploy with this flag fails.
 
-Done for dev; not yet for prod. The Books API has no price: past its quota (1,000 requests a day per project by default) Google refuses requests instead of billing them. The key is sent in the `X-Goog-Api-Key` header because failed URLs are logged.
+Done for dev and prod (22 Dec 2026). The Books API has no price: past its quota (1,000 requests a day per project by default) Google refuses requests instead of billing them. The key is sent in the `X-Goog-Api-Key` header because failed URLs are logged.
 
 ### Step-by-step lookup and web search
 
@@ -114,7 +114,7 @@ It runs in the project itself as the functions' runtime service account, so it n
 2. Grant the runtime service account (the Compute Engine default account, `<project-number>-compute@developer.gserviceaccount.com`, unless a function sets its own) the role `roles/aiplatform.user`. On dev that account already has Editor, which covers it.
 3. Set `USE_WEB_LOOKUP=true` in `functions/.env.<env>` and deploy `lookupBook`.
 
-On for dev; not set on prod. Cost: Google lists grounded searches on Gemini 3 models at $14 per 1,000 after a free monthly allowance (5,000 on the pricing page we read in December 2026; check the Vertex AI pricing page); the model's own tokens cost a fraction of a cent per lookup.
+On for dev and prod. Cost: Google lists grounded searches on Gemini 3 models at $14 per 1,000 after a free monthly allowance (5,000 on the pricing page we read in December 2026; check the Vertex AI pricing page); the model's own tokens cost a fraction of a cent per lookup.
 
 Known trade-off: Google's terms for Grounding with Google Search restrict storing grounded results and ask for Google's Search Suggestions chip next to each answer. We store confirmed answers and don't show the chip; this was a deliberate product decision (December 2026). Claude with web search was the alternative whose terms allow storing.
 
@@ -122,7 +122,7 @@ Known trade-off: Google's terms for Grounding with Google Search restrict storin
 
 `readCover({ image, mimeType })` reads a book's title, authors and, when printed, ISBN and language from a photo (base64 JPEG, PNG or WebP, up to about 5 MB) with Gemini (`gemini-3.1-flash-lite`, no web search). The type-it-in form calls it when the user adds a cover photo, or a photo of the copyright page for the ISBN, and fills only the fields still empty. Nothing is stored. Each user may read 40 photos a day (`rateLimits/{uid}.coverRead`); over that, or when Gemini fails, it answers `{ status: "unavailable" }` and the user types instead.
 
-It needs the same Vertex AI access as the web step. Set `USE_COVER_READING=true` in `functions/.env.<env>` and deploy `readCover`. On for dev; not set on prod.
+It needs the same Vertex AI access as the web step. Set `USE_COVER_READING=true` in `functions/.env.<env>` and deploy `readCover`. On for dev and prod.
 
 ### App Check
 
