@@ -94,7 +94,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: APP_ID === DEV_APP_ID ? 'LendShelf Dev' : 'LendShelf',
   slug: 'lendshelf',
   scheme: 'lendshelf',
-  version: '0.1.0',
+  version: '0.2.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   userInterfaceStyle: 'automatic',
