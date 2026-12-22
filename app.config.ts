@@ -94,7 +94,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: APP_ID === DEV_APP_ID ? 'LendShelf Dev' : 'LendShelf',
   slug: 'lendshelf',
   scheme: 'lendshelf',
-  version: '0.2.0',
+  version: '0.2.1',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   userInterfaceStyle: 'automatic',
@@ -187,6 +187,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
   ],
+  // Over-the-air updates (EAS Update). A build gets an update only when its runtime version
+  // (the app version below, per the appVersion policy) and its channel (eas.json) match.
+  // Bump `version` whenever native code changes, so older builds never get an incompatible update.
+  updates: {
+    url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
+  },
+  runtimeVersion: {
+    policy: 'appVersion',
+  },
   experiments: {
     typedRoutes: true,
   },

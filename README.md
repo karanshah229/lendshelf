@@ -136,6 +136,7 @@ Deploy steps, IAM gotchas and the budget alert are in [functions/README.md → D
 4. **Builds for testers**:
    - Android APK: `npx eas-cli build -p android --profile dev` (once EAS is set up), or build locally (see [Android build](#android-build)).
    - iOS: `npx eas-cli build -p ios`, then `npx eas-cli submit -p ios` to TestFlight (needs your Apple Developer account).
+   - JavaScript-only changes: send them over the air with `npm run update:dev` or `npm run update:prod` (see [Over-the-air updates](#over-the-air-updates)).
 5. **Play Console.** Privacy policy and account deletion pages, Data safety answers, store listing text, permissions and the release track are in [docs/release/PLAY-STORE.md](docs/release/PLAY-STORE.md). The pages are live on dev (`npm run deploy:dev:hosting`). Once they have been reviewed, deploy them to prod with `npm run deploy:prod:hosting`.
 6. **Google Books key**: done on dev and prod (22 Dec 2026), see [functions/README.md → Google Books key](functions/README.md#google-books-key). Gemini web lookup and cover reading are also on for both.
 
@@ -242,3 +243,23 @@ Notes:
 - A cold build takes 30+ minutes on a busy machine; incremental builds are around 15 minutes.
 - Use `-PreactNativeArchitectures=arm64-v8a` for real phones (`x86_64` for an Android emulator virtual device).
 - Local release APKs are signed with the standard React Native debug keystore. Its SHA-1 / SHA-256 are registered on dev only, so phone sign-in works on dev but not on prod. Prod needs the fingerprints of the real release key or the Play app signing key (see [Going live](#going-live)).
+
+## Over-the-air updates
+
+JavaScript, styling and image changes can reach installed apps through EAS Update, with no new Play build or Play review. Changes to native code still need a new build (see [Android build](#android-build)).
+
+| Command | Channel | Builds that get it |
+|---|---|---|
+| `npm run update:dev -- --message "<what changed>"` | `dev` | EAS `dev` profile APKs (`com.karanshah229.lendshelf.dev`) |
+| `npm run update:prod -- --message "<what changed>"` | `prod` | Play builds from the EAS `prod` profile |
+
+The `development` profile also has a channel (`development`). Development builds load updates from the dev client's menu, not at startup.
+
+How it works:
+
+- **Who gets an update.** A build gets an update only when the update's channel and runtime version match the build's. The runtime version is the app `version` in `app.config.ts` (the `appVersion` policy).
+- **Native changes.** Bump `version` whenever native code changes, such as a new native library, an Expo SDK upgrade, or a config plugin or permission change. Builds that are already installed then never get an update they can't run.
+- **When it applies.** A release build downloads a new update in the background at launch and uses it from the next cold start. Testing it can take up to two cold starts.
+- **Why the scripts set `APP_ENV` and `APP_ID`.** `eas update` builds the bundle on this machine and bakes `app.config.ts` into it, and that file defaults to dev. The scripts set the right values for each channel. Don't run plain `eas update` for prod.
+- **Cost.** Free on the Expo Free plan: 1,000 monthly active users, 100 GiB bandwidth and 20 GiB storage a month, with no overage charges on Free ([expo.dev/pricing](https://expo.dev/pricing)).
+- **Which builds can update.** Only builds that include `expo-updates` can update over the air. That is every build from 0.2.1 on. The 0.2.0 Play build (versionCode 3) and earlier APKs never update over the air.

@@ -1,6 +1,6 @@
 {
   "name": "lendshelf",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -22,7 +22,9 @@
     "deploy:prod:dry-run": "npm --prefix functions run deploy:prod:dry-run",
     "deploy:prod:hosting": "npm --prefix functions run deploy:prod:hosting",
     "a11y:android": "node scripts/a11y-android.mjs",
-    "a11y:web": "node scripts/a11y-web.mjs"
+    "a11y:web": "node scripts/a11y-web.mjs",
+    "update:dev": "cross-env APP_ENV=dev APP_ID=com.karanshah229.lendshelf.dev eas update --channel dev --environment preview --platform android",
+    "update:prod": "cross-env APP_ENV=prod APP_ID=com.karanshah229.lendshelf eas update --channel prod --environment production --platform android"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -66,6 +68,7 @@
     "expo-splash-screen": "~58.0.14",
     "expo-status-bar": "~58.0.5",
     "expo-system-ui": "~58.0.7",
+    "expo-updates": "~58.0.24",
     "expo-web-browser": "~58.1.0",
     "firebase": "^13.4.0",
     "libphonenumber-js": "^1.13.17",
