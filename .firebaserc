@@ -2,5 +2,27 @@
   "projects": {
     "dev": "lendshelf-dev",
     "prod": "lendshelf-prod"
+  },
+  "targets": {
+    "lendshelf-dev": {
+      "hosting": {
+        "site": [
+          "lendshelf-dev"
+        ],
+        "app": [
+          "lendshelf-dev-app"
+        ]
+      }
+    },
+    "lendshelf-prod": {
+      "hosting": {
+        "site": [
+          "lendshelf-prod"
+        ],
+        "app": [
+          "lendshelf-app"
+        ]
+      }
+    }
   }
 }

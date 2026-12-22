@@ -19,15 +19,25 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
       - run: npm ci
+      # ESLint also checks the Cloud Functions, so it needs their packages to resolve imports.
+      - run: npm ci --prefix functions
       - run: npm run typecheck
+      - run: npm run web:typecheck
       - run: npm run lint
       - run: npm run format:check
       - run: npm run test:coverage
+      - run: npm run test:coverage --workspace @lendshelf/web
+      - run: npm run web:build
       - uses: actions/upload-artifact@v4
         with:
           name: app-coverage
-          path: coverage/lcov.info
+          path: |
+            coverage/lcov.info
+            apps/web/coverage/lcov.info
 
   functions:
     name: Cloud Functions (typecheck, unit, rules, integration)
@@ -41,11 +51,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: functions/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
+      # Vitest reads the repo's root tsconfig, which extends Expo's.
+      - run: npm ci
+        working-directory: .
       - run: npm ci
       - run: npm run typecheck
       - run: npm run test:unit:coverage
@@ -70,7 +85,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: app-coverage
-          path: coverage
+          path: .
       - uses: actions/download-artifact@v4
         with:
           name: functions-coverage
