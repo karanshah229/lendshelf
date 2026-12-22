@@ -13,24 +13,10 @@ import {
   SelectTrigger,
 } from '@/components/ui/select';
 import { cn } from '@lendshelf/core/lib/utils';
+import { COUNTRIES } from '@lendshelf/core/lib/countries';
 
 /** Countries offered in the picker (India first). Any number typed with "+" also works. */
-export const COUNTRIES: { code: CountryCode; name: string; flag: string }[] = [
-  { code: 'IN', name: 'India', flag: '🇮🇳' },
-  { code: 'AE', name: 'United Arab Emirates', flag: '🇦🇪' },
-  { code: 'AU', name: 'Australia', flag: '🇦🇺' },
-  { code: 'BD', name: 'Bangladesh', flag: '🇧🇩' },
-  { code: 'CA', name: 'Canada', flag: '🇨🇦' },
-  { code: 'DE', name: 'Germany', flag: '🇩🇪' },
-  { code: 'GB', name: 'United Kingdom', flag: '🇬🇧' },
-  { code: 'LK', name: 'Sri Lanka', flag: '🇱🇰' },
-  { code: 'NP', name: 'Nepal', flag: '🇳🇵' },
-  { code: 'NZ', name: 'New Zealand', flag: '🇳🇿' },
-  { code: 'QA', name: 'Qatar', flag: '🇶🇦' },
-  { code: 'SA', name: 'Saudi Arabia', flag: '🇸🇦' },
-  { code: 'SG', name: 'Singapore', flag: '🇸🇬' },
-  { code: 'US', name: 'United States', flag: '🇺🇸' },
-];
+export { COUNTRIES } from '@lendshelf/core/lib/countries';
 
 export interface PhoneInputProps {
   country: CountryCode;

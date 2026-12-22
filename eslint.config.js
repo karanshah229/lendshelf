@@ -32,6 +32,13 @@ module.exports = defineConfig([
     },
   },
   {
+    // The web app resolves `@/` to apps/web/src (its own tsconfig).
+    files: ['apps/web/**'],
+    settings: {
+      'import/resolver': { typescript: { project: 'apps/web/tsconfig.json' } },
+    },
+  },
+  {
     files: ['functions/test/**'],
     rules: {
       // Rules tests assert through assertSucceeds/assertFails, which this rule doesn't recognise.
@@ -56,6 +63,7 @@ module.exports = defineConfig([
       'ios/*',
       '.expo/*',
       'functions/lib/*',
+      'apps/web/dist/*',
       'functions/node_modules/*',
       '.worktree/*',
       'coverage/*',

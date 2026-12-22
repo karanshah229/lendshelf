@@ -1,0 +1,52 @@
+/// <reference types="vitest/config" />
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath, URL } from 'node:url';
+
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+/** `dev` (lendshelf-dev, the default) or `prod` (lendshelf-prod, never implicit). */
+const APP_ENV = process.env.APP_ENV ?? 'dev';
+if (!['dev', 'prod'].includes(APP_ENV))
+  throw new Error(`APP_ENV must be dev or prod, not ${APP_ENV}`);
+
+/** The registered web app's config, downloaded by `npm run firebase:config` (git-ignored). */
+function firebaseWebConfig(): unknown {
+  if (process.env.FIREBASE_WEB_JSON) return JSON.parse(process.env.FIREBASE_WEB_JSON);
+  const file = fileURLToPath(new URL(`../../firebase-config/${APP_ENV}/web.json`, import.meta.url));
+  if (!existsSync(file)) return null;
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss()],
+  define: {
+    // Read by @lendshelf/core (invite text); unset, the text asks for the app link.
+    'process.env.EXPO_PUBLIC_INVITE_URL': JSON.stringify(process.env.EXPO_PUBLIC_INVITE_URL ?? ''),
+    __APP_ENV__: JSON.stringify({
+      appEnv: APP_ENV,
+      firebaseWeb: mode === 'test' ? null : firebaseWebConfig(),
+    }),
+  },
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    // One copy of each, shared with @lendshelf/core.
+    dedupe: ['react', 'react-dom', 'firebase', 'zustand'],
+  },
+  server: { port: 5173, strictPort: true },
+  build: { sourcemap: true },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+    css: false,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx'],
+      reporter: ['text-summary', 'lcov'],
+    },
+  },
+}));
