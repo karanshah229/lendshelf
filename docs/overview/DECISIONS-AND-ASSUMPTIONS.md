@@ -107,7 +107,7 @@ Where an older document and the code disagree, the code wins; those differences 
 | Old due dates | Loans saved on dev before the fix keep 05:30 IST times; prod data not checked | Check or migrate before prod use | QA-ANDROID bug D |
 | iOS | Never built, signed or run | Mac or EAS build, TestFlight, Apple Developer account | HANDOFF "Not verified yet" |
 | Accessibility | A WCAG 2.1 AA code audit on 29 Nov 2026 found 24 issues, all fixed (contrast, dialog focus for TalkBack, toasts, announced field errors, 48 dp targets, text that grows at 200 %). TalkBack and 200 % font still never tested on a device | Device pass (C14) | QA-ANDROID "Not tested" |
-| Invite link (H1) | Invite text says "Ask me for the app link" | A landing page; set `EXPO_PUBLIC_INVITE_URL` | UX-FLOWS H1, [invite-text.ts:12](../../src/features/invite/invite-text.ts#L12) |
+| Invite link (H1) | Invite text says "Ask me for the app link" | A landing page; set `EXPO_PUBLIC_INVITE_URL` | UX-FLOWS H1, [invite-text.ts:12](../../packages/core/features/invite/invite-text.ts#L12) |
 | Privacy policy and deletion page | In-app screen, plus web pages live on dev only (`hosting/public/`); not reviewed | Review, deploy to prod, enter the URLs in Play Console | [PLAY-STORE.md](../release/PLAY-STORE.md) |
 | Push receipts | Only tickets are read; FCM/APNs errors in receipts are missed | Poll receipts if delivery problems appear | [push.ts:136](../../functions/src/lib/push.ts#L136) |
 
@@ -140,7 +140,7 @@ Full wording: [UX-FLOWS.md §H](../ux/UX-FLOWS.md#h-open-questions-for-the-produ
 These came from reading the code and are not yet in another doc.
 
 - **`recordLoan` to an app user's number.** The loan links to that user and shows in their Loans tab even if they don't have the owner saved; only the push is suppressed. The `onApp` result also tells the owner whether a number is on LendShelf, and `recordLoan` has no rate limit, unlike `syncContacts` ([loans.ts:267-339](../../functions/src/handlers/loans.ts#L267)). Each probe needs an available copy and creates a loan the other person can see.
-- **Change due date racing "I've returned it" (fixed 27 Nov).** The client treated `changeDue` as valid on `returnPending` loans while the server allows it only on `active` ones, so the owner got a generic error instead of "<borrower> says it's back". The client table now matches the server ([stale.ts](../../src/features/loans/stale.ts)).
+- **Change due date racing "I've returned it" (fixed 27 Nov).** The client treated `changeDue` as valid on `returnPending` loans while the server allows it only on `active` ones, so the owner got a generic error instead of "<borrower> says it's back". The client table now matches the server ([stale.ts](../../packages/core/features/loans/stale.ts)).
 - **Unused indexes.** Seven of the eight composite indexes serve no current query, because the app sorts on the device ([ARCHITECTURE.md §3.3](ARCHITECTURE.md#33-client-queries-and-indexes)).
 - **Server doesn't decline on hide or private.** The decline-then-change order lives only in the app; any other client could hide a copy and leave requests open (G34).
 

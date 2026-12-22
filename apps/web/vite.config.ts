@@ -35,7 +35,8 @@ export default defineConfig(({ mode }) => ({
     dedupe: ['react', 'react-dom', 'firebase', 'zustand'],
   },
   server: { port: 5173, strictPort: true },
-  build: { sourcemap: true },
+  // The Firebase SDK (auth, Firestore, functions, storage) is most of the entry chunk.
+  build: { sourcemap: true, chunkSizeWarningLimit: 1300 },
   test: {
     globals: true,
     environment: 'jsdom',

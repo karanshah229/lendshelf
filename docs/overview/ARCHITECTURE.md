@@ -1,6 +1,6 @@
 # LendShelf architecture
 
-LendShelf is one Expo app (Android, iOS and a development-only web build) that reads Firestore directly under security rules and sends every write that touches another person through callable Cloud Functions. A Firestore trigger, a 1st-gen Auth trigger and one daily scheduled job handle the rest, and pushes go out through the Expo push service. Conversations happen in WhatsApp through `wa.me` links, and book details come from Open Library and Google Books.
+LendShelf is two apps on one shared core: the Expo app (Android and iOS) and a web app (`apps/web`). Both read Firestore directly under security rules and sends every write that touches another person through callable Cloud Functions. A Firestore trigger, a 1st-gen Auth trigger and one daily scheduled job handle the rest, and pushes go out through the Expo push service. Conversations happen in WhatsApp through `wa.me` links, and book details come from Open Library and Google Books.
 
 Related pages: [CORE-LOGIC.md](CORE-LOGIC.md) (the rules the app follows), [DECISIONS-AND-ASSUMPTIONS.md](DECISIONS-AND-ASSUMPTIONS.md), [USER-FLOWS.md](USER-FLOWS.md), [FEATURE-MAP.md](FEATURE-MAP.md), [TEST-MAP.md](TEST-MAP.md).
 
@@ -11,7 +11,7 @@ Where an older document disagrees with the code, this page follows the code and 
 ```mermaid
 flowchart LR
     subgraph Device["Phone or browser"]
-        APP["LendShelf app<br/>Expo SDK 58, Expo Router, NativeWind"]
+        APP["LendShelf apps<br/>Expo (phones) and web (Vite, React)<br/>sharing @lendshelf/core"]
         WA["WhatsApp<br/>(wa.me links)"]
         AB["Address book<br/>(expo-contacts, native only)"]
     end
@@ -54,7 +54,7 @@ flowchart LR
 | Part | What it does | Where |
 |---|---|---|
 | App | All screens; reads Firestore live; writes the user's own copies, shelves, reviews, reading, watches and custom books | [src/](../../src) |
-| Firebase Auth | Phone number + SMS code; the phone number is the identity | [src/lib/firebase](../../src/lib/firebase) |
+| Firebase Auth | Phone number + SMS code; the phone number is the identity | [src/lib/firebase](../../packages/core/firebase) |
 | Firestore | All data; rules decide every client read and write | [firestore.rules](../../firestore.rules) |
 | Callable functions | Loans, contact matching, book lookup, shelf visibility, push tokens, account deletion | [functions/src/handlers](../../functions/src/handlers) |
 | `onItemWritten` | Wishlist pushes; cancels requests on a deleted copy | [triggers.ts](../../functions/src/handlers/triggers.ts) |
@@ -62,10 +62,20 @@ flowchart LR
 | `dailyMaintenance` | Expires old requests; sends due-soon and overdue reminders | [maintenance.ts](../../functions/src/handlers/maintenance.ts) |
 | Cloud Storage | Cover photos for books added by hand | [storage.rules](../../storage.rules) |
 | Expo push service | One token type for Android and iOS; forwards to FCM and APNs | [functions/src/lib/push.ts](../../functions/src/lib/push.ts) |
-| WhatsApp | All conversation; the app only builds `https://wa.me/<digits>?text=...` links | [src/lib/whatsapp.ts](../../src/lib/whatsapp.ts) |
-| Open Library, Google Books | Book records and covers | [functions/src/lib/books.ts](../../functions/src/lib/books.ts), [src/features/discover/catalogue.ts](../../src/features/discover/catalogue.ts) |
+| WhatsApp | All conversation; the app only builds `https://wa.me/<digits>?text=...` links | [src/lib/whatsapp.ts](../../packages/core/lib/whatsapp.ts) |
+| Open Library, Google Books | Book records and covers | [functions/src/lib/books.ts](../../functions/src/lib/books.ts), [src/features/discover/catalogue.ts](../../packages/core/features/discover/catalogue.ts) |
 
 ## 2. Client structure
+
+### 2.0 Packages
+
+| Package | Path | What it holds |
+|---|---|---|
+| Expo app | repo root (`src/`, `index.ts`) | Screens and native-only code: push, address book, share sheet, theme, tour |
+| `@lendshelf/core` | `packages/core/` | Rules, Firestore hooks, stores, types, the Firebase client (`index.ts` JS SDK, `index.native.ts` React Native Firebase) and `platform/` |
+| `@lendshelf/web` | `apps/web/` | The web app's pages and components ([README](../../apps/web/README.md)) |
+
+The core never imports React Native or the browser directly. Each app calls `setPlatform()` and `setAppEnv()` before anything from the core loads (`src/platform-setup.ts`, `apps/web/src/platform-setup.ts`), and the core reaches storage, links, navigation, toasts, sharing, push and contacts through `platform()`. The Expo app's routing tree below is unchanged; the web app's routes use the same paths ([apps/web/src/app.tsx](../../apps/web/src/app.tsx)).
 
 ### 2.1 Routing tree (`src/app`)
 
@@ -85,13 +95,13 @@ flowchart TD
 
 | Session status | Screens allowed | Decided by |
 |---|---|---|
-| `loading` | Spinner (splash stays up) | [session.ts](../../src/stores/session.ts#L81) |
+| `loading` | Spinner (splash stays up) | [session.ts](../../packages/core/stores/session.ts#L81) |
 | `signedOut` | `(auth)/phone`, `(auth)/code` | Firebase Auth state |
 | `needsProfile` | `(onboarding)/name` | Profile has no non-empty `name` |
-| `ready`, contacts step not done on this device | `contacts` | [contacts store](../../src/stores/contacts.ts) `onboarded[uid]` |
+| `ready`, contacts step not done on this device | `contacts` | [contacts store](../../packages/core/stores/contacts.ts) `onboarded[uid]` |
 | `ready` | `(app)`: tabs and detail screens | |
 
-A push tap or `lendshelf://` link that arrives before the app is usable is kept as `pendingHref` and opened once the gate allows it ([use-pending-href.ts](../../src/hooks/use-pending-href.ts), [notification-routes.ts](../../src/lib/notification-routes.ts#L46)). `unstable_settings.anchor = '(tabs)'` puts Home under any screen opened cold.
+A push tap or `lendshelf://` link that arrives before the app is usable is kept as `pendingHref` and opened once the gate allows it ([use-pending-href.ts](../../src/hooks/use-pending-href.ts), [notification-routes.ts](../../packages/core/lib/notification-routes.ts#L46)). `unstable_settings.anchor = '(tabs)'` puts Home under any screen opened cold.
 
 ### 2.2 Folders
 
@@ -109,14 +119,14 @@ A push tap or `lendshelf://` link that arrives before the app is usable is kept 
 
 | Store | Holds | Persisted on device |
 |---|---|---|
-| [session](../../src/stores/session.ts) | Auth user, my profile, my links, `deletingAccount`, `pendingHref` | No |
-| [contacts](../../src/stores/contacts.ts) | Saved names of matched numbers (`nameByPhone`), sync status, shrink-guard count, "New on LendShelf" ids, contacts-step flags per uid, web manual contacts | Yes (AsyncStorage / localStorage) |
-| [profiles](../../src/stores/profiles.ts) | Cache of other users' name and pickup note | No |
-| [dismissed](../../src/stores/dismissed.ts) | Dismissed setup card and "Keep both" cards | Yes |
-| [phone-auth](../../src/stores/phone-auth.ts) | The number and pending SMS confirmation between Phone and Code | No |
-| [theme](../../src/stores/theme.ts) | System / light / dark | Yes |
+| [session](../../packages/core/stores/session.ts) | Auth user, my profile, my links, `deletingAccount`, `pendingHref` | No |
+| [contacts](../../packages/core/stores/contacts.ts) | Saved names of matched numbers (`nameByPhone`), sync status, shrink-guard count, "New on LendShelf" ids, contacts-step flags per uid, web manual contacts | Yes (AsyncStorage / localStorage) |
+| [profiles](../../packages/core/stores/profiles.ts) | Cache of other users' name and pickup note | No |
+| [dismissed](../../packages/core/stores/dismissed.ts) | Dismissed setup card and "Keep both" cards | Yes |
+| [phone-auth](../../packages/core/stores/phone-auth.ts) | The number and pending SMS confirmation between Phone and Code | No |
+| [theme](../../packages/core/stores/theme.ts) | System / light / dark | Yes |
 
-[SessionBootstrap](../../src/components/session-bootstrap.tsx) feeds the session store: it listens to auth state, `profiles/{me}` and `links where viewerId == me`, and runs the silent daily contacts re-sync. On web, persisted stores re-read storage when another tab writes it ([storage.ts](../../src/stores/storage.ts)).
+[SessionBootstrap](../../src/components/session-bootstrap.tsx) feeds the session store: it listens to auth state, `profiles/{me}` and `links where viewerId == me`, and runs the silent daily contacts re-sync. On web, persisted stores re-read storage when another tab writes it ([storage.ts](../../packages/core/stores/storage.ts)).
 
 ### 2.4 Native vs web Firebase SDK
 
@@ -124,10 +134,10 @@ App code imports only `@/lib/firebase`. Metro picks the file by platform extensi
 
 | Platform | File | SDK |
 |---|---|---|
-| Android, iOS | [index.native.ts](../../src/lib/firebase/index.native.ts) | React Native Firebase v27 (`@react-native-firebase/*`), config from `google-services.json` / `GoogleService-Info.plist` |
-| Web (development only) | [index.ts](../../src/lib/firebase/index.ts) | Firebase JS SDK, config from `firebase-config/<env>/web.json` passed through `extra.firebaseWeb`; invisible reCAPTCHA for phone sign-in, skipped only for the automated web checks (dev build, localhost, test numbers) |
+| Android, iOS | [index.native.ts](../../packages/core/firebase/index.native.ts) | React Native Firebase v27 (`@react-native-firebase/*`), config from `google-services.json` / `GoogleService-Info.plist` |
+| Web (development only) | [index.ts](../../packages/core/firebase/index.ts) | Firebase JS SDK, config from `firebase-config/<env>/web.json` passed through `extra.firebaseWeb`; invisible reCAPTCHA for phone sign-in, skipped only for the automated web checks (dev build, localhost, test numbers) |
 
-Both files export the same names. [surface-check.ts](../../src/lib/firebase/surface-check.ts) makes `npm run typecheck` fail if they drift. The same `.web.ts` pattern covers contacts, push, notification routing, sharing and the barcode camera.
+Both files export the same names. [surface-check.ts](../../packages/core/firebase/surface-check.ts) makes `npm run typecheck` fail if they drift. The same `.web.ts` pattern covers contacts, push, notification routing, sharing and the barcode camera.
 
 ## 3. Data model
 
@@ -171,7 +181,7 @@ erDiagram
 | `rateLimits/{uid}` | Recent `syncContacts` call times | Nobody | Backend only |
 | `_testPushes` | Pushes recorded in the test emulator | Nobody | Test emulator only |
 
-Every client-written `createdAt`/`updatedAt` must equal `request.time`, `authors` is at most 20 strings of at most 300 characters, and `coverUrl` must come from an allowed host ([firestore.rules:68-81](../../firestore.rules#L68)). Full field types: [functions/src/model.ts](../../functions/src/model.ts) and [src/types/model.ts](../../src/types/model.ts).
+Every client-written `createdAt`/`updatedAt` must equal `request.time`, `authors` is at most 20 strings of at most 300 characters, and `coverUrl` must come from an allowed host ([firestore.rules:68-81](../../firestore.rules#L68)). Full field types: [functions/src/model.ts](../../functions/src/model.ts) and [src/types/model.ts](../../packages/core/types/model.ts).
 
 ### 3.3 Client queries and indexes
 
@@ -179,14 +189,14 @@ Firestore only allows a list query that the rules can prove from its own filters
 
 | Query | Used for | Hook |
 |---|---|---|
-| `items where ownerId == X and sharedWithContacts == true`, one per linked owner | Home feed, Person page, Book page copies | [use-items.ts](../../src/hooks/use-items.ts#L26) |
+| `items where ownerId == X and sharedWithContacts == true`, one per linked owner | Home feed, Person page, Book page copies | [use-items.ts](../../packages/core/hooks/use-items.ts#L26) |
 | `items` / `shelves where ownerId == me` | My books, collections | `use-items`, `use-shelves` |
 | `shelves where ownerId == X and isPublic == true` | Person page sections | `use-shelves` |
-| `loans where ownerId == me`, `loans where borrowerUid == me` | Loans, Needs you, badge | [use-loans.ts](../../src/hooks/use-loans.ts) |
+| `loans where ownerId == me`, `loans where borrowerUid == me` | Loans, Needs you, badge | [use-loans.ts](../../packages/core/hooks/use-loans.ts) |
 | `links where viewerId == me` | The circle (one app-wide listener) | [session-bootstrap.tsx](../../src/components/session-bootstrap.tsx#L46) |
 | `watches where uid == me` | Wishlist, notify-when-back | `use-watches` |
-| `readings where uid == X`, for me and one per linked owner (refused for owners who hide their reading) | Reading screen, Me row, Book page, Person page, Home "Your circle is reading" | [use-readings.ts](../../src/hooks/use-readings.ts) |
-| `reviews/{workId}_{uid}` by id, for me and each linked owner | Reviews | [use-reviews.ts](../../src/hooks/use-reviews.ts#L20) |
+| `readings where uid == X`, for me and one per linked owner (refused for owners who hide their reading) | Reading screen, Me row, Book page, Person page, Home "Your circle is reading" | [use-readings.ts](../../packages/core/hooks/use-readings.ts) |
+| `reviews/{workId}_{uid}` by id, for me and each linked owner | Reviews | [use-reviews.ts](../../packages/core/hooks/use-reviews.ts#L20) |
 
 Composite indexes in [firestore.indexes.json](../../firestore.indexes.json):
 
@@ -269,7 +279,7 @@ sequenceDiagram
     end
 ```
 
-- Every push has `data.type` and a `loanId`, `itemId` or `workId` so a tap can open the right screen ([messages.ts](../../functions/src/lib/messages.ts), [notification-routes.ts](../../src/lib/notification-routes.ts#L20)).
+- Every push has `data.type` and a `loanId`, `itemId` or `workId` so a tap can open the right screen ([messages.ts](../../functions/src/lib/messages.ts), [notification-routes.ts](../../packages/core/lib/notification-routes.ts#L20)).
 - Push failures never fail the action: handlers catch and log them.
 - Receipts are not polled, so FCM/APNs delivery errors that only show in receipts are not seen.
 - An optional Expo access token ("enhanced push security") is bound when `USE_EXPO_ACCESS_TOKEN=true` and the `EXPO_ACCESS_TOKEN` secret exists ([index.ts:37](../../functions/src/index.ts#L37)). Neither is set today.
@@ -395,7 +405,7 @@ sequenceDiagram
 
 - Only the viewer's side is written. If A has B saved, A sees B's shared books; B learns nothing about A.
 - `phoneIndex` is closed to clients, so a client can test numbers only through `syncContacts`, which is rate-limited (and `recordLoan`, see [DECISIONS-AND-ASSUMPTIONS.md](DECISIONS-AND-ASSUMPTIONS.md#known-limits-and-open-items)).
-- The address book is never uploaded beyond the call and never stored. The device keeps only the names of matched numbers ([sync-contacts.ts:88](../../src/lib/sync-contacts.ts#L88)).
+- The address book is never uploaded beyond the call and never stored. The device keeps only the names of matched numbers ([sync-contacts.ts:88](../../packages/core/lib/sync-contacts.ts#L88)).
 
 ### 6.2 What other people can see
 

@@ -6,6 +6,7 @@ A private lending library for friends and family. Everyone lists the books they 
 - **Product and system spec:** [SPEC.md](SPEC.md)
 - **Decisions made during the build:** [DECISIONS.md](DECISIONS.md)
 - **Backend details (functions, payloads, tests, deploys):** [functions/README.md](functions/README.md)
+- **Web app:** [apps/web/README.md](apps/web/README.md) and the [plan behind it](docs/web/WEB-APP-PLAN.md)
 
 ## Features (v1)
 
@@ -22,7 +23,9 @@ A private lending library for friends and family. Everyone lists the books they 
 
 ## Stack
 
-Expo SDK 58 (React Native, Expo Router, TypeScript strict) · NativeWind + React Native Reusables (shadcn/ui for RN) · React Native Firebase on Android/iOS, Firebase JS SDK on web (development only) · Cloud Functions v2 (Node 22, `asia-south1`) · Firestore · Cloud Storage · Expo push.
+Expo SDK 58 (React Native, Expo Router, TypeScript strict) · NativeWind + React Native Reusables (shadcn/ui for RN) · React Native Firebase on Android/iOS · a separate web app (Vite, React 19, React Router 7, Tailwind 4, shadcn/ui on Radix, Firebase JS SDK) · shared logic in `packages/core` · Cloud Functions v2 (Node 22, `asia-south1`) · Firestore · Cloud Storage · Expo push.
+
+The repo is an npm workspace: the Expo app at the root, `packages/core` (`@lendshelf/core`: rules, Firestore hooks, stores, Firebase client) and `apps/web` (`@lendshelf/web`). Both apps hand the core their platform (storage, links, navigation, toasts, push, contacts) at startup: `src/platform-setup.ts` and `apps/web/src/platform-setup.ts`.
 
 ## Run it locally
 
@@ -50,10 +53,12 @@ npm run firebase:config
 Start the web app against dev:
 
 ```powershell
-npm run dev:web
+npm run web:dev
 ```
 
-Open http://localhost:8081 and sign in with a dev test number, +91 90000 00001 to 05. These numbers don't send an SMS. Their code is in `firebase-config/TEST-NUMBERS.md` (git-ignored) or in the Firebase console (Authentication → Sign-in method → Phone).
+Open http://localhost:5173 and sign in with a dev test number, +91 90000 00001 to 05. These numbers don't send an SMS. Their code is in `firebase-config/TEST-NUMBERS.md` (git-ignored) or in the Firebase console (Authentication → Sign-in method → Phone).
+
+On localhost the test numbers skip reCAPTCHA once `localStorage['lendshelf.testSignIn']` is `'1'`. The Expo app's own web build (`npm run dev:web`, port 8081) still works for checking phone screens in a browser.
 
 Web has no address book, so the Contacts screen lets you add numbers by hand. To see contact matching, sign in with two test numbers and add one to the other.
 
@@ -75,6 +80,14 @@ Notes:
 
 ## Checks
 
+Everything the app and web CI job runs, in one go:
+
+```powershell
+npm run check
+```
+
+Or one at a time:
+
 ```powershell
 npm run typecheck
 ```
@@ -84,8 +97,21 @@ npm run lint
 ```
 
 ```powershell
-npm test
+npm run format:check
 ```
+
+```powershell
+npm run test:coverage
+```
+
+```powershell
+npm run web:test
+```
+
+- **Lint** runs Expo's rules plus SonarQube's JavaScript rules (`eslint-plugin-sonarjs`) on the app, the core, the web app and the Cloud Functions. Bugs are errors; style findings are warnings.
+- **Format:** Prettier. A pre-commit hook (Husky + lint-staged) lints and formats staged files.
+- **Coverage:** Jest writes `coverage/lcov.info` and fails below the current floor (`coverageThreshold` in package.json); the web app and functions write their own lcov files.
+- **CI** (`.github/workflows/ci.yml`) runs all of this plus the functions' emulator suites on every push and pull request. SonarQube analysis runs after it once the repository variable `SONAR_ENABLED` is `true` and the `SONAR_TOKEN` secret is set (`sonar-project.properties`; SonarQube Cloud by default, or set `SONAR_HOST_URL`).
 
 ```powershell
 npm --prefix functions test
@@ -97,11 +123,13 @@ The backend tests start their own throwaway Firebase emulator from `firebase.tes
 
 | Path | What's there |
 |---|---|
+| `packages/core/` | `@lendshelf/core`: logic shared by both apps (features' rules and hooks, Firestore hooks, stores, types, Firebase client, `platform/`) |
+| `apps/web/` | `@lendshelf/web`: the web app ([README](apps/web/README.md)) |
+| `index.ts`, `src/platform-setup.ts` | The Expo app's entry: hands the core its platform, then starts Expo Router |
 | `src/app/` | Expo Router routes: `(auth)` sign-in, `(onboarding)`, `(app)/(tabs)` Discover · My books · Loans · Me, plus book, copy, person, add, shelves, lend, review, wishlist, privacy |
 | `src/components/ui/` | shadcn-style components (React Native Reusables) |
-| `src/features/` | Feature modules (add, book, copy, discover, loans, me, export, …) |
-| `src/lib/firebase/` | `index.ts` (web, JS SDK) and `index.native.ts` (React Native Firebase) with the same API |
-| `src/hooks/`, `src/stores/` | Data hooks (Firestore listeners) and zustand stores |
+| `src/features/` | The Expo app's screens' components (their logic is in `packages/core/features/`) |
+| `packages/core/firebase/` | `index.ts` (JS SDK, web) and `index.native.ts` (React Native Firebase) with the same API |
 | `functions/` | Cloud Functions, rules tests, integration tests, deploy scripts |
 | `firestore.rules`, `storage.rules` | Security rules |
 | `firebase.json`, `.firebaserc` | Deploy config; aliases `dev` and `prod`, no default project |

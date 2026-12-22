@@ -24,7 +24,8 @@
   --accent-foreground: 0 0% 9%;
   --destructive: 0 72% 42%;
   --destructive-foreground: 0 0% 98%;
-  --success: 142 71% 35%;
+  /* Darker than the phone app's 35%: white badge text needs 4.5:1 (axe, web check). */
+  --success: 142 72% 28%;
   --success-foreground: 0 0% 98%;
   --warning: 38 92% 45%;
   --warning-foreground: 0 0% 9%;

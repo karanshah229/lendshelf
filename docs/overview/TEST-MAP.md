@@ -40,7 +40,7 @@ flowchart LR
 
 **How each layer works**
 
-- **App unit tests** cover pure modules only: view models such as [loan-view.ts](../../src/features/loans/loan-view.ts) and [needs-you.ts](../../src/features/loans/needs-you.ts), copy builders, date and phone helpers, stores. No component is rendered and Firebase is not loaded.
+- **App unit tests** cover pure modules only: view models such as [loan-view.ts](../../packages/core/features/loans/loan-view.ts) and [needs-you.ts](../../packages/core/features/loans/needs-you.ts), copy builders, date and phone helpers, stores. No component is rendered and Firebase is not loaded.
 - **Backend unit tests** cover pure helpers in [functions/src/lib](../../functions/src/lib) with fixture catalogue responses in [functions/test/fixtures](../../functions/test/fixtures) (no network).
 - **Rules tests** use `@firebase/rules-unit-testing` against [firestore.rules](../../firestore.rules) and [storage.rules](../../storage.rules), including the exact list queries the app runs.
 - **Integration tests** sign in test users through the Auth emulator and call the real callables with the Firebase JS SDK (`httpsCallable`), so triggers run too. Pushes are not sent: in a `demo-` project `sendPush` writes each one to the `_testPushes` collection, which the tests read ([helpers.ts](../../functions/test/integration/helpers.ts)). The daily job is called directly as `runDailyMaintenance`. Files run one at a time (`fileParallelism: false`).
@@ -100,53 +100,53 @@ Counts are tests per file as reported by the runners (Jest and Vitest JSON outpu
 | [pressable-label.test.ts](../../src/components/ui/__tests__/pressable-label.test.ts) | 27 | Button labels pass touches through (Android dead-zone bug); lone labels fill stretched buttons; stretched-button classes | F3, F4, F8, F9 |
 | [contrast.test.ts](../../src/lib/__tests__/contrast.test.ts) | 8 | Theme colours from global.css meet WCAG contrast: text 4.5:1, field outlines 3:1, red text and white on red; native theme matches | All |
 | [shown-value.test.ts](../../src/components/ui/__tests__/shown-value.test.ts) | 6 | Text fields in dialogs keep typed characters in order (Android reversed-typing bug) | F3, F4, F7, F9, F13 |
-| [catalogue.test.ts](../../src/features/__tests__/catalogue.test.ts) | 5 | Catalogue search URL, parsing, search | F2 |
-| [circle-copies.test.ts](../../src/features/__tests__/circle-copies.test.ts) | 5 | Ranking copies on the Book page, borrowed by me | F2 |
-| [copy-actions.test.ts](../../src/features/__tests__/copy-actions.test.ts) | 11 | Copy page state for owner, viewer, borrower; loan fallback | F2, F3, F9 |
-| [browse-list.test.ts](../../src/features/discover/__tests__/browse-list.test.ts) | 14 | Browse list pages: route param check, titles, count line, owner chips, search and chip filters (cover lists and Popular), the See all rule | F2 |
-| [feed-and-book.test.ts](../../src/features/__tests__/feed-and-book.test.ts) | 12 | New this week (by person and as one list), Available, Popular, merged editions, wishlist matches, Main shelf, "Is it one of these?" | F2, F8, F9, F11 |
-| [short-names.test.ts](../../src/features/__tests__/short-names.test.ts) | 7 | Short names never collide | F2 to F7, F13 |
-| [small-helpers.test.ts](../../src/features/__tests__/small-helpers.test.ts) | 16 | Edition (ISBN for the owner only), descriptions, Popular, group by collection, review logic, people, wishlist availability | F2, F10, F11 |
-| [add-helpers.test.ts](../../src/features/add/__tests__/add-helpers.test.ts) | 8 | Open Library search parsing, candidates, manual entry | F8 |
-| [isbn.test.ts](../../src/features/add/__tests__/isbn.test.ts) | 8 | ISBN validation, barcode reading, formatting | F8 |
-| [leave.test.ts](../../src/features/add/__tests__/leave.test.ts) | 5 | Back in Add books (discard confirm) | F8 |
-| [save.test.ts](../../src/features/add/__tests__/save.test.ts) | 6 | 19-copy batches, cover content types | F8 |
-| [scan-queue.test.ts](../../src/features/add/__tests__/scan-queue.test.ts) | 7 | Scan queue reducer and summary | F8 |
-| [resync.test.ts](../../src/features/contacts/__tests__/resync.test.ts) | 9 | Automatic re-sync rules, skipped removals | F13 |
-| [assemble.test.ts](../../src/features/export/__tests__/assemble.test.ts) | 7 | Export assembly | F14 |
-| [first-run.test.ts](../../src/features/first-run/__tests__/first-run.test.ts) | 15 | The three new-user cases, result copy, setup card, empty states, Me contacts row | F1 |
-| [home.test.ts](../../src/features/home/__tests__/home.test.ts) | 9 | Home Needs-you slice (1 card), the summary line under it, status text, setup card | F1, F5, F6 |
-| [invite-text.test.ts](../../src/features/invite/__tests__/invite-text.test.ts) | 5 | Invite message | F1, F13 |
-| [lend.test.ts](../../src/features/lend/__tests__/lend.test.ts) | 15 | Lend due presets and the No due date chip, calendar, borrower options, lent message | F7 |
-| [lent-out.test.ts](../../src/features/lend/__tests__/lent-out.test.ts) | 4 | Lend screen copy for a copy that is out ("Already with `<name>`", says it's back, loading) | F7 |
-| [filter.test.ts](../../src/features/library/__tests__/filter.test.ts) | 6 | My books filters, counts, owner status | F9 |
-| [buckets.test.ts](../../src/features/loans/__tests__/buckets.test.ts) | 16 | Loans ledger, history filter, row lines, expiry labels | F3 to F7 |
-| [history.test.ts](../../src/features/loans/__tests__/history.test.ts) | 5 | Loan history chip counts, search by title or person, month groups | F3 to F7 |
-| [due-dates.test.ts](../../src/features/loans/__tests__/due-dates.test.ts) | 19 | Accept and extend chips, No due date / Remove due date choices and wire fields, clamping, hints | F4, F5 |
-| [loan-view.test.ts](../../src/features/loans/__tests__/loan-view.test.ts) | 32 | Loan phases, owner and borrower banners and actions, timeline (incl. due date set or removed), loans with no due date, QA fixes | F3 to F7, F15 |
-| [messages.test.ts](../../src/features/loans/__tests__/messages.test.ts) | 5 | WhatsApp loan texts (incl. no due date), copy picker | F4 to F7 |
-| [needs-you.test.ts](../../src/features/loans/__tests__/needs-you.test.ts) | 15 | Pick-up window, Needs-you cards, order, expiry | F4 to F6 |
-| [requests.test.ts](../../src/features/loans/__tests__/requests.test.ts) | 19 | Decline reasons, back around, competing requests, R14, retries | F3, F4, F7 |
-| [stale.test.ts](../../src/features/loans/__tests__/stale.test.ts) | 6 | Stale actions | F4, F5 |
-| [delete-confirmation.test.ts](../../src/features/me/__tests__/delete-confirmation.test.ts) | 1 | Type DELETE | F15 |
-| [delete-precheck.test.ts](../../src/features/me/__tests__/delete-precheck.test.ts) | 2 | Delete pre-check | F15 |
-| [decision.test.ts](../../src/features/push-ask/__tests__/decision.test.ts) | 6 | Notification pre-prompt decision | F12 |
-| [logic.test.ts](../../src/features/shelves/__tests__/logic.test.ts) | 6 | Collection order and names | F9 |
-| [pending-requests.test.ts](../../src/features/shelves/__tests__/pending-requests.test.ts) | 10 | Pending requests on hide, private, Not lending; sheet text | F9 |
+| [catalogue.test.ts](../../packages/core/features/__tests__/catalogue.test.ts) | 5 | Catalogue search URL, parsing, search | F2 |
+| [circle-copies.test.ts](../../packages/core/features/__tests__/circle-copies.test.ts) | 5 | Ranking copies on the Book page, borrowed by me | F2 |
+| [copy-actions.test.ts](../../packages/core/features/__tests__/copy-actions.test.ts) | 11 | Copy page state for owner, viewer, borrower; loan fallback | F2, F3, F9 |
+| [browse-list.test.ts](../../packages/core/features/discover/__tests__/browse-list.test.ts) | 14 | Browse list pages: route param check, titles, count line, owner chips, search and chip filters (cover lists and Popular), the See all rule | F2 |
+| [feed-and-book.test.ts](../../packages/core/features/__tests__/feed-and-book.test.ts) | 12 | New this week (by person and as one list), Available, Popular, merged editions, wishlist matches, Main shelf, "Is it one of these?" | F2, F8, F9, F11 |
+| [short-names.test.ts](../../packages/core/features/__tests__/short-names.test.ts) | 7 | Short names never collide | F2 to F7, F13 |
+| [small-helpers.test.ts](../../packages/core/features/__tests__/small-helpers.test.ts) | 16 | Edition (ISBN for the owner only), descriptions, Popular, group by collection, review logic, people, wishlist availability | F2, F10, F11 |
+| [add-helpers.test.ts](../../packages/core/features/add/__tests__/add-helpers.test.ts) | 8 | Open Library search parsing, candidates, manual entry | F8 |
+| [isbn.test.ts](../../packages/core/features/add/__tests__/isbn.test.ts) | 8 | ISBN validation, barcode reading, formatting | F8 |
+| [leave.test.ts](../../packages/core/features/add/__tests__/leave.test.ts) | 5 | Back in Add books (discard confirm) | F8 |
+| [save.test.ts](../../packages/core/features/add/__tests__/save.test.ts) | 6 | 19-copy batches, cover content types | F8 |
+| [scan-queue.test.ts](../../packages/core/features/add/__tests__/scan-queue.test.ts) | 7 | Scan queue reducer and summary | F8 |
+| [resync.test.ts](../../packages/core/features/contacts/__tests__/resync.test.ts) | 9 | Automatic re-sync rules, skipped removals | F13 |
+| [assemble.test.ts](../../packages/core/features/export/__tests__/assemble.test.ts) | 7 | Export assembly | F14 |
+| [first-run.test.ts](../../packages/core/features/first-run/__tests__/first-run.test.ts) | 15 | The three new-user cases, result copy, setup card, empty states, Me contacts row | F1 |
+| [home.test.ts](../../packages/core/features/home/__tests__/home.test.ts) | 9 | Home Needs-you slice (1 card), the summary line under it, status text, setup card | F1, F5, F6 |
+| [invite-text.test.ts](../../packages/core/features/invite/__tests__/invite-text.test.ts) | 5 | Invite message | F1, F13 |
+| [lend.test.ts](../../packages/core/features/lend/__tests__/lend.test.ts) | 15 | Lend due presets and the No due date chip, calendar, borrower options, lent message | F7 |
+| [lent-out.test.ts](../../packages/core/features/lend/__tests__/lent-out.test.ts) | 4 | Lend screen copy for a copy that is out ("Already with `<name>`", says it's back, loading) | F7 |
+| [filter.test.ts](../../packages/core/features/library/__tests__/filter.test.ts) | 6 | My books filters, counts, owner status | F9 |
+| [buckets.test.ts](../../packages/core/features/loans/__tests__/buckets.test.ts) | 16 | Loans ledger, history filter, row lines, expiry labels | F3 to F7 |
+| [history.test.ts](../../packages/core/features/loans/__tests__/history.test.ts) | 5 | Loan history chip counts, search by title or person, month groups | F3 to F7 |
+| [due-dates.test.ts](../../packages/core/features/loans/__tests__/due-dates.test.ts) | 19 | Accept and extend chips, No due date / Remove due date choices and wire fields, clamping, hints | F4, F5 |
+| [loan-view.test.ts](../../packages/core/features/loans/__tests__/loan-view.test.ts) | 32 | Loan phases, owner and borrower banners and actions, timeline (incl. due date set or removed), loans with no due date, QA fixes | F3 to F7, F15 |
+| [messages.test.ts](../../packages/core/features/loans/__tests__/messages.test.ts) | 5 | WhatsApp loan texts (incl. no due date), copy picker | F4 to F7 |
+| [needs-you.test.ts](../../packages/core/features/loans/__tests__/needs-you.test.ts) | 15 | Pick-up window, Needs-you cards, order, expiry | F4 to F6 |
+| [requests.test.ts](../../packages/core/features/loans/__tests__/requests.test.ts) | 19 | Decline reasons, back around, competing requests, R14, retries | F3, F4, F7 |
+| [stale.test.ts](../../packages/core/features/loans/__tests__/stale.test.ts) | 6 | Stale actions | F4, F5 |
+| [delete-confirmation.test.ts](../../packages/core/features/me/__tests__/delete-confirmation.test.ts) | 1 | Type DELETE | F15 |
+| [delete-precheck.test.ts](../../packages/core/features/me/__tests__/delete-precheck.test.ts) | 2 | Delete pre-check | F15 |
+| [decision.test.ts](../../packages/core/features/push-ask/__tests__/decision.test.ts) | 6 | Notification pre-prompt decision | F12 |
+| [logic.test.ts](../../packages/core/features/shelves/__tests__/logic.test.ts) | 6 | Collection order and names | F9 |
+| [pending-requests.test.ts](../../packages/core/features/shelves/__tests__/pending-requests.test.ts) | 10 | Pending requests on hide, private, Not lending; sheet text | F9 |
 | [a11y.test.ts](../../src/lib/__tests__/a11y.test.ts) | 8 | Screen-reader labels | all |
-| [dates.test.ts](../../src/lib/__tests__/dates.test.ts) | 14 | Date formatting, due state, labels | F5, F6 |
-| [errors.test.ts](../../src/lib/__tests__/errors.test.ts) | 5 | Plain-word errors, catalogue outage | F1, F3 to F8 |
-| [export.test.ts](../../src/lib/__tests__/export.test.ts) | 17 | CSV and JSON export | F14 |
-| [model.test.ts](../../src/lib/__tests__/model.test.ts) | 11 | Model helpers, push routing, defensive reads | F2, F12 |
-| [phone.test.ts](../../src/lib/__tests__/phone.test.ts) | 25 | Phone normalisation | F1, F7, F13 |
-| [push-permission.test.ts](../../src/lib/__tests__/push-permission.test.ts) | 6 | Android 13+ permission mapping | F12 |
-| [search-books.test.ts](../../src/lib/__tests__/search-books.test.ts) | 10 | Book grouping, catalogue ranking, likely matches | F2, F8 |
-| [search.test.ts](../../src/lib/__tests__/search.test.ts) | 11 | Text normalising, circle search | F2 |
-| [status-text.test.ts](../../src/lib/__tests__/status-text.test.ts) | 3 | Status badge text | F2, F9 |
-| [whatsapp.test.ts](../../src/lib/__tests__/whatsapp.test.ts) | 11 | wa.me links, greetings, the add-books nudge | F2 to F7 |
-| [contacts.test.ts](../../src/stores/__tests__/contacts.test.ts) | 8 | Contacts onboarding flag, state merge | F1, F13 |
-| [reading.test.ts](../../src/features/reading/__tests__/reading.test.ts) | 11 | Reading now and Read list order, the 5-book cap, re-reads, Stop reading, unconfirmed server dates, labels, the share flag, what the circle is reading | F16 |
-| [session.test.ts](../../src/stores/__tests__/session.test.ts) | 8 | Session during deletion, pending deep link, guard redirect | F1, F12, F15 |
+| [dates.test.ts](../../packages/core/lib/__tests__/dates.test.ts) | 14 | Date formatting, due state, labels | F5, F6 |
+| [errors.test.ts](../../packages/core/lib/__tests__/errors.test.ts) | 5 | Plain-word errors, catalogue outage | F1, F3 to F8 |
+| [export.test.ts](../../packages/core/lib/__tests__/export.test.ts) | 17 | CSV and JSON export | F14 |
+| [model.test.ts](../../packages/core/lib/__tests__/model.test.ts) | 11 | Model helpers, push routing, defensive reads | F2, F12 |
+| [phone.test.ts](../../packages/core/lib/__tests__/phone.test.ts) | 25 | Phone normalisation | F1, F7, F13 |
+| [push-permission.test.ts](../../packages/core/lib/__tests__/push-permission.test.ts) | 6 | Android 13+ permission mapping | F12 |
+| [search-books.test.ts](../../packages/core/lib/__tests__/search-books.test.ts) | 10 | Book grouping, catalogue ranking, likely matches | F2, F8 |
+| [search.test.ts](../../packages/core/lib/__tests__/search.test.ts) | 11 | Text normalising, circle search | F2 |
+| [status-text.test.ts](../../packages/core/lib/__tests__/status-text.test.ts) | 3 | Status badge text | F2, F9 |
+| [whatsapp.test.ts](../../packages/core/lib/__tests__/whatsapp.test.ts) | 11 | wa.me links, greetings, the add-books nudge | F2 to F7 |
+| [contacts.test.ts](../../packages/core/stores/__tests__/contacts.test.ts) | 8 | Contacts onboarding flag, state merge | F1, F13 |
+| [reading.test.ts](../../packages/core/features/reading/__tests__/reading.test.ts) | 11 | Reading now and Read list order, the 5-book cap, re-reads, Stop reading, unconfirmed server dates, labels, the share flag, what the circle is reading | F16 |
+| [session.test.ts](../../packages/core/stores/__tests__/session.test.ts) | 8 | Session during deletion, pending deep link, guard redirect | F1, F12, F15 |
 
 ### Backend unit (Vitest), 96 tests
 
@@ -206,7 +206,7 @@ Manual scenario IDs: **S0 to S19** are the two-phone scenarios in [MULTI-DEVICE-
 | Area | Why it matters |
 |---|---|
 | Component-level tests (`src/app/**`, `src/features/**/*.tsx`) | No render tests and no component-testing library. Screens are exercised end to end by the Maestro flows on Android only; web screens and error states (offline, catalogue down, sync quota) are not. |
-| Data hooks and Firestore adapters ([src/hooks](../../src/hooks), [src/lib/firebase](../../src/lib/firebase), [api.ts](../../src/lib/api.ts)) | The live listeners and the web/native Firebase split are untested; query shapes are covered only indirectly by the rules tests. |
+| Data hooks and Firestore adapters ([src/hooks](../../src/hooks), [src/lib/firebase](../../packages/core/firebase), [api.ts](../../packages/core/lib/api.ts)) | The live listeners and the web/native Firebase split are untested; query shapes are covered only indirectly by the rules tests. |
 | Navigation and the auth gate as a whole ([_layout.tsx](../../src/app/_layout.tsx)) | Only `appGuardRedirect` and the pending-link store are unit-tested. |
 | Client-side multi-step sequences: declining pending requests before hiding or making private, deleting a collection into a private one | Logic for who gets declined is tested; the sequence of calls and what happens if it stops half-way are not. |
 | Add books end to end (camera → queue → batches → Firestore) | Pieces are tested; partial batch failure is not handled or tested. |

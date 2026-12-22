@@ -37,6 +37,7 @@
     "deploy:prod:web": "cross-env APP_ENV=prod npm run web:build && npm --prefix functions run deploy:prod:web",
     "a11y:android": "node scripts/a11y-android.mjs",
     "a11y:web": "node scripts/a11y-web.mjs",
+    "a11y:webapp": "node scripts/a11y-webapp.mjs",
     "update:dev": "cross-env APP_ENV=dev APP_ID=com.karanshah229.lendshelf.dev eas update --channel dev --environment preview --platform android",
     "update:prod": "cross-env APP_ENV=prod APP_ID=com.karanshah229.lendshelf eas update --channel prod --environment production --platform android",
     "prepare": "husky"

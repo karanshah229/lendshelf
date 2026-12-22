@@ -4,7 +4,7 @@ This document walks through every LendShelf flow, F1 to F15, as the app behaves 
 
 Related documents in this folder: [ARCHITECTURE.md](ARCHITECTURE.md) (how the parts fit), [CORE-LOGIC.md](CORE-LOGIC.md) (loan state machine, matching, reminders), [DECISIONS-AND-ASSUMPTIONS.md](DECISIONS-AND-ASSUMPTIONS.md), [FEATURE-MAP.md](FEATURE-MAP.md) and [TEST-MAP.md](TEST-MAP.md).
 
-**Conventions.** `<name>` stands for a person's display name: the name you saved them under in your contacts, else their profile name, shortened to the first word unless it starts with a title such as "Dr." ([people.ts](../../src/features/shared/people.ts)). `<title>` is the book title. "Push" means an Expo push notification sent by a Cloud Function; no push has yet been delivered to a real phone (see F12).
+**Conventions.** `<name>` stands for a person's display name: the name you saved them under in your contacts, else their profile name, shortened to the first word unless it starts with a title such as "Dr." ([people.ts](../../packages/core/features/shared/people.ts)). `<title>` is the book title. "Push" means an Expo push notification sent by a Cloud Function; no push has yet been delivered to a real phone (see F12).
 
 ## Contents
 
@@ -126,7 +126,7 @@ stateDiagram-v2
     returnPending --> ownerLeft: owner deletes account
 ```
 
-The "pick-up window" is not a state. It is wording shown for 48 hours after `startedAt` on loans that came from a request, and it ends early once anyone records a return event ([needs-you.ts](../../src/features/loans/needs-you.ts) `inPickupWindow`).
+The "pick-up window" is not a state. It is wording shown for 48 hours after `startedAt` on loans that came from a request, and it ends early once anyone records a return event ([needs-you.ts](../../packages/core/features/loans/needs-you.ts) `inPickupWindow`).
 
 ---
 
@@ -200,7 +200,7 @@ On web there is no address book: the Contacts screen shows "Your contacts" with 
 | Returning user, new phone | Gets the normal Find your people screen. The spec's "Welcome back" copy (UX-FLOWS E1) was not built. |
 | Auth trigger slow | `completeProfile` also creates `users`, `phoneIndex` and the default collection if missing. |
 
-**Files.** [`(auth)/phone.tsx`](<../../src/app/(auth)/phone.tsx>), [`(auth)/code.tsx`](<../../src/app/(auth)/code.tsx>), [`(onboarding)/name.tsx`](<../../src/app/(onboarding)/name.tsx>), [`contacts.tsx`](../../src/app/contacts.tsx), [`_layout.tsx`](../../src/app/_layout.tsx) (auth gate), [session.ts](../../src/stores/session.ts), [contacts store](../../src/stores/contacts.ts), [first-run.ts](../../src/features/first-run/first-run.ts), [setup-card.tsx](../../src/features/home/setup-card.tsx), [use-manual-sync.tsx](../../src/features/contacts/use-manual-sync.tsx), [sync-contacts.ts](../../src/lib/sync-contacts.ts); backend [account.ts](../../functions/src/handlers/account.ts) (`onUserCreated`, `completeProfile`), [contacts.ts](../../functions/src/handlers/contacts.ts) (`syncContacts`).
+**Files.** [`(auth)/phone.tsx`](<../../src/app/(auth)/phone.tsx>), [`(auth)/code.tsx`](<../../src/app/(auth)/code.tsx>), [`(onboarding)/name.tsx`](<../../src/app/(onboarding)/name.tsx>), [`contacts.tsx`](../../src/app/contacts.tsx), [`_layout.tsx`](../../src/app/_layout.tsx) (auth gate), [session.ts](../../packages/core/stores/session.ts), [contacts store](../../packages/core/stores/contacts.ts), [first-run.ts](../../packages/core/features/first-run/first-run.ts), [setup-card.tsx](../../src/features/home/setup-card.tsx), [use-manual-sync.tsx](../../src/features/contacts/use-manual-sync.tsx), [sync-contacts.ts](../../packages/core/lib/sync-contacts.ts); backend [account.ts](../../functions/src/handlers/account.ts) (`onUserCreated`, `completeProfile`), [contacts.ts](../../functions/src/handlers/contacts.ts) (`syncContacts`).
 
 ---
 
@@ -267,7 +267,7 @@ flowchart TD
 | Circle empty | Home shows the setup card or the empty-circle copy instead of a feed; Browse shows **+ Invite** and "Your circle’s books show up here"; search still reaches the catalogue. |
 | Subtitle variants | "Sapiens" and "Sapiens: A Brief History…" are not merged (open product question in QA-V1.1). |
 
-**Files.** [`(tabs)/index.tsx`](<../../src/app/(app)/(tabs)/index.tsx>), [HomeFeed.tsx](../../src/features/home/HomeFeed.tsx), [`(tabs)/search.tsx`](<../../src/app/(app)/(tabs)/search.tsx>), [BrowseHome.tsx](../../src/features/discover/BrowseHome.tsx), [CircleRow.tsx](../../src/features/discover/CircleRow.tsx), [highlights.ts](../../src/features/discover/highlights.ts), [CatalogueResults.tsx](../../src/features/discover/CatalogueResults.tsx), [catalogue.ts](../../src/features/discover/catalogue.ts), [search.ts](../../src/lib/search.ts), [`book/[workId].tsx`](<../../src/app/(app)/book/[workId].tsx>), [CircleCopiesList.tsx](../../src/features/book/CircleCopiesList.tsx), [circle-copies.ts](../../src/features/book/circle-copies.ts), [`person/[uid].tsx`](<../../src/app/(app)/person/[uid].tsx>), [`copy/[itemId].tsx`](<../../src/app/(app)/copy/[itemId].tsx>), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [copy-actions.ts](../../src/features/copy/copy-actions.ts), [use-items.ts](../../src/hooks/use-items.ts), [use-links.ts](../../src/hooks/use-links.ts); backend [books.ts](../../functions/src/handlers/books.ts) (`resolveBook`).
+**Files.** [`(tabs)/index.tsx`](<../../src/app/(app)/(tabs)/index.tsx>), [HomeFeed.tsx](../../src/features/home/HomeFeed.tsx), [`(tabs)/search.tsx`](<../../src/app/(app)/(tabs)/search.tsx>), [BrowseHome.tsx](../../src/features/discover/BrowseHome.tsx), [CircleRow.tsx](../../src/features/discover/CircleRow.tsx), [highlights.ts](../../packages/core/features/discover/highlights.ts), [CatalogueResults.tsx](../../src/features/discover/CatalogueResults.tsx), [catalogue.ts](../../packages/core/features/discover/catalogue.ts), [search.ts](../../packages/core/lib/search.ts), [`book/[workId].tsx`](<../../src/app/(app)/book/[workId].tsx>), [CircleCopiesList.tsx](../../src/features/book/CircleCopiesList.tsx), [circle-copies.ts](../../packages/core/features/book/circle-copies.ts), [`person/[uid].tsx`](<../../src/app/(app)/person/[uid].tsx>), [`copy/[itemId].tsx`](<../../src/app/(app)/copy/[itemId].tsx>), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [copy-actions.ts](../../packages/core/features/copy/copy-actions.ts), [use-items.ts](../../packages/core/hooks/use-items.ts), [use-links.ts](../../packages/core/hooks/use-links.ts); backend [books.ts](../../functions/src/handlers/books.ts) (`resolveBook`).
 
 ---
 
@@ -339,7 +339,7 @@ sequenceDiagram
 | Owner hides it or makes it private | The owner's app declines the request first (reason `notLending`, F9), so the borrower sees a normal decline. |
 | Offline | Toast "You're offline…" or "Can't reach LendShelf…". Buttons are not disabled while offline (QA-V1.1 B6, still open). |
 
-**Files.** [AskDialog.tsx](../../src/features/copy/AskDialog.tsx), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [CircleCopiesList.tsx](../../src/features/book/CircleCopiesList.tsx), [requests.ts](../../src/features/loans/requests.ts) (`askConflict`, `existingRequestFor`), [loans messages](../../src/features/loans/messages.ts), [whatsapp.ts](../../src/lib/whatsapp.ts), [api.ts](../../src/lib/api.ts); backend `requestLoan` and `cancelRequest` in [loans.ts](../../functions/src/handlers/loans.ts), push text in [messages.ts](../../functions/src/lib/messages.ts).
+**Files.** [AskDialog.tsx](../../src/features/copy/AskDialog.tsx), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [CircleCopiesList.tsx](../../src/features/book/CircleCopiesList.tsx), [requests.ts](../../packages/core/features/loans/requests.ts) (`askConflict`, `existingRequestFor`), [loans messages](../../packages/core/features/loans/messages.ts), [whatsapp.ts](../../packages/core/lib/whatsapp.ts), [api.ts](../../packages/core/lib/api.ts); backend `requestLoan` and `cancelRequest` in [loans.ts](../../functions/src/handlers/loans.ts), push text in [messages.ts](../../functions/src/lib/messages.ts).
 
 ---
 
@@ -423,12 +423,12 @@ sequenceDiagram
 |---|---|
 | Borrower cancelled while the sheet is open | The sheet closes by itself; toast "`<name>` cancelled this request" (shown once, 6 s). |
 | Request older than 7 days | The card disappears; the Loan screen says "Request expired" with **Message `<name>`**; the server answers "This request expired (requests last 7 days)." and marks it expired. |
-| Copy already lent (e.g. lent by hand) | "You already lent it to …" from [stale.ts](../../src/features/loans/stale.ts); server text "This copy is already lent out. Confirm its return first." |
+| Copy already lent (e.g. lent by hand) | "You already lent it to …" from [stale.ts](../../packages/core/features/loans/stale.ts); server text "This copy is already lent out. Confirm its return first." |
 | Retry after a lost response | If accept fails as "already lent" by this same loan, the success sheet is shown instead of an error. |
 | Network error | Toast with **Retry**; the sheet stays open. |
 | Requester deleted their account | `deleteAccount` already cancelled the request; the card disappears. |
 
-**Files.** [needs-you-card.tsx](../../src/features/loans/needs-you-card.tsx), [needs-you.ts](../../src/features/loans/needs-you.ts), [loan-sheets.tsx](../../src/features/loans/loan-sheets.tsx), [due-date-dialog.tsx](../../src/features/loans/due-date-dialog.tsx), [due-dates.ts](../../src/features/loans/due-dates.ts), [requests.ts](../../src/features/loans/requests.ts), [stale.ts](../../src/features/loans/stale.ts), [loans messages](../../src/features/loans/messages.ts), [OwnerPanel.tsx](../../src/features/copy/OwnerPanel.tsx), [`loan/[loanId].tsx`](<../../src/app/(app)/loan/[loanId].tsx>), [loan-view.ts](../../src/features/loans/loan-view.ts); backend `respondToRequest` in [loans.ts](../../functions/src/handlers/loans.ts).
+**Files.** [needs-you-card.tsx](../../src/features/loans/needs-you-card.tsx), [needs-you.ts](../../packages/core/features/loans/needs-you.ts), [loan-sheets.tsx](../../src/features/loans/loan-sheets.tsx), [due-date-dialog.tsx](../../src/features/loans/due-date-dialog.tsx), [due-dates.ts](../../packages/core/features/loans/due-dates.ts), [requests.ts](../../packages/core/features/loans/requests.ts), [stale.ts](../../packages/core/features/loans/stale.ts), [loans messages](../../packages/core/features/loans/messages.ts), [OwnerPanel.tsx](../../src/features/copy/OwnerPanel.tsx), [`loan/[loanId].tsx`](<../../src/app/(app)/loan/[loanId].tsx>), [loan-view.ts](../../packages/core/features/loans/loan-view.ts); backend `respondToRequest` in [loans.ts](../../functions/src/handlers/loans.ts).
 
 ---
 
@@ -507,13 +507,13 @@ sequenceDiagram
 | Case | What happens |
 |---|---|
 | Due date in the past or over a year | "The due date can't be in the past." / "The due date must be within a year." (date-only values mean noon IST, [functions/src/lib/loans.ts](../../functions/src/lib/loans.ts) `resolveDueDate`). |
-| Action on a loan that already moved | Server: "Can't `<action>`: this loan is `<state>`." The app rewrites it in plain words and closes the sheet ([stale.ts](../../src/features/loans/stale.ts), [errors.ts](../../src/lib/errors.ts)). |
+| Action on a loan that already moved | Server: "Can't `<action>`: this loan is `<state>`." The app rewrites it in plain words and closes the sheet ([stale.ts](../../packages/core/features/loans/stale.ts), [errors.ts](../../packages/core/lib/errors.ts)). |
 | Wrong person | "Only the owner can …" / "Only the borrower can …" / "This isn't your loan." |
 | Borrower not on LendShelf | No WhatsApp button without a number; **Got it back** becomes the primary. |
 | Borrower deleted their account | Owner banner "`<name>` left LendShelf · You can still mark it back or message them on WhatsApp." |
 | Due date passes while returnPending | No reminders until the owner taps Not back yet. |
 
-**Files.** [loan-view.ts](../../src/features/loans/loan-view.ts), [`loan/[loanId].tsx`](<../../src/app/(app)/loan/[loanId].tsx>), [loan-sheets.tsx](../../src/features/loans/loan-sheets.tsx), [needs-you.ts](../../src/features/loans/needs-you.ts), [needs-you-card.tsx](../../src/features/loans/needs-you-card.tsx), [buckets.ts](../../src/features/loans/buckets.ts), [`(tabs)/loans.tsx`](<../../src/app/(app)/(tabs)/loans.tsx>), [OwnerPanel.tsx](../../src/features/copy/OwnerPanel.tsx), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [due-dates.ts](../../src/features/loans/due-dates.ts); backend `markReturned`, `confirmReturn`, `markNotReturned`, `updateDueDate` in [loans.ts](../../functions/src/handlers/loans.ts).
+**Files.** [loan-view.ts](../../packages/core/features/loans/loan-view.ts), [`loan/[loanId].tsx`](<../../src/app/(app)/loan/[loanId].tsx>), [loan-sheets.tsx](../../src/features/loans/loan-sheets.tsx), [needs-you.ts](../../packages/core/features/loans/needs-you.ts), [needs-you-card.tsx](../../src/features/loans/needs-you-card.tsx), [buckets.ts](../../packages/core/features/loans/buckets.ts), [`(tabs)/loans.tsx`](<../../src/app/(app)/(tabs)/loans.tsx>), [OwnerPanel.tsx](../../src/features/copy/OwnerPanel.tsx), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [due-dates.ts](../../packages/core/features/loans/due-dates.ts); backend `markReturned`, `confirmReturn`, `markNotReturned`, `updateDueDate` in [loans.ts](../../functions/src/handlers/loans.ts).
 
 ---
 
@@ -577,7 +577,7 @@ sequenceDiagram
 
 **Discrepancy.** [SPEC.md](../../SPEC.md) §5 and the header comment in [maintenance.ts](../../functions/src/handlers/maintenance.ts) say "due in 2 days"; the code (`reminderKind` in [functions/src/lib/loans.ts](../../functions/src/lib/loans.ts)) sends "Due soon" the day before. The in-app borrower card appears 2 days ahead.
 
-**Files.** [maintenance.ts](../../functions/src/handlers/maintenance.ts), [functions/src/lib/loans.ts](../../functions/src/lib/loans.ts), [messages.ts](../../functions/src/lib/messages.ts), [needs-you.ts](../../src/features/loans/needs-you.ts), [needs-you-card.tsx](../../src/features/loans/needs-you-card.tsx), [status-strip.tsx](../../src/features/home/status-strip.tsx), [home.ts](../../src/features/home/home.ts), [loans messages](../../src/features/loans/messages.ts), [whatsapp.ts](../../src/lib/whatsapp.ts).
+**Files.** [maintenance.ts](../../functions/src/handlers/maintenance.ts), [functions/src/lib/loans.ts](../../functions/src/lib/loans.ts), [messages.ts](../../functions/src/lib/messages.ts), [needs-you.ts](../../packages/core/features/loans/needs-you.ts), [needs-you-card.tsx](../../src/features/loans/needs-you-card.tsx), [status-strip.tsx](../../src/features/home/status-strip.tsx), [home.ts](../../packages/core/features/home/home.ts), [loans messages](../../packages/core/features/loans/messages.ts), [whatsapp.ts](../../packages/core/lib/whatsapp.ts).
 
 ---
 
@@ -641,7 +641,7 @@ sequenceDiagram
 | Lending a Hidden copy | Allowed; the copy stays hidden to others. |
 | Typo in a recorded borrower | Not editable (UX-FLOWS H12 open). |
 
-**Files.** [`pick-copy.tsx`](<../../src/app/(app)/pick-copy.tsx>), [`lend/[itemId].tsx`](<../../src/app/(app)/lend/[itemId].tsx>), [borrower-picker.tsx](../../src/features/lend/components/borrower-picker.tsx), [borrowers.ts](../../src/features/lend/borrowers.ts), [due-date-picker.tsx](../../src/features/lend/components/due-date-picker.tsx), [due-date.ts](../../src/features/lend/due-date.ts), [pick-copy.ts](../../src/features/lend/pick-copy.ts), [use-device-contacts.ts](../../src/features/lend/use-device-contacts.ts), [share-invite.ts](../../src/features/invite/share-invite.ts); backend `recordLoan` in [loans.ts](../../functions/src/handlers/loans.ts).
+**Files.** [`pick-copy.tsx`](<../../src/app/(app)/pick-copy.tsx>), [`lend/[itemId].tsx`](<../../src/app/(app)/lend/[itemId].tsx>), [borrower-picker.tsx](../../src/features/lend/components/borrower-picker.tsx), [borrowers.ts](../../packages/core/features/lend/borrowers.ts), [due-date-picker.tsx](../../src/features/lend/components/due-date-picker.tsx), [due-date.ts](../../packages/core/features/lend/due-date.ts), [pick-copy.ts](../../packages/core/features/lend/pick-copy.ts), [use-device-contacts.ts](../../packages/core/features/lend/use-device-contacts.ts), [share-invite.ts](../../src/features/invite/share-invite.ts); backend `recordLoan` in [loans.ts](../../functions/src/handlers/loans.ts).
 
 ---
 
@@ -701,7 +701,7 @@ flowchart TD
 | Remembered settings | Collection and visibility are remembered for the next add while the app runs (a module variable), not across app restarts; UX-FLOWS E8 says "between sessions". |
 | Adding a book that is on my wishlist | The spec's "Remove from your wishlist?" prompt (UX-FLOWS E11) was not built. |
 
-**Files.** [`add.tsx`](<../../src/app/(app)/add.tsx>), [scan-panel.tsx](../../src/features/add/components/scan-panel.tsx), [barcode-camera.tsx](../../src/features/add/components/barcode-camera.tsx), [search-panel.tsx](../../src/features/add/components/search-panel.tsx), [manual-panel.tsx](../../src/features/add/components/manual-panel.tsx), [confirm-step.tsx](../../src/features/add/components/confirm-step.tsx), [added-step.tsx](../../src/features/add/components/added-step.tsx), [save.ts](../../src/features/add/save.ts), [scan-queue.ts](../../src/features/add/scan-queue.ts), [isbn.ts](../../src/features/add/isbn.ts), [open-library.ts](../../src/features/add/open-library.ts), [leave.ts](../../src/features/add/leave.ts), [library-empty.tsx](../../src/features/library/components/library-empty.tsx); backend `resolveBook` in [books.ts](../../functions/src/handlers/books.ts) and [functions/src/lib/books.ts](../../functions/src/lib/books.ts); `onItemWritten` in [triggers.ts](../../functions/src/handlers/triggers.ts); rules in [firestore.rules](../../firestore.rules) and [storage.rules](../../storage.rules).
+**Files.** [`add.tsx`](<../../src/app/(app)/add.tsx>), [scan-panel.tsx](../../src/features/add/components/scan-panel.tsx), [barcode-camera.tsx](../../src/features/add/components/barcode-camera.tsx), [search-panel.tsx](../../src/features/add/components/search-panel.tsx), [manual-panel.tsx](../../src/features/add/components/manual-panel.tsx), [confirm-step.tsx](../../src/features/add/components/confirm-step.tsx), [added-step.tsx](../../src/features/add/components/added-step.tsx), [save.ts](../../packages/core/features/add/save.ts), [scan-queue.ts](../../packages/core/features/add/scan-queue.ts), [isbn.ts](../../packages/core/features/add/isbn.ts), [open-library.ts](../../packages/core/features/add/open-library.ts), [leave.ts](../../packages/core/features/add/leave.ts), [library-empty.tsx](../../src/features/library/components/library-empty.tsx); backend `resolveBook` in [books.ts](../../functions/src/handlers/books.ts) and [functions/src/lib/books.ts](../../functions/src/lib/books.ts); `onItemWritten` in [triggers.ts](../../functions/src/handlers/triggers.ts); rules in [firestore.rules](../../firestore.rules) and [storage.rules](../../storage.rules).
 
 ---
 
@@ -752,13 +752,13 @@ flowchart TD
 | 6 | Collections screen | Each row: "n books · Shared/Private", **Move up/down**, **Share with contacts** switch, **Rename**, **Delete** (disabled for the last one). **New collection** → "New collection" dialog with name and **Share with contacts** ("People who have your number saved can see these books." / "Private: only you can see these books.") → **Create**. |
 | 7 | Delete collection | "Its n books move to the collection you pick. No books are deleted." **Move books to** → **Delete collection** → toast "Deleted `<collection>`. n books moved to …". |
 
-The default collection is stored as "My books" but shown as **Main shelf** everywhere ([filter.ts](../../src/features/library/filter.ts) `MAIN_SHELF_NAME`).
+The default collection is stored as "My books" but shown as **Main shelf** everywhere ([filter.ts](../../packages/core/features/library/filter.ts) `MAIN_SHELF_NAME`).
 
 **What the other person sees.** Copies that become Hidden or private disappear from their Home and Person pages within seconds; a copy page they have open switches to "This copy isn't shared any more". Declined requesters see "`<owner>` isn't lending it at the moment" and get the decline push. Not lending copies show "Not lending · `<owner>` has it but isn't lending it right now".
 
 **Edge cases.** The declines run on the client, one `respondToRequest` per request, before the visibility change; if the app closes in between, the requests are declined and the copy still visible (safe; the owner retries). A server trigger to do this (UX-FLOWS G34) is not built, and `deleteShelf` itself never declines. Collections with more than 480 copies can't be made private or deleted in one step ("This collection has more than 480 books; split it first."). Hiding a copy that is out is allowed; the borrower keeps access through the loan.
 
-**Files.** [`(tabs)/my-books.tsx`](<../../src/app/(app)/(tabs)/my-books.tsx>), [library-toolbar.tsx](../../src/features/library/components/library-toolbar.tsx), [copy-card.tsx](../../src/features/library/components/copy-card.tsx), [filter.ts](../../src/features/library/filter.ts), [OwnerPanel.tsx](../../src/features/copy/OwnerPanel.tsx), [visibility-copy.ts](../../src/features/copy/visibility-copy.ts), [EditEditionDialog.tsx](../../src/features/copy/EditEditionDialog.tsx), [`shelves.tsx`](<../../src/app/(app)/shelves.tsx>), [shelf-dialogs.tsx](../../src/features/shelves/components/shelf-dialogs.tsx), [pending-requests.ts](../../src/features/shelves/pending-requests.ts), [pending-requests-sheet.tsx](../../src/features/shelves/components/pending-requests-sheet.tsx), [actions.ts](../../src/features/shelves/actions.ts), [mutations.ts](../../src/features/shared/mutations.ts); backend `setShelfVisibility`, `deleteShelf` in [shelves.ts](../../functions/src/handlers/shelves.ts), `onItemWritten` in [triggers.ts](../../functions/src/handlers/triggers.ts); rules in [firestore.rules](../../firestore.rules).
+**Files.** [`(tabs)/my-books.tsx`](<../../src/app/(app)/(tabs)/my-books.tsx>), [library-toolbar.tsx](../../src/features/library/components/library-toolbar.tsx), [copy-card.tsx](../../src/features/library/components/copy-card.tsx), [filter.ts](../../packages/core/features/library/filter.ts), [OwnerPanel.tsx](../../src/features/copy/OwnerPanel.tsx), [visibility-copy.ts](../../packages/core/features/copy/visibility-copy.ts), [EditEditionDialog.tsx](../../src/features/copy/EditEditionDialog.tsx), [`shelves.tsx`](<../../src/app/(app)/shelves.tsx>), [shelf-dialogs.tsx](../../src/features/shelves/components/shelf-dialogs.tsx), [pending-requests.ts](../../packages/core/features/shelves/pending-requests.ts), [pending-requests-sheet.tsx](../../src/features/shelves/components/pending-requests-sheet.tsx), [actions.ts](../../packages/core/features/shelves/actions.ts), [mutations.ts](../../packages/core/features/shared/mutations.ts); backend `setShelfVisibility`, `deleteShelf` in [shelves.ts](../../functions/src/handlers/shelves.ts), `onItemWritten` in [triggers.ts](../../functions/src/handlers/triggers.ts); rules in [firestore.rules](../../firestore.rules).
 
 ---
 
@@ -790,7 +790,7 @@ flowchart TD
 
 **Edge cases.** Reviews are written directly to Firestore by the client; rules require the id `${workId}_${uid}`, a rating of 1 to 5, text up to 2000 characters and an existing book. A custom (hand-entered) book's reviews are visible only to people who can read that custom book. Deleting an account deletes its reviews. The review prompt is not sent after "Not collected" or to a borrower who hasn't saved the owner.
 
-**Files.** [`review/[workId].tsx`](<../../src/app/(app)/review/[workId].tsx>), [ReviewList.tsx](../../src/features/reviews/ReviewList.tsx), [Stars.tsx](../../src/features/reviews/Stars.tsx), [review-logic.ts](../../src/features/reviews/review-logic.ts), [use-reviews.ts](../../src/hooks/use-reviews.ts), [mutations.ts](../../src/features/shared/mutations.ts), [`loan/[loanId].tsx`](<../../src/app/(app)/loan/[loanId].tsx>); rules in [firestore.rules](../../firestore.rules).
+**Files.** [`review/[workId].tsx`](<../../src/app/(app)/review/[workId].tsx>), [ReviewList.tsx](../../src/features/reviews/ReviewList.tsx), [Stars.tsx](../../src/features/reviews/Stars.tsx), [review-logic.ts](../../packages/core/features/reviews/review-logic.ts), [use-reviews.ts](../../packages/core/hooks/use-reviews.ts), [mutations.ts](../../packages/core/features/shared/mutations.ts), [`loan/[loanId].tsx`](<../../src/app/(app)/loan/[loanId].tsx>); rules in [firestore.rules](../../firestore.rules).
 
 ---
 
@@ -839,7 +839,7 @@ sequenceDiagram
 
 **Edge cases.** Wishlist entries stay after they fire (they are not deleted), so a second friend adding the same book notifies again. Back-watches are all deleted on any return or not-collected close, notified or not. A watcher who has not saved the owner, or who could not see the copy (private or hidden), gets no push. The push pre-prompt is also triggered by the first wishlist add.
 
-**Files.** [`wishlist.tsx`](<../../src/app/(app)/wishlist.tsx>), [availability.ts](../../src/features/wishlist/availability.ts), [AvailabilityLine.tsx](../../src/features/wishlist/AvailabilityLine.tsx), [mutations.ts](../../src/features/shared/mutations.ts), [use-watches.ts](../../src/hooks/use-watches.ts), [`book/[workId].tsx`](<../../src/app/(app)/book/[workId].tsx>), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [DiscoverHome.tsx](../../src/features/discover/DiscoverHome.tsx); backend `onItemWritten` in [triggers.ts](../../functions/src/handlers/triggers.ts), `confirmReturn` and `respondToRequest` in [loans.ts](../../functions/src/handlers/loans.ts).
+**Files.** [`wishlist.tsx`](<../../src/app/(app)/wishlist.tsx>), [availability.ts](../../packages/core/features/wishlist/availability.ts), [AvailabilityLine.tsx](../../src/features/wishlist/AvailabilityLine.tsx), [mutations.ts](../../packages/core/features/shared/mutations.ts), [use-watches.ts](../../packages/core/hooks/use-watches.ts), [`book/[workId].tsx`](<../../src/app/(app)/book/[workId].tsx>), [ViewerPanel.tsx](../../src/features/copy/ViewerPanel.tsx), [DiscoverHome.tsx](../../src/features/discover/DiscoverHome.tsx); backend `onItemWritten` in [triggers.ts](../../functions/src/handlers/triggers.ts), `confirmReturn` and `respondToRequest` in [loans.ts](../../functions/src/handlers/loans.ts).
 
 ---
 
@@ -895,7 +895,7 @@ flowchart TD
 
 **Edge cases.** Tokens are only registered when the build has an EAS project id; today none does, so the app logs "No EAS projectId … skipping push registration" and the backend logs "Push skipped: no tokens". A token moves to the last account that registered it, each account keeps its 20 newest tokens, and tokens Expo reports as `DeviceNotRegistered` are removed. Sign-out unregisters the device token. In the backend tests' `demo-` project pushes are written to `_testPushes` instead of being sent. Foreground pushes are shown as normal system banners (the spec's custom in-app banner, UX-FLOWS E12, was not built). There is no app-icon badge; the Loans tab badge is the only one.
 
-**Files.** [ask.ts](../../src/features/push-ask/ask.ts), [decision.ts](../../src/features/push-ask/decision.ts), [push-ask-dialog.tsx](../../src/features/push-ask/push-ask-dialog.tsx), [store.ts](../../src/features/push-ask/store.ts), [push.ts](../../src/lib/push.ts), [push-permission.ts](../../src/lib/push-permission.ts), [use-push-registration.ts](../../src/features/me/use-push-registration.ts), [notifications-section.tsx](../../src/features/me/notifications-section.tsx), [notification-routes.ts](../../src/lib/notification-routes.ts), [use-notification-routing.ts](../../src/hooks/use-notification-routing.ts), [use-pending-href.ts](../../src/hooks/use-pending-href.ts); backend [functions/src/lib/push.ts](../../functions/src/lib/push.ts), [messages.ts](../../functions/src/lib/messages.ts), [devices.ts](../../functions/src/handlers/devices.ts).
+**Files.** [ask.ts](../../packages/core/features/push-ask/ask.ts), [decision.ts](../../packages/core/features/push-ask/decision.ts), [push-ask-dialog.tsx](../../src/features/push-ask/push-ask-dialog.tsx), [store.ts](../../packages/core/features/push-ask/store.ts), [push.ts](../../src/lib/push.ts), [push-permission.ts](../../packages/core/lib/push-permission.ts), [use-push-registration.ts](../../packages/core/features/me/use-push-registration.ts), [notifications-section.tsx](../../src/features/me/notifications-section.tsx), [notification-routes.ts](../../packages/core/lib/notification-routes.ts), [use-notification-routing.ts](../../src/hooks/use-notification-routing.ts), [use-pending-href.ts](../../src/hooks/use-pending-href.ts); backend [functions/src/lib/push.ts](../../functions/src/lib/push.ts), [messages.ts](../../functions/src/lib/messages.ts), [devices.ts](../../functions/src/handlers/devices.ts).
 
 ---
 
@@ -946,7 +946,7 @@ sequenceDiagram
 
 **Edge cases.** Sync quota: "You've synced a lot today. Try again tomorrow." The shrink guard protects a half-restored address book on a new phone. The spec's "Welcome back" copy and the reverse "someone who saved me joined" notice are not built (UX-FLOWS H6 says not now).
 
-**Files.** [`(tabs)/me.tsx`](<../../src/app/(app)/(tabs)/me.tsx>), [edit-profile-dialog.tsx](../../src/features/me/edit-profile-dialog.tsx), [rows.tsx](../../src/features/me/rows.tsx), [`contacts.tsx`](../../src/app/contacts.tsx), [use-auto-resync.ts](../../src/features/contacts/use-auto-resync.ts), [resync.ts](../../src/features/contacts/resync.ts), [use-manual-sync.tsx](../../src/features/contacts/use-manual-sync.tsx), [sync-contacts.ts](../../src/lib/sync-contacts.ts), [contacts.ts](../../src/lib/contacts.ts), [contacts store](../../src/stores/contacts.ts), [profiles store](../../src/stores/profiles.ts), [invite-text.ts](../../src/features/invite/invite-text.ts), [use-invite.ts](../../src/features/invite/use-invite.ts), [session-bootstrap.tsx](../../src/components/session-bootstrap.tsx); backend [contacts.ts](../../functions/src/handlers/contacts.ts), [rateLimit.ts](../../functions/src/lib/rateLimit.ts), `completeProfile` in [account.ts](../../functions/src/handlers/account.ts).
+**Files.** [`(tabs)/me.tsx`](<../../src/app/(app)/(tabs)/me.tsx>), [edit-profile-dialog.tsx](../../src/features/me/edit-profile-dialog.tsx), [rows.tsx](../../src/features/me/rows.tsx), [`contacts.tsx`](../../src/app/contacts.tsx), [use-auto-resync.ts](../../src/features/contacts/use-auto-resync.ts), [resync.ts](../../packages/core/features/contacts/resync.ts), [use-manual-sync.tsx](../../src/features/contacts/use-manual-sync.tsx), [sync-contacts.ts](../../packages/core/lib/sync-contacts.ts), [contacts.ts](../../src/lib/contacts.ts), [contacts store](../../packages/core/stores/contacts.ts), [profiles store](../../packages/core/stores/profiles.ts), [invite-text.ts](../../packages/core/features/invite/invite-text.ts), [use-invite.ts](../../packages/core/features/invite/use-invite.ts), [session-bootstrap.tsx](../../src/components/session-bootstrap.tsx); backend [contacts.ts](../../functions/src/handlers/contacts.ts), [rateLimit.ts](../../functions/src/lib/rateLimit.ts), `completeProfile` in [account.ts](../../functions/src/handlers/account.ts).
 
 ---
 
@@ -972,7 +972,7 @@ flowchart LR
 
 **What the other person sees.** Nothing.
 
-**Files.** [export-dialog.tsx](../../src/features/export/export-dialog.tsx), [assemble.ts](../../src/features/export/assemble.ts), [fetch.ts](../../src/features/export/fetch.ts), [share.ts](../../src/features/export/share.ts), [share.web.ts](../../src/features/export/share.web.ts), [export.ts](../../src/lib/export.ts).
+**Files.** [export-dialog.tsx](../../src/features/export/export-dialog.tsx), [assemble.ts](../../packages/core/features/export/assemble.ts), [fetch.ts](../../packages/core/features/export/fetch.ts), [share.ts](../../src/features/export/share.ts), [share.web.ts](../../src/features/export/share.web.ts), [export.ts](../../packages/core/lib/export.ts).
 
 ---
 
@@ -1025,7 +1025,7 @@ sequenceDiagram
 
 **Edge cases.** If any write fails, the server keeps the Auth user and answers "Some of your data couldn't be deleted. Please try deleting your account again."; every step is safe to repeat and owner-left pushes are only sent for writes that landed. Offline data on the device is not cleared on sign-out (DECISIONS row 29), but the two-phone run (S15) found no data from the previous account on screen.
 
-**Files.** [`(tabs)/me.tsx`](<../../src/app/(app)/(tabs)/me.tsx>), [account.ts (client)](../../src/features/me/account.ts), [delete-account-dialog.tsx](../../src/features/me/delete-account-dialog.tsx), [delete-precheck.ts](../../src/features/me/delete-precheck.ts), [delete-confirmation.ts](../../src/features/me/delete-confirmation.ts), [session.ts](../../src/stores/session.ts); backend `deleteAccount` in [account.ts](../../functions/src/handlers/account.ts), [bulk.ts](../../functions/src/lib/bulk.ts).
+**Files.** [`(tabs)/me.tsx`](<../../src/app/(app)/(tabs)/me.tsx>), [account.ts (client)](../../packages/core/features/me/account.ts), [delete-account-dialog.tsx](../../src/features/me/delete-account-dialog.tsx), [delete-precheck.ts](../../packages/core/features/me/delete-precheck.ts), [delete-confirmation.ts](../../packages/core/features/me/delete-confirmation.ts), [session.ts](../../packages/core/stores/session.ts); backend `deleteAccount` in [account.ts](../../functions/src/handlers/account.ts), [bulk.ts](../../functions/src/lib/bulk.ts).
 
 ---
 
@@ -1066,4 +1066,4 @@ flowchart LR
 - The 5-book cap is checked on the device only (rules can't count).
 - Deleting an account deletes its reading; Export (JSON) includes it.
 
-**Files.** [ReadingPanel.tsx](../../src/features/reading/ReadingPanel.tsx), [reading.tsx](<../../src/app/(app)/reading.tsx>), [PersonReading.tsx](../../src/features/reading/PersonReading.tsx), [CircleReading.tsx](../../src/features/reading/CircleReading.tsx), [reading.ts](../../src/features/reading/reading.ts), [mutations.ts](../../src/features/reading/mutations.ts), [use-readings.ts](../../src/hooks/use-readings.ts); rules in [firestore.rules](../../firestore.rules).
+**Files.** [ReadingPanel.tsx](../../src/features/reading/ReadingPanel.tsx), [reading.tsx](<../../src/app/(app)/reading.tsx>), [PersonReading.tsx](../../src/features/reading/PersonReading.tsx), [CircleReading.tsx](../../src/features/reading/CircleReading.tsx), [reading.ts](../../packages/core/features/reading/reading.ts), [mutations.ts](../../packages/core/features/reading/mutations.ts), [use-readings.ts](../../packages/core/hooks/use-readings.ts); rules in [firestore.rules](../../firestore.rules).
