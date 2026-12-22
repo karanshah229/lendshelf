@@ -67,16 +67,6 @@ jobs:
       - run: npm run build
       - run: npm run test:rules
       - run: npm run test:integration
-        # Passes locally; on GitHub's runner the emulated functions still ask Google Cloud for an
-        # access token instead of using the emulators. Reported, not blocking, until that's fixed.
-        continue-on-error: true
-        env:
-          # The emulated functions must reach the emulators, not Google Cloud; on the runner
-          # they don't always get these from the Functions emulator.
-          FIRESTORE_EMULATOR_HOST: 127.0.0.1:18080
-          FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1:19099
-          FIREBASE_STORAGE_EMULATOR_HOST: 127.0.0.1:19199
-          GCLOUD_PROJECT: demo-lendshelf
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -87,7 +77,8 @@ jobs:
     name: SonarQube analysis
     needs: [app, functions]
     runs-on: ubuntu-latest
-    # Runs once a SONAR_TOKEN secret exists (SonarQube Cloud, or a server with SONAR_HOST_URL).
+    # Optional: day to day, run `npm run sonar` against the local server. This job runs only when
+    # SONAR_ENABLED is 'true' and a SONAR_TOKEN secret exists (SonarQube Cloud or SONAR_HOST_URL).
     if: ${{ vars.SONAR_ENABLED == 'true' }}
     steps:
       - uses: actions/checkout@v4
@@ -105,3 +96,5 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || 'https://sonarcloud.io' }}
+        with:
+          args: -Dsonar.organization=${{ vars.SONAR_ORGANIZATION || 'karanshah229' }}

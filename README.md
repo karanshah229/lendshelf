@@ -69,7 +69,7 @@ Web has no address book, so the Contacts screen lets you add numbers by hand. To
 | Env | Firebase project | Selected when | App config comes from | Run / build |
 |---|---|---|---|---|
 | `dev` | `lendshelf-dev` | `APP_ENV=dev`, or `APP_ENV` not set (the default) | `firebase-config/dev/` | `npm run web:dev`; Android: [Android build](#android-build); web app live at https://lendshelf-dev-app.web.app (`npm run deploy:dev:web`) |
-| `prod` | `lendshelf-prod` | Only `APP_ENV=prod` (never implicit) | `firebase-config/prod/` | `APP_ENV=prod` builds; web app live at https://lendshelf-app.web.app (`npm run deploy:prod:web`, needs the owner's OK) |
+| `prod` | `lendshelf-prod` | Only `APP_ENV=prod` (never implicit) | `firebase-config/prod/` | `APP_ENV=prod` builds; web app live at https://lendshelf.web.app (`npm run deploy:prod:web`, needs the owner's OK) |
 
 Notes:
 
@@ -111,7 +111,8 @@ npm run web:test
 - **Lint** runs Expo's rules plus SonarQube's JavaScript rules (`eslint-plugin-sonarjs`) on the app, the core, the web app and the Cloud Functions. Bugs are errors; style findings are warnings.
 - **Format:** Prettier. A pre-commit hook (Husky + lint-staged) lints and formats staged files.
 - **Coverage:** Jest writes `coverage/lcov.info` and fails below the current floor (`coverageThreshold` in package.json); the web app and functions write their own lcov files.
-- **CI** (`.github/workflows/ci.yml`) runs all of this plus the functions' emulator suites on every push and pull request. SonarQube analysis runs after it once the repository variable `SONAR_ENABLED` is `true` and the `SONAR_TOKEN` secret is set (`sonar-project.properties`; SonarQube Cloud by default, or set `SONAR_HOST_URL`).
+- **SonarQube** runs locally: `npm run sonar` starts a SonarQube Community server in Docker (`scripts/sonar/compose.yml`), runs every coverage suite, scans and prints the quality gate and issue counts. The dashboard is at http://localhost:9000; the admin password and token it creates on first run are in the git-ignored `.sonar/local.json`. `npm run sonar -- --no-tests` reuses the coverage already on disk, `npm run sonar -- --down` stops the server.
+- **CI** (`.github/workflows/ci.yml`) runs all of this plus the functions' emulator suites on every push and pull request. A SonarQube Cloud job is there too, off unless the repository variable `SONAR_ENABLED` is `true` and the `SONAR_TOKEN` secret is set.
 
 ```powershell
 npm --prefix functions test

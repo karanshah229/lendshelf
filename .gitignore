@@ -68,3 +68,7 @@ coverage/
 
 # Git worktrees for parallel work
 .worktree/
+
+# Local SonarQube (npm run sonar)
+.sonar/
+.scannerwork/

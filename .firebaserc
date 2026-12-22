@@ -20,7 +20,7 @@
           "lendshelf-prod"
         ],
         "app": [
-          "lendshelf-app"
+          "lendshelf"
         ]
       }
     }

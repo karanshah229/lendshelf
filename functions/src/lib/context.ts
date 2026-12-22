@@ -95,8 +95,12 @@ export function firestorePushRecorder(db: Firestore) {
  * gRPC channel and protobuf set-up. The SDK switches to gRPC by itself if a
  * call ever needs streaming (handlers use none). Falls back to the existing
  * instance if something already initialised Firestore on this app.
+ *
+ * Against the emulator it stays on gRPC: the REST client still asks Google for an
+ * access token there, which fails wherever no Google credentials exist (CI).
  */
 function restFirestore(app: App): Firestore {
+  if (process.env.FIRESTORE_EMULATOR_HOST) return getFirestore(app);
   try {
     return initializeFirestore(app, { preferRest: true });
   } catch {

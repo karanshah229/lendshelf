@@ -1,0 +1,20 @@
+# Local SonarQube Community Build for `npm run sonar` (see scripts/sonar-local.mjs).
+# Data lives in named volumes, so issues history survives restarts.
+name: lendshelf-sonar
+services:
+  sonarqube:
+    image: sonarqube:community
+    ports:
+      - '9000:9000'
+    environment:
+      # The embedded Elasticsearch otherwise needs vm.max_map_count raised in the Docker VM.
+      SONAR_SEARCH_JAVAADDITIONALOPTS: -Dnode.store.allow_mmap=false
+      SONAR_TELEMETRY_ENABLE: 'false'
+    volumes:
+      - sonar_data:/opt/sonarqube/data
+      - sonar_extensions:/opt/sonarqube/extensions
+      - sonar_logs:/opt/sonarqube/logs
+volumes:
+  sonar_data:
+  sonar_extensions:
+  sonar_logs:
