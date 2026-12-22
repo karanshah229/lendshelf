@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Text } from '@/components/ui/text';
-import type { SheetCopy } from '@/features/shelves/pending-requests';
+import type { SheetCopy } from '@lendshelf/core/features/shelves/pending-requests';
 
 export function PendingRequestsSheet({
   copy,

@@ -9,9 +9,9 @@ import {
   type LibraryCounts,
   type QuickFilter,
   type ShelfFilter,
-} from '@/features/library/filter';
-import { cn } from '@/lib/utils';
-import type { Shelf, WithId } from '@/types/model';
+} from '@lendshelf/core/features/library/filter';
+import { cn } from '@lendshelf/core/lib/utils';
+import type { Shelf, WithId } from '@lendshelf/core/types/model';
 
 import { Chip } from './chip';
 

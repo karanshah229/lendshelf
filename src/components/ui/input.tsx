@@ -1,6 +1,6 @@
 import { fieldAccessibilityLabel } from '@/components/ui/field-label';
 import { useShownValue } from '@/components/ui/shown-value';
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 import { Platform, TextInput } from 'react-native';
 
 /** A text field; it shows typed text at once, even inside a dialog (see `useShownValue`). */

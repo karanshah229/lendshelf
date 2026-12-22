@@ -8,11 +8,11 @@ import { ScreenHeader } from '@/components/screen-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
-import { useMyLoans } from '@/hooks/use-loans';
-import { useSessionStore } from '@/stores/session';
-import type { Loan, WithId } from '@/types/model';
+import { useMyLoans } from '@lendshelf/core/hooks/use-loans';
+import { useSessionStore } from '@lendshelf/core/stores/session';
+import type { Loan, WithId } from '@lendshelf/core/types/model';
 
-import { bucketLoans, type HistoryFilter } from '@/features/loans/buckets';
+import { bucketLoans, type HistoryFilter } from '@lendshelf/core/features/loans/buckets';
 import {
   groupHistoryByMonth,
   HISTORY_FILTERS,
@@ -20,10 +20,10 @@ import {
   historyCounts,
   searchHistory,
   type HistoryMonth,
-} from '@/features/loans/history';
+} from '@lendshelf/core/features/loans/history';
 import { HistoryRow } from '@/features/loans/ledger-rows';
-import { useLoanPeople } from '@/features/loans/use-loan-people';
-import { useNow } from '@/features/loans/use-needs-you';
+import { useLoanPeople } from '@lendshelf/core/features/loans/use-loan-people';
+import { useNow } from '@lendshelf/core/features/loans/use-needs-you';
 import { ListFilterBar } from '@/features/shared/list-filter-bar';
 
 type L = WithId<Loan>;

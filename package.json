@@ -3,6 +3,10 @@
   "version": "0.2.1",
   "private": true,
   "main": "index.ts",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "start": "expo start",
     "dev:web": "cross-env APP_ENV=dev expo start --web",
@@ -116,7 +120,8 @@
   "jest": {
     "preset": "jest-expo",
     "roots": [
-      "<rootDir>/src"
+      "<rootDir>/src",
+      "<rootDir>/packages/core"
     ],
     "testPathIgnorePatterns": [
       "/node_modules/",
@@ -125,14 +130,16 @@
       "/ios/"
     ],
     "moduleNameMapper": {
+      "^@lendshelf/core/(.*)$": "<rootDir>/packages/core/$1",
       "^@/assets/(.*)$": "<rootDir>/assets/$1",
       "^@/(.*)$": "<rootDir>/src/$1"
     },
     "collectCoverageFrom": [
       "src/**/*.{ts,tsx}",
-      "!src/**/__tests__/**",
-      "!src/**/__fixtures__/**",
-      "!src/**/*.d.ts"
+      "packages/core/**/*.{ts,tsx}",
+      "!**/__tests__/**",
+      "!**/__fixtures__/**",
+      "!**/*.d.ts"
     ],
     "coverageReporters": [
       "text-summary",

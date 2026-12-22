@@ -6,7 +6,7 @@ import { View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 
 cssInterop(Image, { className: 'style' });
 

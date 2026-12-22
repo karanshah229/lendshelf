@@ -11,9 +11,12 @@ import {
 import { Text } from '@/components/ui/text';
 import { toast, toastError } from '@/lib/toast';
 
-import { setWishlisted } from '@/features/shared/mutations';
+import { setWishlisted } from '@lendshelf/core/features/shared/mutations';
 
-import { wishlistPromptCopy, type WishlistMatch } from '../wishlist-prompt';
+import {
+  wishlistPromptCopy,
+  type WishlistMatch,
+} from '@lendshelf/core/features/add/wishlist-prompt';
 
 /**
  * Asks to take the Books just added off my wishlist (E11). "Remove" is the default answer;

@@ -12,16 +12,16 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { useCircleReadings, useMyReadings } from '@/hooks/use-readings';
+import { useCircleReadings, useMyReadings } from '@lendshelf/core/hooks/use-readings';
 import { toast, toastError } from '@/lib/toast';
-import type { Work } from '@/types/model';
+import type { Work } from '@lendshelf/core/types/model';
 
 import {
   finishReading,
   removeReading,
   startReading,
   stopReading,
-} from '@/features/reading/mutations';
+} from '@lendshelf/core/features/reading/mutations';
 import {
   canStartReading,
   finishedLabel,
@@ -30,8 +30,8 @@ import {
   readingSinceLabel,
   splitReadings,
   TOO_MANY_READING,
-} from '@/features/reading/reading';
-import { joinNames, shortNames } from '@/features/shared/people';
+} from '@lendshelf/core/features/reading/reading';
+import { joinNames, shortNames } from '@lendshelf/core/features/shared/people';
 
 type Busy = 'start' | 'finish' | 'stop' | 'remove' | null;
 

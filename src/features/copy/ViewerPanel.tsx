@@ -23,24 +23,24 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { useProfile } from '@/hooks/use-auth';
-import { useLoan } from '@/hooks/use-loans';
-import { api } from '@/lib/api';
-import { backLabel, dueLabel } from '@/lib/dates';
+import { useProfile } from '@lendshelf/core/hooks/use-auth';
+import { useLoan } from '@lendshelf/core/hooks/use-loans';
+import { api } from '@lendshelf/core/lib/api';
+import { backLabel, dueLabel } from '@lendshelf/core/lib/dates';
 import { toast, toastError } from '@/lib/toast';
-import { aboutBookMessage, returnMessage } from '@/lib/whatsapp';
-import { cn } from '@/lib/utils';
-import type { Item, Loan, WithId } from '@/types/model';
+import { aboutBookMessage, returnMessage } from '@lendshelf/core/lib/whatsapp';
+import { cn } from '@lendshelf/core/lib/utils';
+import type { Item, Loan, WithId } from '@lendshelf/core/types/model';
 
 import { AskDialog, type AskTarget } from '@/features/copy/AskDialog';
-import type { ViewerCopyState } from '@/features/copy/copy-actions';
+import type { ViewerCopyState } from '@lendshelf/core/features/copy/copy-actions';
 import { ConfirmButton } from '@/features/loans/confirm-button';
-import { requestFollowUpMessage } from '@/features/loans/messages';
-import { inPickupWindow } from '@/features/loans/needs-you';
-import { setWatchingBack } from '@/features/shared/mutations';
-import { capitalize, shortName } from '@/features/shared/people';
+import { requestFollowUpMessage } from '@lendshelf/core/features/loans/messages';
+import { inPickupWindow } from '@lendshelf/core/features/loans/needs-you';
+import { setWatchingBack } from '@lendshelf/core/features/shared/mutations';
+import { capitalize, shortName } from '@lendshelf/core/features/shared/people';
 import { ListRow, PersonAvatar, SectionHeader } from '@/features/shared/ui';
-import { openWhatsApp } from '@/features/shared/whatsapp-open';
+import { openWhatsApp } from '@lendshelf/core/features/shared/whatsapp-open';
 
 /** Short name for UI labels; never cuts "Dr. Mehta" to "Dr." (QA B2). */
 const firstName = shortName;

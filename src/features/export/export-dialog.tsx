@@ -11,12 +11,16 @@ import {
 } from '@/components/ui/dialog';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { assembleExport, exportSummary, type ExportFormat } from '@/features/export/assemble';
-import { fetchExportData } from '@/features/export/fetch';
+import {
+  assembleExport,
+  exportSummary,
+  type ExportFormat,
+} from '@lendshelf/core/features/export/assemble';
+import { fetchExportData } from '@lendshelf/core/features/export/fetch';
 import { shareExportFile } from '@/features/export/share';
 import { toast, toastError } from '@/lib/toast';
-import { cn } from '@/lib/utils';
-import { useSessionStore } from '@/stores/session';
+import { cn } from '@lendshelf/core/lib/utils';
+import { useSessionStore } from '@lendshelf/core/stores/session';
 
 const OPTIONS: { format: ExportFormat; icon: LucideIcon; title: string; description: string }[] = [
   {

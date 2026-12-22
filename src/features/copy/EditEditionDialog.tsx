@@ -23,10 +23,14 @@ import {
 import { Text } from '@/components/ui/text';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { toast, toastError } from '@/lib/toast';
-import type { Item, ItemFormat, WithId } from '@/types/model';
+import type { Item, ItemFormat, WithId } from '@lendshelf/core/types/model';
 
-import { FORMAT_OPTIONS, LANGUAGE_OPTIONS, languageName } from '@/features/copy/edition';
-import { updateItemEdition } from '@/features/shared/mutations';
+import {
+  FORMAT_OPTIONS,
+  LANGUAGE_OPTIONS,
+  languageName,
+} from '@lendshelf/core/features/copy/edition';
+import { updateItemEdition } from '@lendshelf/core/features/shared/mutations';
 
 const NONE = '__none__';
 

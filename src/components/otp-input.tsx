@@ -2,7 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Platform, Pressable, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 
 export interface OtpInputProps {
   value: string;

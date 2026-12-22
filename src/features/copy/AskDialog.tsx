@@ -22,26 +22,30 @@ import { Icon } from '@/components/ui/icon';
 import { SheetContent } from '@/components/ui/sheet';
 import { Text } from '@/components/ui/text';
 import { Textarea } from '@/components/ui/textarea';
-import { askConflict, askConflictText, existingRequestFor } from '@/features/loans/requests';
-import { askForPushInContext } from '@/features/push-ask/ask';
-import { useLoanPeople } from '@/features/loans/use-loan-people';
-import { useProfile, useUid } from '@/hooks/use-auth';
-import { useItem } from '@/hooks/use-items';
-import { useMyLoans } from '@/hooks/use-loans';
-import { api } from '@/lib/api';
+import {
+  askConflict,
+  askConflictText,
+  existingRequestFor,
+} from '@lendshelf/core/features/loans/requests';
+import { askForPushInContext } from '@lendshelf/core/features/push-ask/ask';
+import { useLoanPeople } from '@lendshelf/core/features/loans/use-loan-people';
+import { useProfile, useUid } from '@lendshelf/core/hooks/use-auth';
+import { useItem } from '@lendshelf/core/hooks/use-items';
+import { useMyLoans } from '@lendshelf/core/hooks/use-loans';
+import { api } from '@lendshelf/core/lib/api';
 import { announce } from '@/lib/a11y';
-import { errorCode } from '@/lib/errors';
+import { errorCode } from '@lendshelf/core/lib/errors';
 import { toast, toastError } from '@/lib/toast';
-import { askMessage } from '@/lib/whatsapp';
+import { askMessage } from '@lendshelf/core/lib/whatsapp';
 
-import { shortName } from '@/features/shared/people';
-import { openWhatsApp } from '@/features/shared/whatsapp-open';
+import { shortName } from '@lendshelf/core/features/shared/people';
+import { openWhatsApp } from '@lendshelf/core/features/shared/whatsapp-open';
 
-import type { AskTarget } from './ask-target';
+import type { AskTarget } from '@lendshelf/core/features/copy/ask-target';
 
 const MESSAGE_LIMIT = 500;
 
-export type { AskTarget } from './ask-target';
+export type { AskTarget } from '@lendshelf/core/features/copy/ask-target';
 
 export function AskDialog({
   target,

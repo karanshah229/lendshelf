@@ -11,22 +11,22 @@ import { BookRow } from '@/components/book-row';
 import { EmptyState, LoadErrorState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import type { Item, WithId } from '@/types/model';
+import type { Item, WithId } from '@lendshelf/core/types/model';
 
 import { AskDialog } from '@/features/copy/AskDialog';
 import {
   BROWSE_LIST_TITLES,
   BROWSE_POPULAR_PREVIEW_MAX,
   BROWSE_PREVIEW_MAX,
-} from '@/features/discover/browse-list';
+} from '@lendshelf/core/features/discover/browse-list';
 import { CircleRow } from '@/features/discover/CircleRow';
 import { CoverRow } from '@/features/discover/CoverRow';
-import { openBrowseList } from '@/features/discover/open-browse-list';
+import { openBrowseList } from '@lendshelf/core/features/discover/open-browse-list';
 import {
   type PopularEntry,
   useAskTarget,
   useBrowseLists,
-} from '@/features/discover/use-browse-lists';
+} from '@lendshelf/core/features/discover/use-browse-lists';
 import { CoverCard } from '@/features/shared/CoverCard';
 import { BookRowSkeletons, SectionHeader } from '@/features/shared/ui';
 

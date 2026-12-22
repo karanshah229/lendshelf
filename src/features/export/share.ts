@@ -2,7 +2,7 @@
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
-import type { ExportFile } from '@/features/export/assemble';
+import type { ExportFile } from '@lendshelf/core/features/export/assemble';
 
 export type ShareResult = 'shared' | 'downloaded';
 

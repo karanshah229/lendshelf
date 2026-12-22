@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { BookCover } from '@/components/book-cover';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 
 export interface BookRowProps {
   title: string;

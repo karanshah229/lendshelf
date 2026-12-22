@@ -3,12 +3,12 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
-import { useUid } from '@/hooks/use-auth';
-import { useWatches } from '@/hooks/use-watches';
+import { useUid } from '@lendshelf/core/hooks/use-auth';
+import { useWatches } from '@lendshelf/core/hooks/use-watches';
 import { toast, toastError } from '@/lib/toast';
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 
-import { setWishlisted } from '@/features/shared/mutations';
+import { setWishlisted } from '@lendshelf/core/features/shared/mutations';
 
 /**
  * The Book's wishlist heart in the top-right of the header, the same on every single-book

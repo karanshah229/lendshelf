@@ -16,21 +16,24 @@ import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
-import { useUid } from '@/hooks/use-auth';
+import { useUid } from '@lendshelf/core/hooks/use-auth';
 import { announce } from '@/lib/a11y';
-import { bookKey, searchBooks } from '@/lib/search';
+import { bookKey, searchBooks } from '@lendshelf/core/lib/search';
 
-import { rankCircleCopies, summarizeCircleCopies } from '@/features/book/circle-copies';
+import {
+  rankCircleCopies,
+  summarizeCircleCopies,
+} from '@lendshelf/core/features/book/circle-copies';
 import { CatalogueResults } from '@/features/discover/CatalogueResults';
-import { CATALOGUE_MIN_LENGTH } from '@/features/discover/use-catalogue-search';
+import { CATALOGUE_MIN_LENGTH } from '@lendshelf/core/features/discover/use-catalogue-search';
 import {
   useBorrowedItemIds,
   useCircleItems,
   useNameOf,
   useRequestedItemIds,
-} from '@/features/shared/hooks';
+} from '@lendshelf/core/features/shared/hooks';
 import { BookRowSkeletons, SectionHeader } from '@/features/shared/ui';
-import { wishlistAvailability } from '@/features/wishlist/availability';
+import { wishlistAvailability } from '@lendshelf/core/features/wishlist/availability';
 import { AvailabilityLine } from '@/features/wishlist/AvailabilityLine';
 
 export function BookSearch({

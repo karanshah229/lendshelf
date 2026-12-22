@@ -26,31 +26,35 @@ import { ManualPanel, type ManualPrefill } from '@/features/add/components/manua
 import { ScanPanel } from '@/features/add/components/scan-panel';
 import { SearchPanel } from '@/features/add/components/search-panel';
 import { WishlistPrompt } from '@/features/add/components/wishlist-prompt';
-import { readBarcode } from '@/features/add/isbn';
-import { discardCopy, leaveDecision } from '@/features/add/leave';
-import { runIsbnLookup, type LookupProgress } from '@/features/add/lookup';
-import type { OlSearchResult } from '@/features/add/open-library';
-import { initialScanQueue, scanQueueReducer, summariseScanQueue } from '@/features/add/scan-queue';
+import { readBarcode } from '@lendshelf/core/features/add/isbn';
+import { discardCopy, leaveDecision } from '@lendshelf/core/features/add/leave';
+import { runIsbnLookup, type LookupProgress } from '@lendshelf/core/features/add/lookup';
+import type { OlSearchResult } from '@lendshelf/core/features/add/open-library';
+import {
+  initialScanQueue,
+  scanQueueReducer,
+  summariseScanQueue,
+} from '@lendshelf/core/features/add/scan-queue';
 import {
   candidateFromResolved,
   parseAddMode,
   type AddCandidate,
   type AddMode,
-} from '@/features/add/types';
-import { wishlistMatches, type WishlistMatch } from '@/features/add/wishlist-prompt';
+} from '@lendshelf/core/features/add/types';
+import { wishlistMatches, type WishlistMatch } from '@lendshelf/core/features/add/wishlist-prompt';
 import {
   SegmentedControl,
   type SegmentOption,
 } from '@/features/library/components/segmented-control';
-import { useUid } from '@/hooks/use-auth';
-import { useMyItems } from '@/hooks/use-items';
-import { useWatches } from '@/hooks/use-watches';
-import { useWork } from '@/hooks/use-work';
-import { api } from '@/lib/api';
-import { errorMessage } from '@/lib/errors';
+import { useUid } from '@lendshelf/core/hooks/use-auth';
+import { useMyItems } from '@lendshelf/core/hooks/use-items';
+import { useWatches } from '@lendshelf/core/hooks/use-watches';
+import { useWork } from '@lendshelf/core/hooks/use-work';
+import { api } from '@lendshelf/core/lib/api';
+import { errorMessage } from '@lendshelf/core/lib/errors';
 import { toastError } from '@/lib/toast';
-import { cn } from '@/lib/utils';
-import type { Work, WithId } from '@/types/model';
+import { cn } from '@lendshelf/core/lib/utils';
+import type { Work, WithId } from '@lendshelf/core/types/model';
 
 type Origin = AddMode | 'work';
 

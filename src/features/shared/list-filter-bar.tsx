@@ -3,13 +3,13 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 
 import { Chip } from '@/features/library/components/chip';
 
-import type { FilterOption } from './filter-option';
+import type { FilterOption } from '@lendshelf/core/features/shared/filter-option';
 
-export type { FilterOption } from './filter-option';
+export type { FilterOption } from '@lendshelf/core/features/shared/filter-option';
 
 /**
  * Search box plus one row of filter chips, at the top of every "See all" list page (New this

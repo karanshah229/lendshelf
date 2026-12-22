@@ -10,8 +10,8 @@ import {
   MONTH_NAMES,
   shiftMonth,
   WEEKDAY_LABELS,
-} from '@/features/lend/due-date';
-import { cn } from '@/lib/utils';
+} from '@lendshelf/core/features/lend/due-date';
+import { cn } from '@lendshelf/core/lib/utils';
 
 export interface CalendarProps {
   value: Date;

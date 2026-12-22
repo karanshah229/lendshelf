@@ -1,0 +1,6 @@
+{
+  "name": "@lendshelf/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "LendShelf logic shared by the Expo app and the web app: rules, Firestore hooks, stores, the Firebase client and the platform interface. TypeScript source, no build step; each app's bundler compiles it."
+}

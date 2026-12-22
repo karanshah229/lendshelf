@@ -12,11 +12,11 @@ import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import type { Loan } from '@/types/model';
+import type { Loan } from '@lendshelf/core/types/model';
 
-import { homeNeedsYou, homeSummaryText, statusStripText } from '@/features/home/home';
+import { homeNeedsYou, homeSummaryText, statusStripText } from '@lendshelf/core/features/home/home';
 import { NeedsYouList } from '@/features/loans/needs-you-card';
-import type { NeedsYouCard } from '@/features/loans/needs-you';
+import type { NeedsYouCard } from '@lendshelf/core/features/loans/needs-you';
 import { SectionHeader, SeeAllLink } from '@/features/shared/ui';
 
 type StripLoan = Pick<Loan, 'status' | 'dueDate'>;

@@ -15,9 +15,13 @@ import { useApplyTheme, useColorScheme } from '@/hooks/use-color-scheme';
 import { useNotificationRouting } from '@/hooks/use-notification-routing';
 import { useKeepPendingLink } from '@/hooks/use-pending-href';
 import { NAV_THEME } from '@/lib/theme';
-import { isOnboarded, useContactsHydrated, useContactsStore } from '@/stores/contacts';
-import { useModalLayerStore } from '@/stores/modal-layer';
-import { appGuardRedirect, selectStatus, useSessionStore } from '@/stores/session';
+import {
+  isOnboarded,
+  useContactsHydrated,
+  useContactsStore,
+} from '@lendshelf/core/stores/contacts';
+import { useModalLayerStore } from '@lendshelf/core/stores/modal-layer';
+import { appGuardRedirect, selectStatus, useSessionStore } from '@lendshelf/core/stores/session';
 
 const WEB_TOAST_ANIMATION =
   Platform.OS === 'web' ? { enter: FadeIn.duration(200), exit: FadeOut.duration(150) } : undefined;

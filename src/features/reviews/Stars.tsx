@@ -2,10 +2,10 @@ import { Star } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-import { cn } from '@/lib/utils';
-import type { Rating } from '@/types/model';
+import { cn } from '@lendshelf/core/lib/utils';
+import type { Rating } from '@lendshelf/core/types/model';
 
-import { starFills } from '@/features/reviews/review-logic';
+import { starFills } from '@lendshelf/core/features/reviews/review-logic';
 
 /**
  * Star colours (WCAG 1.4.11: a rating shown only as stars must be seen at 3:1).

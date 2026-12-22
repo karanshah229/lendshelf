@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { Platform, useColorScheme as useSystemColorScheme } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
-import { useThemeStore, type ThemePreference } from '@/stores/theme';
+import { useThemeStore, type ThemePreference } from '@lendshelf/core/stores/theme';
 
 /**
  * The effective color scheme plus the user's preference ('system' | 'light' | 'dark').

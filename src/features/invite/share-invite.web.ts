@@ -3,7 +3,7 @@ import { Linking } from 'react-native';
 
 import { toast } from '@/lib/toast';
 
-import { whatsAppShareUrl } from './invite-text';
+import { whatsAppShareUrl } from '@lendshelf/core/features/invite/invite-text';
 
 export async function shareInviteText(text: string): Promise<boolean> {
   try {

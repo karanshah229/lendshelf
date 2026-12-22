@@ -2,8 +2,8 @@ import * as Linking from 'expo-linking';
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 
-import { hrefFromPath } from '@/lib/notification-routes';
-import { useSessionStore } from '@/stores/session';
+import { hrefFromPath } from '@lendshelf/core/lib/notification-routes';
+import { useSessionStore } from '@lendshelf/core/stores/session';
 
 /**
  * Root layout: keeps a `lendshelf://loan/…` (or `/copy/…`, `/book/…`, `/person/…`) link that

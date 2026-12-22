@@ -9,9 +9,9 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 
-import { initials } from '@/features/shared/people';
+import { initials } from '@lendshelf/core/features/shared/people';
 
 /**
  * Section heading (Dec 2026 page structure): a readable title in sentence case, an optional

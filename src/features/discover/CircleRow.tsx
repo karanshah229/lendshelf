@@ -11,13 +11,13 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { Badge } from '@/components/ui/badge';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import type { LinkedOwner } from '@/hooks/use-links';
-import { useContactsStore } from '@/stores/contacts';
+import type { LinkedOwner } from '@lendshelf/core/hooks/use-links';
+import { useContactsStore } from '@lendshelf/core/stores/contacts';
 
-import { newOnLendShelf } from '@/features/contacts/resync';
-import { useInvite } from '@/features/invite/use-invite';
-import { useNow } from '@/features/loans/use-needs-you';
-import { joinNames, shortNames } from '@/features/shared/people';
+import { newOnLendShelf } from '@lendshelf/core/features/contacts/resync';
+import { useInvite } from '@lendshelf/core/features/invite/use-invite';
+import { useNow } from '@lendshelf/core/features/loans/use-needs-you';
+import { joinNames, shortNames } from '@lendshelf/core/features/shared/people';
 import { PersonAvatar, SectionHeader } from '@/features/shared/ui';
 
 export function CircleRow({

@@ -26,14 +26,21 @@ import {
   photoBase64,
   readableMimeType,
   type CoverReadState,
-} from '@/features/add/cover-read';
-import { formatIsbn, normaliseIsbn } from '@/features/add/isbn';
-import { findCatalogueMatches, type OlSearchResult } from '@/features/add/open-library';
-import { coverContentType, parseAuthors, UNSUPPORTED_COVER_MESSAGE } from '@/features/add/save';
-import type { AddCandidate } from '@/features/add/types';
-import { api } from '@/lib/api';
+} from '@lendshelf/core/features/add/cover-read';
+import { formatIsbn, normaliseIsbn } from '@lendshelf/core/features/add/isbn';
+import {
+  findCatalogueMatches,
+  type OlSearchResult,
+} from '@lendshelf/core/features/add/open-library';
+import {
+  coverContentType,
+  parseAuthors,
+  UNSUPPORTED_COVER_MESSAGE,
+} from '@lendshelf/core/features/add/save';
+import type { AddCandidate } from '@lendshelf/core/features/add/types';
+import { api } from '@lendshelf/core/lib/api';
 import { toast, toastError } from '@/lib/toast';
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 
 const MAX_TITLE = 300;
 const MAX_COVER_BYTES = 5 * 1024 * 1024;

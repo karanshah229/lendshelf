@@ -11,12 +11,12 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
-import { useProfile, useUid } from '@/hooks/use-auth';
-import { useOwnerItems } from '@/hooks/use-items';
-import { useDisplayName, useLinkMap, useLinks } from '@/hooks/use-links';
-import { usePublicShelves } from '@/hooks/use-shelves';
-import { formatPhone } from '@/lib/phone';
-import { addBooksMessage, greeting } from '@/lib/whatsapp';
+import { useProfile, useUid } from '@lendshelf/core/hooks/use-auth';
+import { useOwnerItems } from '@lendshelf/core/hooks/use-items';
+import { useDisplayName, useLinkMap, useLinks } from '@lendshelf/core/hooks/use-links';
+import { usePublicShelves } from '@lendshelf/core/hooks/use-shelves';
+import { formatPhone } from '@lendshelf/core/lib/phone';
+import { addBooksMessage, greeting } from '@lendshelf/core/lib/whatsapp';
 
 import { WhatsAppButton } from '@/features/loans/loan-sheets';
 import {
@@ -24,15 +24,15 @@ import {
   personFilterOptions,
   showPersonSearch,
   type PersonFilter,
-} from '@/features/person/filter';
-import { groupItemsByShelf } from '@/features/person/group-by-shelf';
+} from '@lendshelf/core/features/person/filter';
+import { groupItemsByShelf } from '@lendshelf/core/features/person/group-by-shelf';
 import { PersonReading } from '@/features/reading/PersonReading';
 import { CoverGrid } from '@/features/shared/CoverCard';
-import { useBorrowedItemIds, useRequestedItemIds } from '@/features/shared/hooks';
+import { useBorrowedItemIds, useRequestedItemIds } from '@lendshelf/core/features/shared/hooks';
 import { ListFilterBar } from '@/features/shared/list-filter-bar';
 import { PersonAvatar, SectionHeader } from '@/features/shared/ui';
-import { shortName } from '@/features/shared/people';
-import { openWhatsApp } from '@/features/shared/whatsapp-open';
+import { shortName } from '@lendshelf/core/features/shared/people';
+import { openWhatsApp } from '@lendshelf/core/features/shared/whatsapp-open';
 
 /** A contact's public collections and shared copies (SPEC §6). */
 export default function PersonScreen() {

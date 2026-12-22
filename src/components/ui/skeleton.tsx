@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 import { View } from 'react-native';
 
 function Skeleton({

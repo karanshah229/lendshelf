@@ -10,11 +10,11 @@ import {
 import type { ColorValue } from 'react-native';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { needsYouBadge } from '@/features/loans/needs-you';
-import { useNeedsYou } from '@/features/loans/use-needs-you';
-import { focusSearch, onTabChange } from '@/features/search/search-focus';
+import { needsYouBadge } from '@lendshelf/core/features/loans/needs-you';
+import { useNeedsYou } from '@lendshelf/core/features/loans/use-needs-you';
+import { focusSearch, onTabChange } from '@lendshelf/core/features/search/search-focus';
 import { TourTarget } from '@/features/tour/tour-target';
-import type { TourTargetId } from '@/features/tour/tour';
+import type { TourTargetId } from '@lendshelf/core/features/tour/tour';
 import { THEME } from '@/lib/theme';
 
 /** The tour's hole around a tab icon also takes in its label below. */

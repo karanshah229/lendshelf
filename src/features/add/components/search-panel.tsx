@@ -10,10 +10,10 @@ import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
-import { formatIsbn, looksLikeIsbn, normaliseIsbn } from '@/features/add/isbn';
-import type { OlSearchResult } from '@/features/add/open-library';
-import { useOlSearch } from '@/features/add/use-ol-search';
-import { cn } from '@/lib/utils';
+import { formatIsbn, looksLikeIsbn, normaliseIsbn } from '@lendshelf/core/features/add/isbn';
+import type { OlSearchResult } from '@lendshelf/core/features/add/open-library';
+import { useOlSearch } from '@lendshelf/core/features/add/use-ol-search';
+import { cn } from '@lendshelf/core/lib/utils';
 
 export interface SearchPanelProps {
   /** workIds I already own a copy of. */

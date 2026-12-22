@@ -1,9 +1,9 @@
 import { View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 
-import type { Availability } from '@/features/wishlist/availability';
+import type { Availability } from '@lendshelf/core/features/wishlist/availability';
 
 const DOT = {
   available: 'bg-emerald-500',

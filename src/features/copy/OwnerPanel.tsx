@@ -45,28 +45,32 @@ import {
 } from '@/components/ui/select';
 import { Text } from '@/components/ui/text';
 import { ToggleGroup, ToggleGroupIcon, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { useLoan, useMyLoans } from '@/hooks/use-loans';
-import { useMyShelves } from '@/hooks/use-shelves';
-import { backLabel } from '@/lib/dates';
+import { useLoan, useMyLoans } from '@lendshelf/core/hooks/use-loans';
+import { useMyShelves } from '@lendshelf/core/hooks/use-shelves';
+import { backLabel } from '@lendshelf/core/lib/dates';
 import { toast, toastError } from '@/lib/toast';
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 import {
   isSharedWithContacts,
   type Item,
   type Shelf,
   type Visibility,
   type WithId,
-} from '@/types/model';
+} from '@lendshelf/core/types/model';
 
-import type { OwnerCopyState } from '@/features/copy/copy-actions';
-import { VISIBILITY_COPY } from '@/features/copy/visibility-copy';
+import type { OwnerCopyState } from '@lendshelf/core/features/copy/copy-actions';
+import { VISIBILITY_COPY } from '@lendshelf/core/features/copy/visibility-copy';
 import { useLoanSheets } from '@/features/loans/loan-sheets';
-import { inPickupWindow } from '@/features/loans/needs-you';
-import { useLoanPeople } from '@/features/loans/use-loan-people';
-import { deleteItem, moveItemToShelf, updateItemVisibility } from '@/features/shared/mutations';
-import { capitalize } from '@/features/shared/people';
+import { inPickupWindow } from '@lendshelf/core/features/loans/needs-you';
+import { useLoanPeople } from '@lendshelf/core/features/loans/use-loan-people';
+import {
+  deleteItem,
+  moveItemToShelf,
+  updateItemVisibility,
+} from '@lendshelf/core/features/shared/mutations';
+import { capitalize } from '@lendshelf/core/features/shared/people';
 import { SectionHeader } from '@/features/shared/ui';
-import { declinePendingRequests } from '@/features/shelves/actions';
+import { declinePendingRequests } from '@lendshelf/core/features/shelves/actions';
 import { PendingRequestsSheet } from '@/features/shelves/components/pending-requests-sheet';
 import {
   hideSheet,
@@ -75,7 +79,7 @@ import {
   pendingRequestsEffect,
   requestsOnItems,
   type SheetCopy,
-} from '@/features/shelves/pending-requests';
+} from '@lendshelf/core/features/shelves/pending-requests';
 
 /** What a visibility change says when it applies (E9: "apply instantly with a toast"). */
 const VISIBILITY_TOAST: Record<Visibility, string> = {

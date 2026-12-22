@@ -12,17 +12,17 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { useUid } from '@/hooks/use-auth';
-import { useWatches } from '@/hooks/use-watches';
-import { api } from '@/lib/api';
-import { errorCode } from '@/lib/errors';
-import { bookKey } from '@/lib/search';
+import { useUid } from '@lendshelf/core/hooks/use-auth';
+import { useWatches } from '@lendshelf/core/hooks/use-watches';
+import { api } from '@lendshelf/core/lib/api';
+import { errorCode } from '@lendshelf/core/lib/errors';
+import { bookKey } from '@lendshelf/core/lib/search';
 import { toast, toastError } from '@/lib/toast';
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 
-import type { CatalogueResult } from '@/features/discover/catalogue';
-import { useCatalogueSearch } from '@/features/discover/use-catalogue-search';
-import { setWishlisted } from '@/features/shared/mutations';
+import type { CatalogueResult } from '@lendshelf/core/features/discover/catalogue';
+import { useCatalogueSearch } from '@lendshelf/core/features/discover/use-catalogue-search';
+import { setWishlisted } from '@lendshelf/core/features/shared/mutations';
 import { BookRowSkeletons, SectionHeader } from '@/features/shared/ui';
 
 function resolveError(e: unknown) {

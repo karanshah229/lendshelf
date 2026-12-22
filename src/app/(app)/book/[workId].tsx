@@ -10,15 +10,15 @@ import { ScreenHeader } from '@/components/screen-header';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { useMyProfile, useUid } from '@/hooks/use-auth';
-import { useVisibleReviews } from '@/hooks/use-reviews';
-import { useWatches } from '@/hooks/use-watches';
-import { useWork } from '@/hooks/use-work';
+import { useMyProfile, useUid } from '@lendshelf/core/hooks/use-auth';
+import { useVisibleReviews } from '@lendshelf/core/hooks/use-reviews';
+import { useWatches } from '@lendshelf/core/hooks/use-watches';
+import { useWork } from '@lendshelf/core/hooks/use-work';
 import { toast, toastError } from '@/lib/toast';
 
-import { circleCopiesForBook } from '@/features/book/circle-copies';
+import { circleCopiesForBook } from '@lendshelf/core/features/book/circle-copies';
 import { CircleCopiesList, NoCopiesCard } from '@/features/book/CircleCopiesList';
-import { cleanDescription } from '@/features/book/description';
+import { cleanDescription } from '@lendshelf/core/features/book/description';
 import { AskDialog, type AskTarget } from '@/features/copy/AskDialog';
 import { ReadingPanel } from '@/features/reading/ReadingPanel';
 import { ReviewList, useRefreshReviewsOnFocus } from '@/features/reviews/ReviewList';
@@ -28,8 +28,8 @@ import {
   useCircleItems,
   useNameOf,
   useRequestedItemIds,
-} from '@/features/shared/hooks';
-import { setWishlisted } from '@/features/shared/mutations';
+} from '@lendshelf/core/features/shared/hooks';
+import { setWishlisted } from '@lendshelf/core/features/shared/mutations';
 import { WishlistHeaderButton } from '@/features/wishlist/WishlistHeaderButton';
 import { BookHeaderSkeleton, BookRowSkeletons, SectionHeader } from '@/features/shared/ui';
 

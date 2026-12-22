@@ -21,26 +21,30 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { announce } from '@/lib/a11y';
-import { lentMessage, type Borrower } from '@/features/lend/borrowers';
-import { lentOutCopy } from '@/features/lend/lent-out';
+import { lentMessage, type Borrower } from '@lendshelf/core/features/lend/borrowers';
+import { lentOutCopy } from '@lendshelf/core/features/lend/lent-out';
 import { BorrowerPicker } from '@/features/lend/components/borrower-picker';
 import { DueDatePicker } from '@/features/lend/components/due-date-picker';
-import { defaultDueDate, lendDueFields, relativeDueLabel } from '@/features/lend/due-date';
-import { useInvite } from '@/features/invite/use-invite';
+import {
+  defaultDueDate,
+  lendDueFields,
+  relativeDueLabel,
+} from '@lendshelf/core/features/lend/due-date';
+import { useInvite } from '@lendshelf/core/features/invite/use-invite';
 import { useLoanSheets } from '@/features/loans/loan-sheets';
-import { lendDeclinesWarning } from '@/features/loans/requests';
-import { askForPushInContext } from '@/features/push-ask/ask';
-import { useLoanPeople } from '@/features/loans/use-loan-people';
-import { shortName } from '@/features/shared/people';
-import { requestsOnItems } from '@/features/shelves/pending-requests';
-import { useProfile, useUid } from '@/hooks/use-auth';
-import { useItem } from '@/hooks/use-items';
-import { useLoan, useMyLoans } from '@/hooks/use-loans';
-import { api } from '@/lib/api';
-import { formatShortDate } from '@/lib/dates';
+import { lendDeclinesWarning } from '@lendshelf/core/features/loans/requests';
+import { askForPushInContext } from '@lendshelf/core/features/push-ask/ask';
+import { useLoanPeople } from '@lendshelf/core/features/loans/use-loan-people';
+import { shortName } from '@lendshelf/core/features/shared/people';
+import { requestsOnItems } from '@lendshelf/core/features/shelves/pending-requests';
+import { useProfile, useUid } from '@lendshelf/core/hooks/use-auth';
+import { useItem } from '@lendshelf/core/hooks/use-items';
+import { useLoan, useMyLoans } from '@lendshelf/core/hooks/use-loans';
+import { api } from '@lendshelf/core/lib/api';
+import { formatShortDate } from '@lendshelf/core/lib/dates';
 import { toastError } from '@/lib/toast';
-import { waLink } from '@/lib/whatsapp';
-import type { Item, WithId } from '@/types/model';
+import { waLink } from '@lendshelf/core/lib/whatsapp';
+import type { Item, WithId } from '@lendshelf/core/types/model';
 
 const close = () => (router.canGoBack() ? router.back() : router.replace('/my-books'));
 

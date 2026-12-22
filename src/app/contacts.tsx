@@ -29,18 +29,18 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { useManualSync } from '@/features/contacts/use-manual-sync';
-import { newPeopleLine } from '@/features/contacts/resync';
+import { newPeopleLine } from '@lendshelf/core/features/contacts/resync';
 import { openContactsSettings } from '@/features/contacts/use-auto-resync';
 import {
   CONTACTS_OFF_COPY,
   contactsResultCopy,
   type ContactsAction,
-} from '@/features/first-run/first-run';
-import { useInvite } from '@/features/invite/use-invite';
+} from '@lendshelf/core/features/first-run/first-run';
+import { useInvite } from '@lendshelf/core/features/invite/use-invite';
 import { PersonAvatar } from '@/features/shared/ui';
-import { useUid } from '@/hooks/use-auth';
-import { useNetworkItems } from '@/hooks/use-items';
-import { useLinks } from '@/hooks/use-links';
+import { useUid } from '@lendshelf/core/hooks/use-auth';
+import { useNetworkItems } from '@lendshelf/core/hooks/use-items';
+import { useLinks } from '@lendshelf/core/hooks/use-links';
 import {
   getContactsPermission,
   HAS_ADDRESS_BOOK,
@@ -48,14 +48,14 @@ import {
   requestContactsPermission,
   type ContactsPermission,
 } from '@/lib/contacts';
-import type { SyncedLink } from '@/lib/api';
-import { tourSeenKey, useTourStore } from '@/features/tour/tour';
+import type { SyncedLink } from '@lendshelf/core/lib/api';
+import { tourSeenKey, useTourStore } from '@lendshelf/core/features/tour/tour';
 import { announce, sentences } from '@/lib/a11y';
-import { timeAgo } from '@/lib/dates';
-import { formatPhone, normalisePhone, type CountryCode } from '@/lib/phone';
+import { timeAgo } from '@lendshelf/core/lib/dates';
+import { formatPhone, normalisePhone, type CountryCode } from '@lendshelf/core/lib/phone';
 import { toast } from '@/lib/toast';
-import { isOnboarded, useContactsStore } from '@/stores/contacts';
-import { useDismissedStore } from '@/stores/dismissed';
+import { isOnboarded, useContactsStore } from '@lendshelf/core/stores/contacts';
+import { useDismissedStore } from '@lendshelf/core/stores/dismissed';
 
 const granted = (p: ContactsPermission | null) => p === 'granted' || p === 'limited';
 const AVATARS_SHOWN = 5;

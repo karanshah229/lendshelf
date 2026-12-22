@@ -8,7 +8,7 @@ import { Screen } from '@/components/screen';
 import { ScreenHeader } from '@/components/screen-header';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import type { Item, WithId } from '@/types/model';
+import type { Item, WithId } from '@lendshelf/core/types/model';
 
 import { AskDialog } from '@/features/copy/AskDialog';
 import { BookGrid, PopularRow } from '@/features/discover/BrowseHome';
@@ -24,8 +24,8 @@ import {
   popularOptions,
   type BrowseList,
   type PopularFilter,
-} from '@/features/discover/browse-list';
-import { useAskTarget, useBrowseLists } from '@/features/discover/use-browse-lists';
+} from '@lendshelf/core/features/discover/browse-list';
+import { useAskTarget, useBrowseLists } from '@lendshelf/core/features/discover/use-browse-lists';
 import { ListFilterBar } from '@/features/shared/list-filter-bar';
 import { BookRowSkeletons } from '@/features/shared/ui';
 

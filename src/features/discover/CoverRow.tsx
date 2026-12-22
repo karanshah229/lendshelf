@@ -8,9 +8,9 @@ import { ScrollView, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import type { Item, WithId } from '@/types/model';
+import type { Item, WithId } from '@lendshelf/core/types/model';
 
-import { BROWSE_PREVIEW_MAX } from '@/features/discover/browse-list';
+import { BROWSE_PREVIEW_MAX } from '@lendshelf/core/features/discover/browse-list';
 import { CoverCard } from '@/features/shared/CoverCard';
 import { SectionHeader } from '@/features/shared/ui';
 

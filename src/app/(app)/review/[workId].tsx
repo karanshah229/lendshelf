@@ -25,16 +25,20 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { Textarea } from '@/components/ui/textarea';
-import { useMyProfile, useUid } from '@/hooks/use-auth';
-import { useVisibleReviews } from '@/hooks/use-reviews';
-import { useWork } from '@/hooks/use-work';
+import { useMyProfile, useUid } from '@lendshelf/core/hooks/use-auth';
+import { useVisibleReviews } from '@lendshelf/core/hooks/use-reviews';
+import { useWork } from '@lendshelf/core/hooks/use-work';
 import { toast, toastError } from '@/lib/toast';
-import { cn } from '@/lib/utils';
-import { LIMITS, type Rating } from '@/types/model';
+import { cn } from '@lendshelf/core/lib/utils';
+import { LIMITS, type Rating } from '@lendshelf/core/types/model';
 
-import { isRating, RATING_LABELS, validateReview } from '@/features/reviews/review-logic';
+import {
+  isRating,
+  RATING_LABELS,
+  validateReview,
+} from '@lendshelf/core/features/reviews/review-logic';
 import { StarPicker } from '@/features/reviews/Stars';
-import { deleteReview, saveReview } from '@/features/shared/mutations';
+import { deleteReview, saveReview } from '@lendshelf/core/features/shared/mutations';
 
 const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 

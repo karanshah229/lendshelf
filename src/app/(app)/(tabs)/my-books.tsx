@@ -21,9 +21,9 @@ import {
   ownerStatus,
   type QuickFilter,
   type ShelfFilter,
-} from '@/features/library/filter';
-import { useMyItems } from '@/hooks/use-items';
-import { useMyShelves } from '@/hooks/use-shelves';
+} from '@lendshelf/core/features/library/filter';
+import { useMyItems } from '@lendshelf/core/hooks/use-items';
+import { useMyShelves } from '@lendshelf/core/hooks/use-shelves';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 

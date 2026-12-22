@@ -4,8 +4,8 @@ import { Pressable, View } from 'react-native';
 import { BookCover } from '@/components/book-cover';
 import { StatusBadge, statusBadgeText } from '@/components/status-badge';
 import { Text } from '@/components/ui/text';
-import { cn } from '@/lib/utils';
-import { itemStatus, type Item, type WithId } from '@/types/model';
+import { cn } from '@lendshelf/core/lib/utils';
+import { itemStatus, type Item, type WithId } from '@lendshelf/core/types/model';
 
 /** Cover-first card for a copy (carousels and grids). Opens the copy page. */
 export function CoverCard({

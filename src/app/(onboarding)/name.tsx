@@ -9,10 +9,10 @@ import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
-import { api } from '@/lib/api';
-import { errorMessage } from '@/lib/errors';
-import { signOut } from '@/lib/firebase';
-import { LIMITS } from '@/types/model';
+import { api } from '@lendshelf/core/lib/api';
+import { errorMessage } from '@lendshelf/core/lib/errors';
+import { signOut } from '@lendshelf/core/firebase';
+import { LIMITS } from '@lendshelf/core/types/model';
 
 export default function NameScreen() {
   const [name, setName] = useState('');

@@ -20,12 +20,12 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { syncErrorText } from '@/features/first-run/first-run';
-import { errorCode } from '@/lib/errors';
-import { syncContactsNow, type SyncOutcome } from '@/lib/sync-contacts';
+import { syncErrorText } from '@lendshelf/core/features/first-run/first-run';
+import { errorCode } from '@lendshelf/core/lib/errors';
+import { syncContactsNow, type SyncOutcome } from '@lendshelf/core/lib/sync-contacts';
 import { toast, toastError } from '@/lib/toast';
 
-import { afterSync, syncAnywayCopy } from './resync';
+import { afterSync, syncAnywayCopy } from '@lendshelf/core/features/contacts/resync';
 
 export type ManualSyncResult = SyncOutcome | { status: 'error'; message: string };
 

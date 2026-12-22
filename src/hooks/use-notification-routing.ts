@@ -1,8 +1,8 @@
 import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 
-import { routeForNotification } from '@/lib/notification-routes';
-import { useSessionStore } from '@/stores/session';
+import { routeForNotification } from '@lendshelf/core/lib/notification-routes';
+import { useSessionStore } from '@lendshelf/core/stores/session';
 
 /**
  * Turns a tapped push (including the one that launched the app) into the session's pending

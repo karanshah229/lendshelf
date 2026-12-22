@@ -11,8 +11,8 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
-import { pickableCopies } from '@/features/lend/pick-copy';
-import { useMyItems } from '@/hooks/use-items';
+import { pickableCopies } from '@lendshelf/core/features/lend/pick-copy';
+import { useMyItems } from '@lendshelf/core/hooks/use-items';
 
 const close = () => (router.canGoBack() ? router.back() : router.replace('/loans'));
 

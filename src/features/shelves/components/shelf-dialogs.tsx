@@ -17,9 +17,9 @@ import { Label } from '@/components/ui/label';
 import { SwitchIndicator } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { Chip } from '@/features/library/components/chip';
-import { cleanShelfName, validateShelfName } from '@/features/shelves/logic';
-import { cn } from '@/lib/utils';
-import { LIMITS, type Shelf, type WithId } from '@/types/model';
+import { cleanShelfName, validateShelfName } from '@lendshelf/core/features/shelves/logic';
+import { cn } from '@lendshelf/core/lib/utils';
+import { LIMITS, type Shelf, type WithId } from '@lendshelf/core/types/model';
 
 export interface ShelfFormValue {
   name: string;

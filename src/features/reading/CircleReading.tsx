@@ -3,10 +3,10 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { BookRow } from '@/components/book-row';
-import { useCircleReadings } from '@/hooks/use-readings';
+import { useCircleReadings } from '@lendshelf/core/hooks/use-readings';
 
-import { circleReading } from '@/features/reading/reading';
-import { joinNames, shortNames } from '@/features/shared/people';
+import { circleReading } from '@lendshelf/core/features/reading/reading';
+import { joinNames, shortNames } from '@lendshelf/core/features/shared/people';
 import { SectionHeader } from '@/features/shared/ui';
 
 const HOME_MAX_READS = 4;

@@ -4,8 +4,8 @@ import { View } from 'react-native';
 import { Badge } from '@/components/ui/badge';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import type { OwnerStatus } from '@/features/library/filter';
-import { cn } from '@/lib/utils';
+import type { OwnerStatus } from '@lendshelf/core/features/library/filter';
+import { cn } from '@lendshelf/core/lib/utils';
 
 const ICONS: Record<OwnerStatus['kind'], LucideIcon> = {
   available: CircleCheck,

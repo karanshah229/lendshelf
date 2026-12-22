@@ -19,15 +19,15 @@ import {
   setupBooksLine,
   syncErrorText,
   type SetupCopy,
-} from '@/features/first-run/first-run';
-import type { SetupCardState, SetupStep } from '@/features/home/home';
-import { useInvite } from '@/features/invite/use-invite';
+} from '@lendshelf/core/features/first-run/first-run';
+import type { SetupCardState, SetupStep } from '@lendshelf/core/features/home/home';
+import { useInvite } from '@lendshelf/core/features/invite/use-invite';
 import { EditProfileDialog } from '@/features/me/edit-profile-dialog';
-import { joinNames, shortName } from '@/features/shared/people';
-import { errorCode } from '@/lib/errors';
-import { syncContactsNow } from '@/lib/sync-contacts';
+import { joinNames, shortName } from '@lendshelf/core/features/shared/people';
+import { errorCode } from '@lendshelf/core/lib/errors';
+import { syncContactsNow } from '@lendshelf/core/lib/sync-contacts';
 import { toast } from '@/lib/toast';
-import { useDismissedStore } from '@/stores/dismissed';
+import { useDismissedStore } from '@lendshelf/core/stores/dismissed';
 
 /** Key in the dismissed store. */
 export const SETUP_DISMISS_KEY = 'setup';

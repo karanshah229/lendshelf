@@ -4,10 +4,10 @@ import { BackHandler, Platform, StyleSheet, View, useWindowDimensions } from 're
 
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { TOUR_STEPS, tourSeenKey, useTourStore } from '@/features/tour/tour';
-import { useAuth } from '@/hooks/use-auth';
+import { TOUR_STEPS, tourSeenKey, useTourStore } from '@lendshelf/core/features/tour/tour';
+import { useAuth } from '@lendshelf/core/hooks/use-auth';
 import { announce } from '@/lib/a11y';
-import { useDismissedStore } from '@/stores/dismissed';
+import { useDismissedStore } from '@lendshelf/core/stores/dismissed';
 
 interface Rect {
   x: number;

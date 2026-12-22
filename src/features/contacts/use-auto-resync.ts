@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 import { AppState, Linking } from 'react-native';
 
 import { getContactsPermission, HAS_ADDRESS_BOOK } from '@/lib/contacts';
-import { syncContactsNow } from '@/lib/sync-contacts';
-import { isOnboarded, useContactsStore } from '@/stores/contacts';
+import { syncContactsNow } from '@lendshelf/core/lib/sync-contacts';
+import { isOnboarded, useContactsStore } from '@lendshelf/core/stores/contacts';
 
-import { shouldAutoResync } from './resync';
+import { shouldAutoResync } from '@lendshelf/core/features/contacts/resync';
 
 let wentToSettings = false;
 

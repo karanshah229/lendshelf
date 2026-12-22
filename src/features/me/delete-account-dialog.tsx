@@ -17,20 +17,23 @@ import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { ExportDialog } from '@/features/export/export-dialog';
-import { leavingMessage, openWhatsApp } from '@/features/loans/messages';
-import { useLoanPeople } from '@/features/loans/use-loan-people';
-import { deleteAccountAndSignOut } from '@/features/me/account';
-import { DELETE_CONFIRMATION, isDeleteConfirmed } from '@/features/me/delete-confirmation';
+import { leavingMessage, openWhatsApp } from '@lendshelf/core/features/loans/messages';
+import { useLoanPeople } from '@lendshelf/core/features/loans/use-loan-people';
+import { deleteAccountAndSignOut } from '@lendshelf/core/features/me/account';
+import {
+  DELETE_CONFIRMATION,
+  isDeleteConfirmed,
+} from '@lendshelf/core/features/me/delete-confirmation';
 import {
   deleteCheckIntro,
   deletePrecheck,
   openRequestsLine,
   outWithFriendsLine,
-} from '@/features/me/delete-precheck';
-import { useMyLoans } from '@/hooks/use-loans';
+} from '@lendshelf/core/features/me/delete-precheck';
+import { useMyLoans } from '@lendshelf/core/hooks/use-loans';
 import { toast, toastError } from '@/lib/toast';
-import { useSessionStore } from '@/stores/session';
-import { shortName } from '@/features/shared/people';
+import { useSessionStore } from '@lendshelf/core/stores/session';
+import { shortName } from '@lendshelf/core/features/shared/people';
 
 /** Short name for UI labels; never cuts "Dr. Mehta" to "Dr." (QA B2). */
 const first = shortName;

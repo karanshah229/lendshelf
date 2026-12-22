@@ -10,7 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SwitchIndicator } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
-import { useLoanPeople } from '@/features/loans/use-loan-people';
+import { useLoanPeople } from '@lendshelf/core/features/loans/use-loan-people';
 import {
   createShelf,
   declinePendingRequests,
@@ -18,24 +18,28 @@ import {
   renameShelf,
   saveSortOrders,
   setShelfPublic,
-} from '@/features/shelves/actions';
+} from '@lendshelf/core/features/shelves/actions';
 import { PendingRequestsSheet } from '@/features/shelves/components/pending-requests-sheet';
 import { DeleteShelfDialog, ShelfFormDialog } from '@/features/shelves/components/shelf-dialogs';
-import { defaultMoveTarget, moveShelf, nextSortOrder } from '@/features/shelves/logic';
+import {
+  defaultMoveTarget,
+  moveShelf,
+  nextSortOrder,
+} from '@lendshelf/core/features/shelves/logic';
 import {
   deleteToPrivateSheet,
   makePrivateSheet,
   requestersToDecline,
   requestsOnItems,
   type SheetCopy,
-} from '@/features/shelves/pending-requests';
-import { useUid } from '@/hooks/use-auth';
-import { useMyItems } from '@/hooks/use-items';
-import { useMyLoans } from '@/hooks/use-loans';
-import { useMyShelves } from '@/hooks/use-shelves';
+} from '@lendshelf/core/features/shelves/pending-requests';
+import { useUid } from '@lendshelf/core/hooks/use-auth';
+import { useMyItems } from '@lendshelf/core/hooks/use-items';
+import { useMyLoans } from '@lendshelf/core/hooks/use-loans';
+import { useMyShelves } from '@lendshelf/core/hooks/use-shelves';
 import { toast, toastError } from '@/lib/toast';
-import { cn } from '@/lib/utils';
-import { defaultShelfId, type Shelf, type WithId } from '@/types/model';
+import { cn } from '@lendshelf/core/lib/utils';
+import { defaultShelfId, type Shelf, type WithId } from '@lendshelf/core/types/model';
 
 type DialogState =
   | { kind: 'none' }

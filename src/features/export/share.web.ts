@@ -1,5 +1,5 @@
 /** Web: download the export through a Blob URL and a temporary anchor. */
-import type { ExportFile } from '@/features/export/assemble';
+import type { ExportFile } from '@lendshelf/core/features/export/assemble';
 
 export type ShareResult = 'shared' | 'downloaded';
 

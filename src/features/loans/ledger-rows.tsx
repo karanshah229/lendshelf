@@ -8,16 +8,16 @@ import { Pressable, View } from 'react-native';
 import { BookCover } from '@/components/book-cover';
 import { Badge } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
-import { useItem } from '@/hooks/use-items';
-import { useMyLoans } from '@/hooks/use-loans';
-import { useWatches } from '@/hooks/use-watches';
-import { formatShortDate } from '@/lib/dates';
-import { cn } from '@/lib/utils';
-import type { Loan, WithId } from '@/types/model';
+import { useItem } from '@lendshelf/core/hooks/use-items';
+import { useMyLoans } from '@lendshelf/core/hooks/use-loans';
+import { useWatches } from '@lendshelf/core/hooks/use-watches';
+import { formatShortDate } from '@lendshelf/core/lib/dates';
+import { cn } from '@lendshelf/core/lib/utils';
+import type { Loan, WithId } from '@lendshelf/core/types/model';
 
-import { loanStatusLabel, recentLine } from '@/features/loans/buckets';
+import { loanStatusLabel, recentLine } from '@lendshelf/core/features/loans/buckets';
 import { openLoan } from '@/features/loans/needs-you-card';
-import { backAroundFor } from '@/features/loans/requests';
+import { backAroundFor } from '@lendshelf/core/features/loans/requests';
 
 type L = WithId<Loan>;
 

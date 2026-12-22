@@ -21,17 +21,21 @@ import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
-import { formatIsbn } from '@/features/add/isbn';
-import { LANGUAGES, languageName, normaliseLanguageInput } from '@/features/add/languages';
-import { addCopies, type CopySettings } from '@/features/add/save';
-import type { AddCandidate } from '@/features/add/types';
-import { VISIBILITY_COPY } from '@/features/copy/visibility-copy';
+import { formatIsbn } from '@lendshelf/core/features/add/isbn';
+import {
+  LANGUAGES,
+  languageName,
+  normaliseLanguageInput,
+} from '@lendshelf/core/features/add/languages';
+import { addCopies, type CopySettings } from '@lendshelf/core/features/add/save';
+import type { AddCandidate } from '@lendshelf/core/features/add/types';
+import { VISIBILITY_COPY } from '@lendshelf/core/features/copy/visibility-copy';
 import { Chip } from '@/features/library/components/chip';
-import { useUid } from '@/hooks/use-auth';
-import { useMyShelves } from '@/hooks/use-shelves';
+import { useUid } from '@lendshelf/core/hooks/use-auth';
+import { useMyShelves } from '@lendshelf/core/hooks/use-shelves';
 import { toastError } from '@/lib/toast';
-import { cn } from '@/lib/utils';
-import { defaultShelfId, type ItemFormat, type Visibility } from '@/types/model';
+import { cn } from '@lendshelf/core/lib/utils';
+import { defaultShelfId, type ItemFormat, type Visibility } from '@lendshelf/core/types/model';
 
 /**
  * Collection and visibility are remembered for the next add in this session. Format and

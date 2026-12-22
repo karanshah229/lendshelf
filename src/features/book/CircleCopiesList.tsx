@@ -12,10 +12,10 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import type { Item, WithId } from '@/types/model';
+import type { Item, WithId } from '@lendshelf/core/types/model';
 
-import type { CircleCopy } from '@/features/book/circle-copies';
-import { editionSummary } from '@/features/copy/edition';
+import type { CircleCopy } from '@lendshelf/core/features/book/circle-copies';
+import { editionSummary } from '@lendshelf/core/features/copy/edition';
 import { ListRow, PersonAvatar } from '@/features/shared/ui';
 
 export function CircleCopiesList({

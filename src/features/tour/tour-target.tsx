@@ -6,7 +6,7 @@ import {
   type Measurable,
   type TourPad,
   type TourTargetId,
-} from '@/features/tour/tour';
+} from '@lendshelf/core/features/tour/tour';
 
 /** Marks something the spotlight tour can point at. Renders a plain wrapper View. */
 export function TourTarget({

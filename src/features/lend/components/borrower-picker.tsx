@@ -8,13 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
-import { buildBorrowerOptions, type Borrower } from '@/features/lend/borrowers';
-import { useDeviceContacts } from '@/features/lend/use-device-contacts';
-import { initials } from '@/features/shared/people';
-import { useLinks } from '@/hooks/use-links';
+import { buildBorrowerOptions, type Borrower } from '@lendshelf/core/features/lend/borrowers';
+import { useDeviceContacts } from '@lendshelf/core/features/lend/use-device-contacts';
+import { initials } from '@lendshelf/core/features/shared/people';
+import { useLinks } from '@lendshelf/core/hooks/use-links';
 import { deviceRegion, HAS_ADDRESS_BOOK } from '@/lib/contacts';
-import { formatPhone, normalisePhoneLenient } from '@/lib/phone';
-import { cn } from '@/lib/utils';
+import { formatPhone, normalisePhoneLenient } from '@lendshelf/core/lib/phone';
+import { cn } from '@lendshelf/core/lib/utils';
 
 const MAX_CONTACT_ROWS = 40;
 

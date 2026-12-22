@@ -12,25 +12,35 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { useUid } from '@/hooks/use-auth';
-import { useWatches } from '@/hooks/use-watches';
-import { useWork } from '@/hooks/use-work';
+import { useUid } from '@lendshelf/core/hooks/use-auth';
+import { useWatches } from '@lendshelf/core/hooks/use-watches';
+import { useWork } from '@lendshelf/core/hooks/use-work';
 import { toast, toastError } from '@/lib/toast';
-import { itemStatus, type Watch, type WithId } from '@/types/model';
+import { itemStatus, type Watch, type WithId } from '@lendshelf/core/types/model';
 
-import { circleCopiesForBook, summarizeCircleCopies } from '@/features/book/circle-copies';
-import { useCircleItems, useNameOf, useRequestedItemIds } from '@/features/shared/hooks';
+import {
+  circleCopiesForBook,
+  summarizeCircleCopies,
+} from '@lendshelf/core/features/book/circle-copies';
+import {
+  useCircleItems,
+  useNameOf,
+  useRequestedItemIds,
+} from '@lendshelf/core/features/shared/hooks';
 import { ListFilterBar } from '@/features/shared/list-filter-bar';
-import { removeWatch, setWishlisted } from '@/features/shared/mutations';
+import { removeWatch, setWishlisted } from '@lendshelf/core/features/shared/mutations';
 import { BookRowSkeletons, SectionHeader } from '@/features/shared/ui';
-import { wishlistAvailability, type Availability } from '@/features/wishlist/availability';
+import {
+  wishlistAvailability,
+  type Availability,
+} from '@lendshelf/core/features/wishlist/availability';
 import { AvailabilityLine } from '@/features/wishlist/AvailabilityLine';
 import {
   filterWishlist,
   showWishlistSearch,
   wishlistFilterOptions,
   type WishlistFilter,
-} from '@/features/wishlist/filter';
+} from '@lendshelf/core/features/wishlist/filter';
 
 function RemoveButton({ label, onPress }: { label: string; onPress(): Promise<void> }) {
   const [busy, setBusy] = useState(false);

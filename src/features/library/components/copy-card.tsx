@@ -4,9 +4,9 @@ import { Platform, Pressable, View } from 'react-native';
 import { BookCover } from '@/components/book-cover';
 import { BookRow } from '@/components/book-row';
 import { Text } from '@/components/ui/text';
-import type { OwnerStatus } from '@/features/library/filter';
-import { cn } from '@/lib/utils';
-import type { Item, WithId } from '@/types/model';
+import type { OwnerStatus } from '@lendshelf/core/features/library/filter';
+import { cn } from '@lendshelf/core/lib/utils';
+import type { Item, WithId } from '@lendshelf/core/types/model';
 
 import { OwnerStatusBadge, OwnerStatusLine } from './owner-status-badge';
 

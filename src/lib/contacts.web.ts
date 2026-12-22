@@ -3,12 +3,12 @@
  * store via AsyncStorage) that the Contacts screen edits; see `useContactsStore`.
  * Same surface as `contacts.ts`.
  */
-import { useContactsStore } from '@/stores/contacts';
-import { DEFAULT_REGION, toCountryCode, type CountryCode } from '@/lib/phone';
+import { useContactsStore } from '@lendshelf/core/stores/contacts';
+import { DEFAULT_REGION, toCountryCode, type CountryCode } from '@lendshelf/core/lib/phone';
 
-import type { ContactsPermission, DeviceContact } from '@/platform/contacts-types';
+import type { ContactsPermission, DeviceContact } from '@lendshelf/core/platform/contacts-types';
 
-export type { ContactsPermission, DeviceContact } from '@/platform/contacts-types';
+export type { ContactsPermission, DeviceContact } from '@lendshelf/core/platform/contacts-types';
 
 export const HAS_ADDRESS_BOOK = false;
 

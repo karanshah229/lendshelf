@@ -17,10 +17,10 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 
-import { api } from '@/lib/api';
-import { toPushPermission, type PushPermission } from '@/lib/push-permission';
+import { api } from '@lendshelf/core/lib/api';
+import { toPushPermission, type PushPermission } from '@lendshelf/core/lib/push-permission';
 
-export type { PushPermission } from '@/lib/push-permission';
+export type { PushPermission } from '@lendshelf/core/lib/push-permission';
 
 export const PUSH_SUPPORTED = true;
 

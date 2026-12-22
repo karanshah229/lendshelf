@@ -12,13 +12,13 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
-import { useUid } from '@/hooks/use-auth';
-import { useLinkMap } from '@/hooks/use-links';
-import type { VisibleReviews } from '@/hooks/use-reviews';
-import { timeAgo } from '@/lib/dates';
-import type { Review, WithId } from '@/types/model';
+import { useUid } from '@lendshelf/core/hooks/use-auth';
+import { useLinkMap } from '@lendshelf/core/hooks/use-links';
+import type { VisibleReviews } from '@lendshelf/core/hooks/use-reviews';
+import { timeAgo } from '@lendshelf/core/lib/dates';
+import type { Review, WithId } from '@lendshelf/core/types/model';
 
-import { ratingDistribution } from '@/features/reviews/review-logic';
+import { ratingDistribution } from '@lendshelf/core/features/reviews/review-logic';
 import { Stars } from '@/features/reviews/Stars';
 import { PersonAvatar, SectionHeader } from '@/features/shared/ui';
 

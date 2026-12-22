@@ -12,8 +12,8 @@ import Constants from 'expo-constants';
 import { router, type Href } from 'expo-router';
 import { Linking, Platform } from 'react-native';
 
-import { setAppEnv, type WebFirebaseConfig } from '@/lib/firebase/config';
-import { setPlatform } from '@/platform';
+import { setAppEnv, type WebFirebaseConfig } from '@lendshelf/core/firebase/config';
+import { setPlatform } from '@lendshelf/core/platform';
 
 function lazy<T>(load: () => T): () => T {
   let loaded: T | undefined;

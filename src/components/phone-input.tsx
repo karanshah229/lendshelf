@@ -12,7 +12,7 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@/components/ui/select';
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 
 /** Countries offered in the picker (India first). Any number typed with "+" also works. */
 export const COUNTRIES: { code: CountryCode; name: string; flag: string }[] = [

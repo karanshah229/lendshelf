@@ -1,8 +1,8 @@
 import { Badge } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
-import { isOverdue } from '@/lib/dates';
-import { statusBadgeText } from '@/lib/status-text';
-import type { ItemStatus } from '@/types/model';
+import { isOverdue } from '@lendshelf/core/lib/dates';
+import { statusBadgeText } from '@lendshelf/core/lib/status-text';
+import type { ItemStatus } from '@lendshelf/core/types/model';
 
 export { statusBadgeText };
 

@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 import * as SwitchPrimitives from '@rn-primitives/switch';
 import { Platform, View } from 'react-native';
 

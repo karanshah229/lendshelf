@@ -1,7 +1,7 @@
 /** Push notifications aren't used on web (dev/demo build). Same surface as `push.ts`. */
-import type { PushPermission } from '@/lib/push-permission';
+import type { PushPermission } from '@lendshelf/core/lib/push-permission';
 
-export type { PushPermission } from '@/lib/push-permission';
+export type { PushPermission } from '@lendshelf/core/lib/push-permission';
 
 export const PUSH_SUPPORTED = false;
 

@@ -13,8 +13,8 @@ import {
   registerForPush,
   type PushPermission,
 } from '@/lib/push';
-import { pushRowAction } from '@/lib/push-permission';
-import { useSessionStore } from '@/stores/session';
+import { pushRowAction } from '@lendshelf/core/lib/push-permission';
+import { useSessionStore } from '@lendshelf/core/stores/session';
 
 const DETAIL: Record<PushPermission, string> = {
   granted: 'Requests, returns and due-date reminders',

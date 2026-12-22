@@ -13,8 +13,8 @@ import {
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 
-import { acceptPushAsk } from './ask';
-import { usePushAskStore } from './store';
+import { acceptPushAsk } from '@lendshelf/core/features/push-ask/ask';
+import { usePushAskStore } from '@lendshelf/core/features/push-ask/store';
 
 /**
  * The in-context notification pre-prompt (C11): one line on why, then the system dialog on

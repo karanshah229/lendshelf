@@ -34,7 +34,7 @@ import { Icon } from '@/components/ui/icon';
 import { SwitchIndicator } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { DueDateDialog } from '@/features/loans/due-date-dialog';
-import { dueDateFields, NO_DUE_DATE_HINT } from '@/features/loans/due-dates';
+import { dueDateFields, NO_DUE_DATE_HINT } from '@lendshelf/core/features/loans/due-dates';
 import {
   acceptedMessage,
   declinedMessage,
@@ -43,36 +43,42 @@ import {
   openWhatsApp,
   requestReplyMessage,
   wentElsewhereMessage,
-} from '@/features/loans/messages';
+} from '@lendshelf/core/features/loans/messages';
 import {
   acceptAlreadyDone,
   acceptDeclinesWarning,
   DECLINE_REASONS,
   otherRequestsForCopy,
-} from '@/features/loans/requests';
+} from '@lendshelf/core/features/loans/requests';
 import {
   STALE_CODES,
   staleOutcome,
   type StaleAction,
   type StaleOutcome,
-} from '@/features/loans/stale';
-import { useLoanPeople } from '@/features/loans/use-loan-people';
-import { askForPushInContext } from '@/features/push-ask/ask';
-import { updateItemVisibility } from '@/features/shared/mutations';
-import { useMyProfile } from '@/hooks/use-auth';
-import { useMyLoans } from '@/hooks/use-loans';
-import { api } from '@/lib/api';
-import { formatShortDate } from '@/lib/dates';
-import { errorCode } from '@/lib/errors';
-import { db, doc, getDoc } from '@/lib/firebase';
+} from '@lendshelf/core/features/loans/stale';
+import { useLoanPeople } from '@lendshelf/core/features/loans/use-loan-people';
+import { askForPushInContext } from '@lendshelf/core/features/push-ask/ask';
+import { updateItemVisibility } from '@lendshelf/core/features/shared/mutations';
+import { useMyProfile } from '@lendshelf/core/hooks/use-auth';
+import { useMyLoans } from '@lendshelf/core/hooks/use-loans';
+import { api } from '@lendshelf/core/lib/api';
+import { formatShortDate } from '@lendshelf/core/lib/dates';
+import { errorCode } from '@lendshelf/core/lib/errors';
+import { db, doc, getDoc } from '@lendshelf/core/firebase';
 import { announce, sentences } from '@/lib/a11y';
 import { toast, toastError } from '@/lib/toast';
-import { cn } from '@/lib/utils';
-import { useDismissedStore } from '@/stores/dismissed';
+import { cn } from '@lendshelf/core/lib/utils';
+import { useDismissedStore } from '@lendshelf/core/stores/dismissed';
 import { Input } from '@/components/ui/input';
-import { COLLECTIONS, LIMITS, type DeclineReason, type Loan, type WithId } from '@/types/model';
-import { joinNames, shortName } from '@/features/shared/people';
-import { useSessionStore } from '@/stores/session';
+import {
+  COLLECTIONS,
+  LIMITS,
+  type DeclineReason,
+  type Loan,
+  type WithId,
+} from '@lendshelf/core/types/model';
+import { joinNames, shortName } from '@lendshelf/core/features/shared/people';
+import { useSessionStore } from '@lendshelf/core/stores/session';
 
 type L = WithId<Loan>;
 

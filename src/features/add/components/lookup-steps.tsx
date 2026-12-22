@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/dialog';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { formatIsbn } from '@/features/add/isbn';
+import { formatIsbn } from '@lendshelf/core/features/add/isbn';
 import {
   currentStep,
   siteName,
@@ -34,9 +34,9 @@ import {
   STEP_COPY,
   type LookupProgress,
   type LookupStep,
-} from '@/features/add/lookup';
-import type { WebSuggestion } from '@/lib/api';
-import { cn } from '@/lib/utils';
+} from '@lendshelf/core/features/add/lookup';
+import type { WebSuggestion } from '@lendshelf/core/lib/api';
+import { cn } from '@lendshelf/core/lib/utils';
 
 /** Seconds since `since`, ticking once a second while `active`. */
 function useSecondsSince(since: number, active: boolean): number {

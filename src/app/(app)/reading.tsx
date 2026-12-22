@@ -11,19 +11,19 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { SwitchIndicator } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
-import { useMyProfile, useUid } from '@/hooks/use-auth';
-import { useMyReadings } from '@/hooks/use-readings';
+import { useMyProfile, useUid } from '@lendshelf/core/hooks/use-auth';
+import { useMyReadings } from '@lendshelf/core/hooks/use-readings';
 import { toastError } from '@/lib/toast';
-import { MAX_READING, type Reading, type WithId } from '@/types/model';
+import { MAX_READING, type Reading, type WithId } from '@lendshelf/core/types/model';
 
-import { goFindABook } from '@/features/search/search-focus';
-import { setShareReading } from '@/features/reading/mutations';
+import { goFindABook } from '@lendshelf/core/features/search/search-focus';
+import { setShareReading } from '@lendshelf/core/features/reading/mutations';
 import {
   finishedLabel,
   readingSinceLabel,
   sharesReading,
   splitReadings,
-} from '@/features/reading/reading';
+} from '@lendshelf/core/features/reading/reading';
 import { BookRowSkeletons, SectionHeader } from '@/features/shared/ui';
 
 function ReadingList({

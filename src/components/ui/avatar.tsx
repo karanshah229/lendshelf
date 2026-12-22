@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@lendshelf/core/lib/utils';
 import * as AvatarPrimitive from '@rn-primitives/avatar';
 
 function Avatar({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Root>) {

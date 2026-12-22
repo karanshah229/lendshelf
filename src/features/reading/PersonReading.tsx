@@ -8,9 +8,13 @@ import { View } from 'react-native';
 import { BookRow } from '@/components/book-row';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { useReadingsOf } from '@/hooks/use-readings';
+import { useReadingsOf } from '@lendshelf/core/hooks/use-readings';
 
-import { finishedLabel, readingSinceLabel, splitReadings } from '@/features/reading/reading';
+import {
+  finishedLabel,
+  readingSinceLabel,
+  splitReadings,
+} from '@lendshelf/core/features/reading/reading';
 import { SectionHeader } from '@/features/shared/ui';
 
 const READ_PREVIEW = 3;

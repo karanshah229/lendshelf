@@ -19,9 +19,13 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
-import { formatIsbn, normaliseIsbn } from '@/features/add/isbn';
-import { summariseScanQueue, type ScanEntry, type ScanQueueState } from '@/features/add/scan-queue';
-import { cn } from '@/lib/utils';
+import { formatIsbn, normaliseIsbn } from '@lendshelf/core/features/add/isbn';
+import {
+  summariseScanQueue,
+  type ScanEntry,
+  type ScanQueueState,
+} from '@lendshelf/core/features/add/scan-queue';
+import { cn } from '@lendshelf/core/lib/utils';
 
 import { BarcodeCamera, CAMERA_SCANNING, type ScanOutcome } from './barcode-camera';
 import { LookupMeter, useLookupLine, WebSources } from './lookup-steps';

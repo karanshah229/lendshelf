@@ -5,8 +5,8 @@ import { Platform, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { libraryWelcomeLine } from '@/features/first-run/first-run';
-import { useLinks } from '@/hooks/use-links';
+import { libraryWelcomeLine } from '@lendshelf/core/features/first-run/first-run';
+import { useLinks } from '@lendshelf/core/hooks/use-links';
 
 /** Scanning needs a camera; the web build leads with search (E2a). */
 const CAN_SCAN = Platform.OS !== 'web';

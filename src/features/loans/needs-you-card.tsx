@@ -35,7 +35,7 @@ import {
 } from '@/components/ui/dialog';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { expiryLabel } from '@/features/loans/buckets';
+import { expiryLabel } from '@lendshelf/core/features/loans/buckets';
 import { useLoanSheets, type LoanSheets } from '@/features/loans/loan-sheets';
 import {
   moreTimeMessage,
@@ -45,15 +45,15 @@ import {
   pickupBorrowerMessage,
   requestFollowUpMessage,
   requestReplyMessage,
-} from '@/features/loans/messages';
-import { cardLoans, type NeedsYouCard as Card } from '@/features/loans/needs-you';
-import { useLoanPeople, type LoanPeople } from '@/features/loans/use-loan-people';
-import { joinNames, shortName } from '@/features/shared/people';
+} from '@lendshelf/core/features/loans/messages';
+import { cardLoans, type NeedsYouCard as Card } from '@lendshelf/core/features/loans/needs-you';
+import { useLoanPeople, type LoanPeople } from '@lendshelf/core/features/loans/use-loan-people';
+import { joinNames, shortName } from '@lendshelf/core/features/shared/people';
 import { cardLabel, clipText } from '@/lib/a11y';
-import { dueLabel, timeAgo } from '@/lib/dates';
-import { cn } from '@/lib/utils';
-import { useDismissedStore } from '@/stores/dismissed';
-import type { Loan, WithId } from '@/types/model';
+import { dueLabel, timeAgo } from '@lendshelf/core/lib/dates';
+import { cn } from '@lendshelf/core/lib/utils';
+import { useDismissedStore } from '@lendshelf/core/stores/dismissed';
+import type { Loan, WithId } from '@lendshelf/core/types/model';
 
 type L = WithId<Loan>;
 

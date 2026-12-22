@@ -13,22 +13,26 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
-import { useUid } from '@/hooks/use-auth';
-import { useItem, useMyItems } from '@/hooks/use-items';
-import { useLinkMap } from '@/hooks/use-links';
-import { useMyLoans } from '@/hooks/use-loans';
-import { useVisibleReviews } from '@/hooks/use-reviews';
-import { useWatches } from '@/hooks/use-watches';
-import type { Item, WithId } from '@/types/model';
+import { useUid } from '@lendshelf/core/hooks/use-auth';
+import { useItem, useMyItems } from '@lendshelf/core/hooks/use-items';
+import { useLinkMap } from '@lendshelf/core/hooks/use-links';
+import { useMyLoans } from '@lendshelf/core/hooks/use-loans';
+import { useVisibleReviews } from '@lendshelf/core/hooks/use-reviews';
+import { useWatches } from '@lendshelf/core/hooks/use-watches';
+import type { Item, WithId } from '@lendshelf/core/types/model';
 
-import { deriveCopyState, openBorrowLoanFor } from '@/features/copy/copy-actions';
-import { editionRows, editionSummary, type EditionRow } from '@/features/copy/edition';
+import { deriveCopyState, openBorrowLoanFor } from '@lendshelf/core/features/copy/copy-actions';
+import {
+  editionRows,
+  editionSummary,
+  type EditionRow,
+} from '@lendshelf/core/features/copy/edition';
 import { EditEditionDialog } from '@/features/copy/EditEditionDialog';
 import { DeleteCopySection, OwnerPanel } from '@/features/copy/OwnerPanel';
 import { BorrowedLoanFallback, ViewerPanel } from '@/features/copy/ViewerPanel';
 import { ReviewList, useRefreshReviewsOnFocus } from '@/features/reviews/ReviewList';
 import { Stars } from '@/features/reviews/Stars';
-import { useNameOf } from '@/features/shared/hooks';
+import { useNameOf } from '@lendshelf/core/features/shared/hooks';
 import { WishlistHeaderButton } from '@/features/wishlist/WishlistHeaderButton';
 import { BookHeaderSkeleton, DetailRow, SectionHeader } from '@/features/shared/ui';
 

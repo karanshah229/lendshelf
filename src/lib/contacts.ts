@@ -9,11 +9,11 @@ import { Contact, ContactField, getPermissionsAsync, requestPermissionsAsync } f
 import { getLocales } from 'expo-localization';
 import { Platform } from 'react-native';
 
-import { normalisePhoneLenient, toCountryCode, type CountryCode } from '@/lib/phone';
+import { normalisePhoneLenient, toCountryCode, type CountryCode } from '@lendshelf/core/lib/phone';
 
-import type { ContactsPermission, DeviceContact } from '@/platform/contacts-types';
+import type { ContactsPermission, DeviceContact } from '@lendshelf/core/platform/contacts-types';
 
-export type { ContactsPermission, DeviceContact } from '@/platform/contacts-types';
+export type { ContactsPermission, DeviceContact } from '@lendshelf/core/platform/contacts-types';
 
 /** True where an address book exists (native). False on web, which uses a manual list. */
 export const HAS_ADDRESS_BOOK = true;

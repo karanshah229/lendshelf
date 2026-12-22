@@ -16,7 +16,7 @@ import { Platform, Pressable } from 'react-native';
 import { toast as sonner } from 'sonner-native';
 
 import { announce, sentences } from '@/lib/a11y';
-import { errorMessage, isNetworkError } from '@/lib/errors';
+import { errorMessage, isNetworkError } from '@lendshelf/core/lib/errors';
 
 function say(title: unknown, options?: { description?: unknown }) {
   if (Platform.OS !== 'ios' || typeof title !== 'string') return;

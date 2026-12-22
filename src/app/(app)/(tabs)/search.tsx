@@ -5,7 +5,7 @@ import { ScreenHeader } from '@/components/screen-header';
 
 import { BrowseHome } from '@/features/discover/BrowseHome';
 import { BookSearch } from '@/features/search/BookSearch';
-import { useBrowseReset, useSearchFocus } from '@/features/search/search-focus';
+import { useBrowseReset, useSearchFocus } from '@lendshelf/core/features/search/search-focus';
 
 /**
  * Browse tab (route /search, so older links and "Find a book" still land here): the

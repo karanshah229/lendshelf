@@ -10,21 +10,24 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
-import { openRowLine, requestRowLine } from '@/features/loans/buckets';
-import { loansEmptyCopy, type LoansEmptyAction } from '@/features/first-run/first-run';
-import { goFindABook } from '@/features/search/search-focus';
-import { useInvite } from '@/features/invite/use-invite';
-import { HISTORY_PREVIEW } from '@/features/loans/history';
+import { openRowLine, requestRowLine } from '@lendshelf/core/features/loans/buckets';
+import {
+  loansEmptyCopy,
+  type LoansEmptyAction,
+} from '@lendshelf/core/features/first-run/first-run';
+import { goFindABook } from '@lendshelf/core/features/search/search-focus';
+import { useInvite } from '@lendshelf/core/features/invite/use-invite';
+import { HISTORY_PREVIEW } from '@lendshelf/core/features/loans/history';
 import { LedgerRow, RecentRow } from '@/features/loans/ledger-rows';
 import { useLoanSheets } from '@/features/loans/loan-sheets';
-import { notBackYetReplyMessage, openWhatsApp } from '@/features/loans/messages';
+import { notBackYetReplyMessage, openWhatsApp } from '@lendshelf/core/features/loans/messages';
 import { NeedsYouList } from '@/features/loans/needs-you-card';
-import { useLoanPeople } from '@/features/loans/use-loan-people';
-import { useNeedsYou } from '@/features/loans/use-needs-you';
-import { shortName } from '@/features/shared/people';
+import { useLoanPeople } from '@lendshelf/core/features/loans/use-loan-people';
+import { useNeedsYou } from '@lendshelf/core/features/loans/use-needs-you';
+import { shortName } from '@lendshelf/core/features/shared/people';
 import { SectionHeader } from '@/features/shared/ui';
-import { useMyItems } from '@/hooks/use-items';
-import { useLinks } from '@/hooks/use-links';
+import { useMyItems } from '@lendshelf/core/hooks/use-items';
+import { useLinks } from '@lendshelf/core/hooks/use-links';
 
 /**
  * Loans: a summary sorted by who has to act (UX §D4). Needs you · Out with friends · With you ·

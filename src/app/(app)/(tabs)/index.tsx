@@ -8,27 +8,27 @@ import { ScreenHeader } from '@/components/screen-header';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { useMyProfile, useUid } from '@/hooks/use-auth';
-import { useMyItems } from '@/hooks/use-items';
-import { useLinks } from '@/hooks/use-links';
+import { useMyProfile, useUid } from '@lendshelf/core/hooks/use-auth';
+import { useMyItems } from '@lendshelf/core/hooks/use-items';
+import { useLinks } from '@lendshelf/core/hooks/use-links';
 import { HAS_ADDRESS_BOOK } from '@/lib/contacts';
-import { useContactsStore } from '@/stores/contacts';
-import { useDismissedStore } from '@/stores/dismissed';
+import { useContactsStore } from '@lendshelf/core/stores/contacts';
+import { useDismissedStore } from '@lendshelf/core/stores/dismissed';
 
 import { openContactsSettings } from '@/features/contacts/use-auto-resync';
-import { firstRunCase, setupCopy } from '@/features/first-run/first-run';
-import { setupCardState } from '@/features/home/home';
-import { useInvite } from '@/features/invite/use-invite';
+import { firstRunCase, setupCopy } from '@lendshelf/core/features/first-run/first-run';
+import { setupCardState } from '@lendshelf/core/features/home/home';
+import { useInvite } from '@lendshelf/core/features/invite/use-invite';
 import { HomeFeed } from '@/features/home/HomeFeed';
 import { HomeNeedsYou } from '@/features/home/needs-you';
 import { SETUP_DISMISS_KEY, SetupCard } from '@/features/home/setup-card';
-import { useNeedsYou } from '@/features/loans/use-needs-you';
+import { useNeedsYou } from '@lendshelf/core/features/loans/use-needs-you';
 import {
   useBorrowedItemIds,
   useCircleItems,
   useNameOf,
   useRequestedItemIds,
-} from '@/features/shared/hooks';
+} from '@lendshelf/core/features/shared/hooks';
 import { BookRowSkeletons } from '@/features/shared/ui';
 
 /**

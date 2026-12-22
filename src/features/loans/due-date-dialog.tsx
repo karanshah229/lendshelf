@@ -27,11 +27,11 @@ import {
   relativeDueHint,
   sameDay,
   shiftDueDate,
-} from '@/features/loans/due-dates';
+} from '@lendshelf/core/features/loans/due-dates';
 import { announce } from '@/lib/a11y';
-import { addDays, formatLongDate, startOfDay } from '@/lib/dates';
-import { cn } from '@/lib/utils';
-import type { TimestampLike } from '@/types/model';
+import { addDays, formatLongDate, startOfDay } from '@lendshelf/core/lib/dates';
+import { cn } from '@lendshelf/core/lib/utils';
+import type { TimestampLike } from '@lendshelf/core/types/model';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 

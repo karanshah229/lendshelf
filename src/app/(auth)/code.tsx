@@ -8,11 +8,11 @@ import { AuthShell } from '@/components/auth-shell';
 import { OtpInput } from '@/components/otp-input';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { errorMessage } from '@/lib/errors';
-import { startPhoneSignIn } from '@/lib/firebase';
-import { formatPhone } from '@/lib/phone';
+import { errorMessage } from '@lendshelf/core/lib/errors';
+import { startPhoneSignIn } from '@lendshelf/core/firebase';
+import { formatPhone } from '@lendshelf/core/lib/phone';
 import { toast } from '@/lib/toast';
-import { usePhoneAuthStore } from '@/stores/phone-auth';
+import { usePhoneAuthStore } from '@lendshelf/core/stores/phone-auth';
 
 const CODE_LENGTH = 6;
 const RESEND_AFTER_S = 30;

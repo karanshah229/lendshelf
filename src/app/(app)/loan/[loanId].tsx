@@ -25,7 +25,7 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
-import { canOpenCopy } from '@/features/loans/buckets';
+import { canOpenCopy } from '@lendshelf/core/features/loans/buckets';
 import { useLoanSheets, WhatsAppButton } from '@/features/loans/loan-sheets';
 import {
   actionLabel,
@@ -35,7 +35,7 @@ import {
   type BannerTone,
   type LoanAction,
   type LoanView,
-} from '@/features/loans/loan-view';
+} from '@lendshelf/core/features/loans/loan-view';
 import {
   loanChatMessage,
   moreTimeMessage,
@@ -47,27 +47,33 @@ import {
   pickupOwnerMessage,
   requestFollowUpMessage,
   requestReplyMessage,
-} from '@/features/loans/messages';
-import { backAroundFor } from '@/features/loans/requests';
-import { useLoanPeople } from '@/features/loans/use-loan-people';
-import { useNow } from '@/features/loans/use-needs-you';
+} from '@lendshelf/core/features/loans/messages';
+import { backAroundFor } from '@lendshelf/core/features/loans/requests';
+import { useLoanPeople } from '@lendshelf/core/features/loans/use-loan-people';
+import { useNow } from '@lendshelf/core/features/loans/use-needs-you';
 import { StarPicker } from '@/features/reviews/Stars';
-import { setWatchingBack, setWishlisted } from '@/features/shared/mutations';
+import { setWatchingBack, setWishlisted } from '@lendshelf/core/features/shared/mutations';
 import { PersonAvatar, SectionHeader } from '@/features/shared/ui';
-import { useMyProfile } from '@/hooks/use-auth';
-import { useItem } from '@/hooks/use-items';
-import { useLinkMap } from '@/hooks/use-links';
-import { useDocData } from '@/hooks/use-firestore';
-import { useLoan, useMyLoans } from '@/hooks/use-loans';
-import { useWatches } from '@/hooks/use-watches';
+import { useMyProfile } from '@lendshelf/core/hooks/use-auth';
+import { useItem } from '@lendshelf/core/hooks/use-items';
+import { useLinkMap } from '@lendshelf/core/hooks/use-links';
+import { useDocData } from '@lendshelf/core/hooks/use-firestore';
+import { useLoan, useMyLoans } from '@lendshelf/core/hooks/use-loans';
+import { useWatches } from '@lendshelf/core/hooks/use-watches';
 import { announce, sentences } from '@/lib/a11y';
-import { dueLabel, formatLongDate, formatShortDate, isOverdue } from '@/lib/dates';
-import { NO_DUE_DATE_HINT, relativeDueHint } from '@/features/loans/due-dates';
+import { dueLabel, formatLongDate, formatShortDate, isOverdue } from '@lendshelf/core/lib/dates';
+import { NO_DUE_DATE_HINT, relativeDueHint } from '@lendshelf/core/features/loans/due-dates';
 import { toast, toastError } from '@/lib/toast';
-import { cn } from '@/lib/utils';
-import { useSessionStore } from '@/stores/session';
-import { COLLECTIONS, reviewId, type Loan, type Review, type WithId } from '@/types/model';
-import { shortName } from '@/features/shared/people';
+import { cn } from '@lendshelf/core/lib/utils';
+import { useSessionStore } from '@lendshelf/core/stores/session';
+import {
+  COLLECTIONS,
+  reviewId,
+  type Loan,
+  type Review,
+  type WithId,
+} from '@lendshelf/core/types/model';
+import { shortName } from '@lendshelf/core/features/shared/people';
 
 type L = WithId<Loan>;
 

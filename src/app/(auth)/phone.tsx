@@ -9,10 +9,10 @@ import { PhoneInput } from '@/components/phone-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
-import { errorMessage } from '@/lib/errors';
-import { startPhoneSignIn } from '@/lib/firebase';
-import { normalisePhone, type CountryCode } from '@/lib/phone';
-import { usePhoneAuthStore } from '@/stores/phone-auth';
+import { errorMessage } from '@lendshelf/core/lib/errors';
+import { startPhoneSignIn } from '@lendshelf/core/firebase';
+import { normalisePhone, type CountryCode } from '@lendshelf/core/lib/phone';
+import { usePhoneAuthStore } from '@lendshelf/core/stores/phone-auth';
 
 /** After this long without an answer, the button says what the wait is. */
 const SLOW_AFTER_MS = 4000;

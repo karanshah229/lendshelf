@@ -15,9 +15,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
 import { Textarea } from '@/components/ui/textarea';
-import { api } from '@/lib/api';
+import { api } from '@lendshelf/core/lib/api';
 import { toast, toastError } from '@/lib/toast';
-import { LIMITS } from '@/types/model';
+import { LIMITS } from '@lendshelf/core/types/model';
 
 export interface EditProfileDialogProps {
   open: boolean;

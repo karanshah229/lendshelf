@@ -17,16 +17,19 @@ import { View } from 'react-native';
 import { BookRow } from '@/components/book-row';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { useWatches } from '@/hooks/use-watches';
-import type { Item, WithId } from '@/types/model';
+import { useWatches } from '@lendshelf/core/hooks/use-watches';
+import type { Item, WithId } from '@lendshelf/core/types/model';
 
 import { AskDialog, type AskTarget } from '@/features/copy/AskDialog';
 import { CoverRow, HOME_ROW_MAX } from '@/features/discover/CoverRow';
-import { openBrowseList } from '@/features/discover/open-browse-list';
-import { availableToBorrow, newThisWeek } from '@/features/discover/highlights';
+import { openBrowseList } from '@lendshelf/core/features/discover/open-browse-list';
+import { availableToBorrow, newThisWeek } from '@lendshelf/core/features/discover/highlights';
 import { CircleReading } from '@/features/reading/CircleReading';
 import { SectionHeader } from '@/features/shared/ui';
-import { wishlistAvailability, wishlistAvailableNow } from '@/features/wishlist/availability';
+import {
+  wishlistAvailability,
+  wishlistAvailableNow,
+} from '@lendshelf/core/features/wishlist/availability';
 import { AvailabilityLine } from '@/features/wishlist/AvailabilityLine';
 
 /** Home shows this many wishlist matches; the rest are on the Wishlist screen. */

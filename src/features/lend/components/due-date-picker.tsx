@@ -13,10 +13,10 @@ import {
   minDueDate,
   presetDate,
   relativeDueLabel,
-} from '@/features/lend/due-date';
+} from '@lendshelf/core/features/lend/due-date';
 import { Chip } from '@/features/library/components/chip';
-import { NO_DUE_DATE_HINT } from '@/features/loans/due-dates';
-import { formatLongDate } from '@/lib/dates';
+import { NO_DUE_DATE_HINT } from '@lendshelf/core/features/loans/due-dates';
+import { formatLongDate } from '@lendshelf/core/lib/dates';
 
 import { Calendar } from './calendar';
 
