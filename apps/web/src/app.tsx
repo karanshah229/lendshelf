@@ -17,8 +17,28 @@ import { setNavigator } from '@/lib/navigation';
 import { useApplyTheme } from '@/lib/theme';
 
 type PageModule = { default: React.ComponentType };
+
+const RELOADED = 'lendshelf.chunkReload';
+
+/**
+ * A lazily loaded page. After a deploy, a tab opened earlier asks for page files that no longer
+ * exist; reload once to get the new version instead of showing an error.
+ */
 const page = (load: () => Promise<PageModule>): Pick<RouteObject, 'lazy'> => ({
-  lazy: async () => ({ Component: (await load()).default }),
+  lazy: async () => {
+    try {
+      const Component = (await load()).default;
+      sessionStorage.removeItem(RELOADED);
+      return { Component };
+    } catch (e) {
+      if (!sessionStorage.getItem(RELOADED)) {
+        sessionStorage.setItem(RELOADED, '1');
+        window.location.reload();
+        return { Component: PageLoading };
+      }
+      throw e;
+    }
+  },
 });
 
 function Root() {

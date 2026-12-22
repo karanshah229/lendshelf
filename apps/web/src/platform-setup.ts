@@ -6,7 +6,7 @@
  * loaded on first use, because a store reads its storage the moment it is created.
  */
 import { setAppEnv } from '@lendshelf/core/firebase/config';
-import { DEFAULT_REGION, toCountryCode } from '@lendshelf/core/lib/phone';
+import { DEFAULT_REGION } from '@lendshelf/core/lib/phone';
 import { setPlatform } from '@lendshelf/core/platform';
 import { toast } from 'sonner';
 
@@ -14,9 +14,12 @@ import { navigateTo } from '@/lib/navigation';
 
 setAppEnv(__APP_ENV__);
 
+/**
+ * India, like the sign-in page. Browsers in India usually say "en-US", which would turn typed
+ * 10-digit numbers into US ones; people elsewhere pick their country in the number field.
+ */
 function browserRegion() {
-  const match = /-([A-Za-z]{2})$/.exec(navigator.language ?? '');
-  return match ? toCountryCode(match[1]) : DEFAULT_REGION;
+  return DEFAULT_REGION;
 }
 
 async function openUrl(url: string): Promise<void> {
