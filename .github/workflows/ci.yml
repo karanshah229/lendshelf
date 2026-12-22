@@ -67,6 +67,13 @@ jobs:
       - run: npm run build
       - run: npm run test:rules
       - run: npm run test:integration
+        env:
+          # The emulated functions must reach the emulators, not Google Cloud; on the runner
+          # they don't always get these from the Functions emulator.
+          FIRESTORE_EMULATOR_HOST: 127.0.0.1:18080
+          FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1:19099
+          FIREBASE_STORAGE_EMULATOR_HOST: 127.0.0.1:19199
+          GCLOUD_PROJECT: demo-lendshelf
       - uses: actions/upload-artifact@v4
         with:
           name: functions-coverage
