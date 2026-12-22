@@ -15,9 +15,6 @@ import {
   otherRequestsForCopy,
 } from '@/features/loans/requests';
 
-jest.mock('react-native', () => ({ Linking: { openURL: jest.fn() } }));
-jest.mock('@/lib/toast', () => ({ toast: { error: jest.fn() } }));
-
 describe('decline reasons (E5 owner sheet, E4 borrower wording)', () => {
   it('offers the three reasons in order', () => {
     expect(DECLINE_REASONS.map((r) => r.label)).toEqual([

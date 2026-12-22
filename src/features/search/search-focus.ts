@@ -1,5 +1,6 @@
-import { router } from 'expo-router';
 import { create } from 'zustand';
+
+import { platform } from '@/platform';
 
 /**
  * "Find a book" (Loans' and Reading's empty states, E2a ii), and tapping the Browse tab while
@@ -15,7 +16,7 @@ export function focusSearch(): void {
 
 export function goFindABook(): void {
   focusSearch();
-  router.navigate('/search');
+  platform().navigate('/search', 'navigate');
 }
 
 /**

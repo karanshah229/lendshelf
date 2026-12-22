@@ -10,15 +10,11 @@ import {
   type ContactsState,
 } from '@/stores/contacts';
 
+import { setPlatform } from '@/platform';
+import { fakePlatform, memoryStorage } from '@/platform/testing';
+
 const mockData = new Map<string, string>();
-jest.mock('@react-native-async-storage/async-storage', () => ({
-  __esModule: true,
-  default: {
-    getItem: async (k: string) => mockData.get(k) ?? null,
-    setItem: async (k: string, v: string) => void mockData.set(k, v),
-    removeItem: async (k: string) => void mockData.delete(k),
-  },
-}));
+setPlatform({ ...fakePlatform(), storage: memoryStorage(mockData) });
 
 const KEY = 'lendshelf.contacts';
 type Store = typeof currentStore;

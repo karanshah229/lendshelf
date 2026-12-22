@@ -5,7 +5,7 @@
  */
 import { filterByQuery } from '@/lib/search';
 
-import type { FilterOption } from '@/features/shared/list-filter-bar';
+import type { FilterOption } from '@/features/shared/filter-option';
 import type { AvailabilityTone } from '@/features/wishlist/availability';
 
 export type WishlistFilter = 'all' | 'available' | 'waiting';

@@ -6,7 +6,6 @@ export {
   useSessionStatus,
   useUid,
 } from './use-auth';
-export { useApplyTheme, useColorScheme } from './use-color-scheme';
 export { useDocData, useMergedQueries, useQueryData } from './use-firestore';
 export type { DocResult, FirestoreQuery, ListResult } from './use-firestore';
 export { useItem, useMyItems, useNetworkItems, useOwnerItems } from './use-items';

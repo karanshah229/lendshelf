@@ -4,7 +4,7 @@
  * loan, adds to the wishlist), a one-line pre-prompt says why, then the system dialog.
  * Asked once per user on this device.
  */
-import type { PushPermission } from '@/lib/push';
+import type { PushPermission } from '@/lib/push-permission';
 import { shortName } from '@/features/shared/people';
 
 export type PushAskReason = 'request' | 'accept' | 'lend' | 'wishlist';

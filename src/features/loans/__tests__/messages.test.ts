@@ -9,9 +9,6 @@ import {
 } from '@/features/loans/messages';
 import { pickableCopies } from '@/features/lend/pick-copy';
 
-jest.mock('react-native', () => ({ Linking: { openURL: jest.fn() } }));
-jest.mock('@/lib/toast', () => ({ toast: { error: jest.fn() } }));
-
 describe('loan WhatsApp messages (greet by profile first name, R21)', () => {
   it('accept: book, pickup note (left out when empty) and due date', () => {
     expect(

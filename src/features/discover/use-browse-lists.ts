@@ -9,7 +9,7 @@ import { useLinks } from '@/hooks/use-links';
 import type { Item, WithId } from '@/types/model';
 
 import { circleCopiesForBook, summarizeCircleCopies } from '@/features/book/circle-copies';
-import type { AskTarget } from '@/features/copy/AskDialog';
+import type { AskTarget } from '@/features/copy/ask-target';
 import {
   availableToBorrow,
   countByOwner,

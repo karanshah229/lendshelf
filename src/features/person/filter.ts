@@ -3,7 +3,7 @@
  */
 import { filterByQuery } from '@/lib/search';
 
-import type { FilterOption } from '@/features/shared/list-filter-bar';
+import type { FilterOption } from '@/features/shared/filter-option';
 
 export type PersonFilter = 'all' | 'available';
 

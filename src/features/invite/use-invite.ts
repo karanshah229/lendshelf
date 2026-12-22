@@ -2,9 +2,9 @@ import { useCallback } from 'react';
 
 import { openWhatsApp } from '@/features/shared/whatsapp-open';
 import { useSessionStore } from '@/stores/session';
+import { platform } from '@/platform';
 
 import { inviteText } from './invite-text';
-import { shareInviteText } from './share-invite';
 
 /**
  * `invite()` shares the invite (share sheet; web: WhatsApp with no number).
@@ -16,7 +16,7 @@ export function useInvite(): (toPhone?: string | null) => Promise<boolean> {
   return useCallback(
     (toPhone?: string | null) => {
       const text = inviteText({ myPhone });
-      return toPhone ? openWhatsApp(toPhone, text) : shareInviteText(text);
+      return toPhone ? openWhatsApp(toPhone, text) : platform().shareText(text);
     },
     [myPhone]
   );

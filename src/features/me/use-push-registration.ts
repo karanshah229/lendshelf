@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { registerForPush } from '@/lib/push';
+import { platform } from '@/platform';
 import { useSessionStore } from '@/stores/session';
 
 /**
@@ -13,6 +13,6 @@ export function usePushRegistration() {
   const uid = useSessionStore((s) => s.user?.uid);
 
   useEffect(() => {
-    if (uid) void registerForPush(uid, { prompt: false });
+    if (uid) void platform().push.register(uid, { prompt: false });
   }, [uid]);
 }

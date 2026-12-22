@@ -3,18 +3,13 @@
  * `syncContacts` callable, and keeps the names of matched numbers locally.
  */
 import { api, type SyncedLink } from '@/lib/api';
-import {
-  deviceRegion,
-  getContactsPermission,
-  HAS_ADDRESS_BOOK,
-  readDeviceContacts,
-} from '@/lib/contacts';
 import { errorMessage } from '@/lib/errors';
 import { LIMITS } from '@/types/model';
 import { newOwnerIdsAfterSync } from '@/features/contacts/resync';
 import { useContactsStore } from '@/stores/contacts';
 import { useProfilesStore } from '@/stores/profiles';
 import { useSessionStore } from '@/stores/session';
+import { platform } from '@/platform';
 
 export type SyncOutcome =
   | {
@@ -64,15 +59,16 @@ function start(opts: SyncOptions): Promise<SyncOutcome> {
 
 async function run({ replace }: SyncOptions): Promise<SyncOutcome> {
   const store = useContactsStore.getState();
-  if (HAS_ADDRESS_BOOK) {
-    const permission = await getContactsPermission();
+  const { contacts: device } = platform();
+  if (device.hasAddressBook) {
+    const permission = await device.getPermission();
     store.setPermission(permission);
     if (permission !== 'granted' && permission !== 'limited') return { status: 'noPermission' };
   }
 
   store.setSyncing(true);
   try {
-    const contacts = await readDeviceContacts(deviceRegion());
+    const contacts = await device.read(device.deviceRegion());
     // Nothing to send (e.g. web before any manual contacts were added): don't touch links made
     // on another device.
     if (contacts.length === 0) return { status: 'skipped' };

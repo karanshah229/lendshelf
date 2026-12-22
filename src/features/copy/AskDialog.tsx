@@ -37,19 +37,11 @@ import { askMessage } from '@/lib/whatsapp';
 import { shortName } from '@/features/shared/people';
 import { openWhatsApp } from '@/features/shared/whatsapp-open';
 
+import type { AskTarget } from './ask-target';
+
 const MESSAGE_LIMIT = 500;
 
-export interface AskTarget {
-  itemId: string;
-  title: string;
-  coverUrl: string | null;
-  /** Name to show (my saved name for them). */
-  ownerName: string;
-  /** The WhatsApp text greets them by their profile name, never the saved name (F6). */
-  ownerId: string;
-  /** The Book, for the R14 warning (read from the copy when not given). */
-  workId?: string;
-}
+export type { AskTarget } from './ask-target';
 
 export function AskDialog({
   target,

@@ -1,12 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import {
-  getContactsPermission,
-  readDeviceContacts,
-  requestContactsPermission,
-  type ContactsPermission,
-  type DeviceContact,
-} from '@/lib/contacts';
+import { platform, type ContactsPermission, type DeviceContact } from '@/platform';
 
 export type DeviceContactsStatus = 'loading' | 'needsPermission' | 'denied' | 'ready' | 'error';
 
@@ -23,7 +17,7 @@ export function useDeviceContacts() {
     if (permission === 'denied') return setStatus('denied');
     setStatus('loading');
     try {
-      setContacts(await readDeviceContacts());
+      setContacts(await platform().contacts.read());
       setStatus('ready');
     } catch {
       setStatus('error');
@@ -32,16 +26,18 @@ export function useDeviceContacts() {
 
   useEffect(() => {
     let cancelled = false;
-    void getContactsPermission().then((p) => {
-      if (!cancelled) void load(p);
-    });
+    void platform()
+      .contacts.getPermission()
+      .then((p) => {
+        if (!cancelled) void load(p);
+      });
     return () => {
       cancelled = true;
     };
   }, [load]);
 
   const request = useCallback(async () => {
-    await load(await requestContactsPermission());
+    await load(await platform().contacts.requestPermission());
   }, [load]);
 
   return { status, contacts, request };

@@ -9,7 +9,7 @@ import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import type { ContactsPermission, DeviceContact } from '@/lib/contacts';
+import type { ContactsPermission, DeviceContact } from '@/platform/contacts-types';
 import { persistStorage, rehydrateOnOtherTabWrites, writeOnlyAfterLoad } from '@/stores/storage';
 
 export interface ContactsState {

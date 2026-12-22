@@ -1,8 +1,8 @@
 /** Sign-out and account deletion with the client-side cleanup they need. */
 import { api } from '@/lib/api';
 import { signOut } from '@/lib/firebase';
-import { forgetPushRegistration, unregisterPush } from '@/lib/push';
 import { useSessionStore } from '@/stores/session';
+import { platform } from '@/platform';
 
 const withTimeout = <T>(p: Promise<T>, ms: number) =>
   Promise.race([p, new Promise<void>((resolve) => setTimeout(resolve, ms))]);
@@ -14,7 +14,7 @@ const withTimeout = <T>(p: Promise<T>, ms: number) =>
  */
 export async function signOutAndCleanUp(): Promise<void> {
   const uid = useSessionStore.getState().user?.uid;
-  if (uid) await withTimeout(unregisterPush(uid), 4000);
+  if (uid) await withTimeout(platform().push.unregister(uid), 4000);
   await signOut();
 }
 
@@ -31,7 +31,7 @@ export async function deleteAccountAndSignOut(): Promise<void> {
     session.setDeletingAccount(false);
     throw e;
   }
-  forgetPushRegistration();
+  platform().push.forget();
   try {
     await signOut();
   } catch {

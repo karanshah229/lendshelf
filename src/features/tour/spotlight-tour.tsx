@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 
@@ -44,7 +44,7 @@ export function SpotlightTour() {
   // Open the step's screen first, then measure its target once it has laid out.
   useEffect(() => {
     if (!current) return;
-    router.navigate(current.route);
+    router.navigate(current.route as Href);
   }, [current]);
 
   useEffect(() => {

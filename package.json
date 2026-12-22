@@ -2,7 +2,7 @@
   "name": "lendshelf",
   "version": "0.2.1",
   "private": true,
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "scripts": {
     "start": "expo start",
     "dev:web": "cross-env APP_ENV=dev expo start --web",
@@ -145,7 +145,10 @@
         "functions": 26,
         "lines": 30
       }
-    }
+    },
+    "setupFiles": [
+      "<rootDir>/jest.setup.ts"
+    ]
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs,cjs}": [

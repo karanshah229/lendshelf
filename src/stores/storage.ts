@@ -1,8 +1,19 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createJSONStorage, type PersistStorage } from 'zustand/middleware';
+import { createJSONStorage, type PersistStorage, type StateStorage } from 'zustand/middleware';
 
-/** AsyncStorage-backed storage for zustand `persist` (localStorage on web). */
-export const persistStorage = createJSONStorage(() => AsyncStorage);
+import { platform } from '@/platform';
+
+/**
+ * The app's storage (AsyncStorage on phones, localStorage on web), looked up on each call so a
+ * store module can load before `setPlatform` runs.
+ */
+const appStorage: StateStorage = {
+  getItem: (name) => platform().storage.getItem(name),
+  setItem: (name, value) => platform().storage.setItem(name, value),
+  removeItem: (name) => platform().storage.removeItem(name),
+};
+
+/** Storage for zustand `persist`. */
+export const persistStorage = createJSONStorage(() => appStorage);
 
 /**
  * Storage that ignores writes until the store has read what's saved. zustand `persist` writes

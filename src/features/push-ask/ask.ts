@@ -5,9 +5,7 @@
  *
  *   void askForPushInContext('request', { name: 'Ravi Menon', title: 'Animal Farm' });
  */
-import { Platform } from 'react-native';
-
-import { getPushPermissionState, PUSH_SUPPORTED, registerForPush } from '@/lib/push';
+import { platform } from '@/platform';
 import { useSessionStore } from '@/stores/session';
 
 import { isLegacyAndroid, pushAskCopy, pushAskDecision, type PushAskReason } from './decision';
@@ -18,17 +16,18 @@ export async function askForPushInContext(
   ctx: { name?: string | null; title?: string | null } = {}
 ): Promise<void> {
   const uid = useSessionStore.getState().user?.uid;
-  if (!uid || !PUSH_SUPPORTED) return;
+  const { push, os, osVersion } = platform();
+  if (!uid || !push.supported) return;
   const store = usePushAskStore.getState();
   if (store.asked[uid] || store.pending) return;
   try {
-    const { permission, canAskAgain } = await getPushPermissionState();
+    const { permission, canAskAgain } = await push.getPermissionState();
     const decision = pushAskDecision({
-      supported: PUSH_SUPPORTED,
+      supported: push.supported,
       asked: !!usePushAskStore.getState().asked[uid],
       permission,
       canAskAgain,
-      legacyAndroid: isLegacyAndroid(Platform.OS, Platform.Version),
+      legacyAndroid: isLegacyAndroid(os, osVersion),
     });
     if (decision === 'none') return;
     usePushAskStore.getState().markAsked(uid);
@@ -40,5 +39,5 @@ export async function askForPushInContext(
 
 /** "Turn on notifications" on the pre-prompt: now the system dialog, then registration. */
 export async function acceptPushAsk(uid: string): Promise<void> {
-  await registerForPush(uid, { prompt: true });
+  await platform().push.register(uid, { prompt: true });
 }

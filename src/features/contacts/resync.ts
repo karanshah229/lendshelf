@@ -9,7 +9,7 @@
  *   an automatic one just notes it for Me's Contacts row.
  * - People who weren't in the circle before the latest sync get "New on LendShelf".
  */
-import type { ContactsPermission } from '@/lib/contacts';
+import type { ContactsPermission } from '@/platform/contacts-types';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 /** Minimum time between automatic syncs, counted from the last sync or automatic attempt. */

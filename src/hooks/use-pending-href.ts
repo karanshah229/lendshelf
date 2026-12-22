@@ -1,5 +1,5 @@
 import * as Linking from 'expo-linking';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 
 import { hrefFromPath } from '@/lib/notification-routes';
@@ -28,6 +28,6 @@ export function useOpenPendingHref() {
   useEffect(() => {
     if (!pending) return;
     useSessionStore.getState().setPendingHref(null);
-    router.push(pending);
+    router.push(pending as Href);
   }, [pending]);
 }

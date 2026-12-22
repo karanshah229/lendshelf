@@ -6,7 +6,7 @@
  * Each step names a target that a screen registers with <TourTarget id=…> and the route to open
  * first so the target is on screen.
  */
-import type { Href } from 'expo-router';
+import type { AppPath } from '@/platform';
 import { create } from 'zustand';
 
 export type TourTargetId =
@@ -14,7 +14,7 @@ export type TourTargetId =
 
 export interface TourStep {
   target: TourTargetId;
-  route: Href;
+  route: AppPath;
   title: string;
   body: string;
 }

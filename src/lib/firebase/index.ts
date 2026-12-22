@@ -16,7 +16,7 @@ import { getFirestore } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { getDownloadURL, getStorage, ref as storageRef, uploadBytes } from 'firebase/storage';
 
-import { APP_ENV, FUNCTIONS_REGION, requireWebFirebaseConfig } from './config';
+import { appEnv, FUNCTIONS_REGION, requireWebFirebaseConfig } from './config';
 import type { AuthUser, CallableFn, PhoneSignIn, Unsubscribe } from './types';
 
 export type { AuthUser, CallableFn, PhoneSignIn, Unsubscribe } from './types';
@@ -83,7 +83,7 @@ function freshRecaptchaVerifier(): RecaptchaVerifier {
  * fail), so a person signing in on localhost is not affected.
  */
 function automatedTestSignIn(): boolean {
-  if (APP_ENV !== 'dev' || typeof window === 'undefined') return false;
+  if (appEnv().appEnv !== 'dev' || typeof window === 'undefined') return false;
   if (!['localhost', '127.0.0.1'].includes(window.location.hostname)) return false;
   try {
     return window.localStorage.getItem('lendshelf.testSignIn') === '1';

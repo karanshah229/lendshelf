@@ -11,14 +11,9 @@ import { Platform } from 'react-native';
 
 import { normalisePhoneLenient, toCountryCode, type CountryCode } from '@/lib/phone';
 
-export interface DeviceContact {
-  name: string;
-  /** E.164 */
-  phone: string;
-}
+import type { ContactsPermission, DeviceContact } from '@/platform/contacts-types';
 
-/** 'limited' = iOS 18+ "selected contacts only". */
-export type ContactsPermission = 'granted' | 'limited' | 'denied' | 'undetermined';
+export type { ContactsPermission, DeviceContact } from '@/platform/contacts-types';
 
 /** True where an address book exists (native). False on web, which uses a manual list. */
 export const HAS_ADDRESS_BOOK = true;

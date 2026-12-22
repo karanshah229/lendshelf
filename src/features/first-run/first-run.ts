@@ -6,7 +6,7 @@
  *   (ii)  contacts granted, people found   → 'circle'
  *   (iii) contacts off                     → 'contactsOff' (native only; web has no address book)
  */
-import type { ContactsPermission } from '@/lib/contacts';
+import type { ContactsPermission } from '@/platform/contacts-types';
 import { joinNames, shortName } from '@/features/shared/people';
 
 export type FirstRunCase = 'empty' | 'circle' | 'contactsOff';

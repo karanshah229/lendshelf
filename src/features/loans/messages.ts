@@ -3,12 +3,10 @@
  * other person by their *profile* first name via `greeting()` (R21): pass a profile name or
  * null, never the name saved in my contacts.
  */
-import { Linking } from 'react-native';
-
 import { addDays, formatShortDate, toDate, type DateInput } from '@/lib/dates';
-import { toast } from '@/lib/toast';
 import { greeting, nudgeMessage, waLink } from '@/lib/whatsapp';
 import type { DeclineReason } from '@/types/model';
+import { platform } from '@/platform';
 
 type Name = string | null | undefined;
 
@@ -172,8 +170,8 @@ export function nudgeLoanMessage(
 /** Opens WhatsApp; shows a toast when it can't be opened. */
 export async function openWhatsApp(phoneE164: string, text: string): Promise<void> {
   try {
-    await Linking.openURL(waLink(phoneE164, text));
+    await platform().openUrl(waLink(phoneE164, text));
   } catch {
-    toast.error('Couldn’t open WhatsApp.');
+    platform().toast.error('Couldn’t open WhatsApp.');
   }
 }

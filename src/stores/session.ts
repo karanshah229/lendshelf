@@ -2,7 +2,7 @@
  * Signed-in user, their profile and their links (people they have saved). Fed by
  * `<SessionBootstrap />` in the root layout; read through hooks in `@/hooks`.
  */
-import type { Href } from 'expo-router';
+import type { AppPath } from '@/platform';
 import { create } from 'zustand';
 
 import type { AuthUser } from '@/lib/firebase';
@@ -29,8 +29,8 @@ export interface SessionState {
    * A screen to open once the app is usable: a push tap or `lendshelf://` link that arrived while
    * signed out or mid-onboarding (UX §F1 rule 4). Opened and cleared by the signed-in layout.
    */
-  pendingHref: Href | null;
-  setPendingHref(href: Href | null): void;
+  pendingHref: AppPath | null;
+  setPendingHref(href: AppPath | null): void;
   setUser(user: AuthUser | null): void;
   setDeletingAccount(deleting: boolean): void;
   setProfile(profile: WithId<Profile> | null): void;

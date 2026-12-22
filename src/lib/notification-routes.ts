@@ -1,4 +1,4 @@
-import type { Href } from 'expo-router';
+import type { AppPath } from '@/platform';
 
 /**
  * Push payloads from the backend carry `data.type` plus `loanId` / `itemId` / `workId`
@@ -17,7 +17,7 @@ export interface PushData {
 /** Push types that open `/copy/[itemId]` even if they also carry a loan id. */
 const COPY_TYPES = new Set(['itemBack', 'wishlistAdded', 'availableAgain']);
 
-export function routeForNotification(data: unknown): Href | null {
+export function routeForNotification(data: unknown): AppPath | null {
   if (!data || typeof data !== 'object') return null;
   const d = data as PushData;
   const str = (v: unknown) => (typeof v === 'string' && v ? v : null);
@@ -43,7 +43,7 @@ export function routeForNotification(data: unknown): Href | null {
  * A detail screen for a link path (`lendshelf://loan/abc`, `/copy/xyz`), or null when the path
  * isn't one. Used to keep the target through sign-in and onboarding (F1 rule 4).
  */
-export function hrefFromPath(path: string | null | undefined): Href | null {
+export function hrefFromPath(path: string | null | undefined): AppPath | null {
   if (!path) return null;
   const clean = path.split(/[?#]/)[0]!.replace(/^\/+|\/+$/g, '');
   const m = /^(loan|copy|book|person)\/([^/]+)$/.exec(clean);

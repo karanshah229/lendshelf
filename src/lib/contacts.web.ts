@@ -6,13 +6,9 @@
 import { useContactsStore } from '@/stores/contacts';
 import { DEFAULT_REGION, toCountryCode, type CountryCode } from '@/lib/phone';
 
-export interface DeviceContact {
-  name: string;
-  /** E.164 */
-  phone: string;
-}
+import type { ContactsPermission, DeviceContact } from '@/platform/contacts-types';
 
-export type ContactsPermission = 'granted' | 'limited' | 'denied' | 'undetermined';
+export type { ContactsPermission, DeviceContact } from '@/platform/contacts-types';
 
 export const HAS_ADDRESS_BOOK = false;
 

@@ -7,11 +7,9 @@ import { cn } from '@/lib/utils';
 
 import { Chip } from '@/features/library/components/chip';
 
-export interface FilterOption<K extends string> {
-  key: K;
-  label: string;
-  count?: number;
-}
+import type { FilterOption } from './filter-option';
+
+export type { FilterOption } from './filter-option';
 
 /**
  * Search box plus one row of filter chips, at the top of every "See all" list page (New this
