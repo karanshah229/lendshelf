@@ -1,0 +1,25 @@
+# Build output and generated files
+node_modules/
+dist/
+dist-apk/
+web-build/
+builds/
+coverage/
+a11y-report/
+android/
+ios/
+.expo/
+.worktree/
+functions/lib/
+apps/web/dist/
+package-lock.json
+**/package-lock.json
+expo-env.d.ts
+
+# Hand-written docs and static pages keep their own layout
+*.md
+hosting/public/
+firebase-config/
+.claude/
+functions/.tmp/
+maestro/

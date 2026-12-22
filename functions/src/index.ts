@@ -133,16 +133,19 @@ function requireCaller(req: CallableRequest): Caller {
 /** Wrap a lazily loaded handler as an authenticated callable with consistent error handling. */
 function callable<O>(name: FunctionName, handler: () => Handler<O>, secrets: ReturnType<typeof defineSecret>[] = []) {
   return only(name, () =>
-    onCall({ region: REGION, enforceAppCheck: ENFORCE_APP_CHECK, ...(secrets.length ? { secrets } : {}) }, async (req) => {
-      const caller = requireCaller(req);
-      try {
-        return await handler()(deps(), caller, req.data);
-      } catch (err) {
-        if (err instanceof HttpsError) throw err;
-        logger.error(`${name} failed`, { uid: caller.uid, error: err instanceof Error ? err.stack : String(err) });
-        throw new HttpsError("internal", "Something went wrong. Please try again.");
-      }
-    }),
+    onCall(
+      { region: REGION, enforceAppCheck: ENFORCE_APP_CHECK, ...(secrets.length ? { secrets } : {}) },
+      async (req) => {
+        const caller = requireCaller(req);
+        try {
+          return await handler()(deps(), caller, req.data);
+        } catch (err) {
+          if (err instanceof HttpsError) throw err;
+          logger.error(`${name} failed`, { uid: caller.uid, error: err instanceof Error ? err.stack : String(err) });
+          throw new HttpsError("internal", "Something went wrong. Please try again.");
+        }
+      },
+    ),
   );
 }
 
@@ -164,7 +167,10 @@ export const markNotReturned = callable("markNotReturned", () => load.loans().ma
 export const updateDueDate = callable("updateDueDate", () => load.loans().updateDueDate);
 export const registerPushToken = callable("registerPushToken", () => load.devices().registerPushToken);
 export const unregisterPushToken = callable("unregisterPushToken", () => load.devices().unregisterPushToken);
-export const deleteAccount = callable("deleteAccount", () => (d: Deps, caller: Caller) => load.account().deleteAccount(d, caller));
+export const deleteAccount = callable(
+  "deleteAccount",
+  () => (d: Deps, caller: Caller) => load.account().deleteAccount(d, caller),
+);
 
 // ---- auth ------------------------------------------------------------------
 // v2 has no non-blocking "user created" trigger, so this one stays on v1.
@@ -180,7 +186,8 @@ export const onUserCreated = only("onUserCreated", () => {
 
 // ---- Firestore trigger -------------------------------------------------------
 export const onItemWritten = only("onItemWritten", () => {
-  const { onDocumentWritten } = require("firebase-functions/v2/firestore") as typeof import("firebase-functions/v2/firestore");
+  const { onDocumentWritten } =
+    require("firebase-functions/v2/firestore") as typeof import("firebase-functions/v2/firestore");
   return onDocumentWritten({ document: "items/{itemId}", region: REGION }, async (event) => {
     const d = deps();
     const before = event.data?.before.exists ? (event.data.before.data() as ItemDoc) : undefined;

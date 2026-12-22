@@ -39,7 +39,9 @@ describe("loan state machine", () => {
 
   it("notCollected is for active loans only; ownerLeft is terminal", () => {
     expect(() => nextStatus("returnPending", "notCollected")).toThrow(/close this loan as not collected/);
-    expect(() => nextStatus("requested", "notCollected")).toThrowError(expect.objectContaining({ code: "failed-precondition" }));
+    expect(() => nextStatus("requested", "notCollected")).toThrowError(
+      expect.objectContaining({ code: "failed-precondition" }),
+    );
     expect(() => nextStatus("active", "markNotReturned")).toThrow(/an active loan/);
     for (const action of Object.keys(TRANSITIONS) as LoanAction[]) {
       expect(canTransition("ownerLeft", action)).toBe(false);
@@ -123,7 +125,9 @@ describe("due dates", () => {
   });
 
   it("rejects bad, past and far-future dates", () => {
-    expect(() => resolveDueDate("next tuesday", now)).toThrowError(expect.objectContaining({ code: "invalid-argument" }));
+    expect(() => resolveDueDate("next tuesday", now)).toThrowError(
+      expect.objectContaining({ code: "invalid-argument" }),
+    );
     expect(() => resolveDueDate("2026-11-01", now)).toThrow(/past/);
     expect(() => resolveDueDate("2028-01-01", now)).toThrow(/within a year/);
   });
@@ -155,7 +159,9 @@ describe("no due date (DECISIONS #12a)", () => {
     expect(msg.requestAccepted("Ravi Menon", "Dune", "L1", null).body).toBe(
       "Ravi Menon is lending you Dune. Keep it as long as you like.",
     );
-    expect(msg.lentToYou("Ravi Menon", "Dune", "L1", null).body).toBe("Ravi Menon lent you Dune. Keep it as long as you like.");
+    expect(msg.lentToYou("Ravi Menon", "Dune", "L1", null).body).toBe(
+      "Ravi Menon lent you Dune. Keep it as long as you like.",
+    );
     expect(msg.requestAccepted("Ravi Menon", "Dune", "L1", new Date("2026-12-12T06:30:00Z")).body).toBe(
       "Ravi Menon is lending you Dune. Due back 12 Dec.",
     );
@@ -217,9 +223,16 @@ describe("due-soon wording", () => {
 
 describe("UX v1.1 push texts", () => {
   it("decline reasons each have their own text and carry the reason", () => {
-    expect(msg.requestDeclined("Ravi Menon", "Animal Farm", "L1").body).toBe("Ravi Menon can't lend Animal Farm right now.");
-    expect(msg.requestDeclined("Ravi Menon", "Animal Farm", "L1").data).toEqual({ type: "requestDeclined", loanId: "L1" });
-    expect(msg.requestDeclined("Ravi Menon", "Animal Farm", "L1", "readingIt").body).toBe("Ravi Menon is reading Animal Farm right now.");
+    expect(msg.requestDeclined("Ravi Menon", "Animal Farm", "L1").body).toBe(
+      "Ravi Menon can't lend Animal Farm right now.",
+    );
+    expect(msg.requestDeclined("Ravi Menon", "Animal Farm", "L1").data).toEqual({
+      type: "requestDeclined",
+      loanId: "L1",
+    });
+    expect(msg.requestDeclined("Ravi Menon", "Animal Farm", "L1", "readingIt").body).toBe(
+      "Ravi Menon is reading Animal Farm right now.",
+    );
     expect(msg.requestDeclined("Ravi Menon", "Animal Farm", "L1", "notLending").body).toBe(
       "Ravi Menon isn't lending Animal Farm at the moment.",
     );

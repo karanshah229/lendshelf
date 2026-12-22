@@ -19,13 +19,19 @@ describe('staleOutcome (QA B3, E5 failure exits)', () => {
     });
     const old = loan({ status: 'requested', requestedAt: ts(day(-8)) });
     expect(requestTimedOut(old, NOW)).toBe(true);
-    expect(staleOutcome('accept', old, owner)).toEqual({ text: 'This request expired', message: true });
+    expect(staleOutcome('accept', old, owner)).toEqual({
+      text: 'This request expired',
+      message: true,
+    });
   });
 
   it('owner: already lent by hand meanwhile', () => {
     expect(
-      staleOutcome('accept', loan({ status: 'declined', declineReason: 'lentToSomeoneElse' }), owner)
-        ?.text
+      staleOutcome(
+        'accept',
+        loan({ status: 'declined', declineReason: 'lentToSomeoneElse' }),
+        owner
+      )?.text
     ).toBe('This copy went to someone else, so Kabir’s request was declined');
   });
 
@@ -52,7 +58,14 @@ describe('staleOutcome (QA B3, E5 failure exits)', () => {
   });
 
   it('never shows codes', () => {
-    for (const status of ['cancelled', 'expired', 'declined', 'active', 'returned', 'ownerLeft'] as const) {
+    for (const status of [
+      'cancelled',
+      'expired',
+      'declined',
+      'active',
+      'returned',
+      'ownerLeft',
+    ] as const) {
       const out = staleOutcome('decline', loan({ status }), owner);
       expect(out?.text).not.toMatch(/\[|failed|precondition/);
     }

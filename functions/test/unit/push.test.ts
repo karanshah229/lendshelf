@@ -102,7 +102,10 @@ describe("expoTransport", () => {
     }));
     await expoTransport(fetchImpl)(messages);
     expect(fetchImpl).toHaveBeenCalledTimes(2);
-    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, { method: string; headers: Record<string, string>; body: string }];
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [
+      string,
+      { method: string; headers: Record<string, string>; body: string },
+    ];
     expect(url).toBe(EXPO_PUSH_URL);
     expect(init.method).toBe("POST");
     expect(init.headers["Content-Type"]).toBe("application/json");
@@ -128,7 +131,11 @@ describe("expoTransport", () => {
     const one: ExpoPushMessage[] = [{ to: T1, title: "", body: "", data: {}, sound: "default" }];
     const responses = [
       { ok: false, status: 429, text: async () => "slow down" },
-      { ok: true, status: 200, text: async () => JSON.stringify({ data: [{ status: "error", details: { error: "DeviceNotRegistered" } }] }) },
+      {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ data: [{ status: "error", details: { error: "DeviceNotRegistered" } }] }),
+      },
     ];
     const flaky = vi.fn(async () => responses.shift()!);
     await expect(expoTransport(flaky, { sleep })(one)).resolves.toEqual([T1]);
@@ -143,7 +150,9 @@ describe("expoTransport", () => {
     const one: ExpoPushMessage[] = [{ to: T1, title: "", body: "", data: {}, sound: "default" }];
     await expoTransport(fetchImpl, { accessToken: "secret-token" })(one);
     await expoTransport(fetchImpl)(one);
-    const headers = (fetchImpl.mock.calls as unknown as [string, { headers: Record<string, string> }][]).map((c) => c[1].headers);
+    const headers = (fetchImpl.mock.calls as unknown as [string, { headers: Record<string, string> }][]).map(
+      (c) => c[1].headers,
+    );
     expect(headers[0]?.Authorization).toBe("Bearer secret-token");
     expect(headers[1]?.Authorization).toBeUndefined();
   });
@@ -202,7 +211,9 @@ describe("device tokens", () => {
       ],
     };
     expect(deadTokensFromTickets(messages, body)).toEqual([T2]);
-    expect(deadTokensFromTickets(messages, { data: [{ status: "error", details: { error: "MessageTooBig" } }] })).toEqual([]);
+    expect(
+      deadTokensFromTickets(messages, { data: [{ status: "error", details: { error: "MessageTooBig" } }] }),
+    ).toEqual([]);
     expect(deadTokensFromTickets(messages, { errors: [] })).toEqual([]);
     expect(deadTokensFromTickets(messages, null)).toEqual([]);
   });
@@ -211,7 +222,8 @@ describe("device tokens", () => {
     const fetchImpl = vi.fn(async () => ({
       ok: true,
       status: 200,
-      text: async () => JSON.stringify({ data: [{ status: "error", details: { error: "DeviceNotRegistered" } }, { status: "ok" }] }),
+      text: async () =>
+        JSON.stringify({ data: [{ status: "error", details: { error: "DeviceNotRegistered" } }, { status: "ok" }] }),
     }));
     const removeTokens = vi.fn(async (_t: string[]) => undefined);
     const send = createPushSender({

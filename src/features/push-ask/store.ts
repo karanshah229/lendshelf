@@ -49,7 +49,10 @@ export const usePushAskStore = create<PushAskState>()(
       // Flags are only added: keep the union of the stored and in-memory ones.
       merge: (persisted, current) => ({
         ...current,
-        asked: { ...((persisted as { asked?: Record<string, true> })?.asked ?? {}), ...current.asked },
+        asked: {
+          ...((persisted as { asked?: Record<string, true> })?.asked ?? {}),
+          ...current.asked,
+        },
       }),
     }
   )

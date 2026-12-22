@@ -130,7 +130,11 @@ function declineOthers(
   return pushes;
 }
 
-async function getLoan(tx: Transaction, db: Firestore, loanId: string): Promise<{ ref: DocumentReference; loan: LoanDoc }> {
+async function getLoan(
+  tx: Transaction,
+  db: Firestore,
+  loanId: string,
+): Promise<{ ref: DocumentReference; loan: LoanDoc }> {
   const ref = db.collection(COL.loans).doc(loanId);
   const snap = await tx.get(ref);
   if (!snap.exists) throw notFound("Loan");
@@ -200,7 +204,10 @@ export async function requestLoan(
   });
 
   await sendAll(deps, [
-    { uids: [result.loan.ownerId], message: msg.loanRequested(result.loan.borrowerName, result.loan.title, loanRef.id) },
+    {
+      uids: [result.loan.ownerId],
+      message: msg.loanRequested(result.loan.borrowerName, result.loan.title, loanRef.id),
+    },
   ]);
   return { loanId: loanRef.id, ownerPhone: result.ownerPhone };
 }
@@ -228,7 +235,10 @@ export async function respondToRequest(deps: Deps, caller: Caller, data: unknown
       tx.update(ref, { status: nextStatus(loan.status, "decline"), declineReason: reason, updatedAt: now });
       if (loan.borrowerUid) {
         if (reason === "lentToSomeoneElse") setBackWatch(tx, db, loan.borrowerUid, loan, now);
-        pushes.push({ uids: [loan.borrowerUid], message: msg.requestDeclined(loan.ownerName, loan.title, input.loanId, reason) });
+        pushes.push({
+          uids: [loan.borrowerUid],
+          message: msg.requestDeclined(loan.ownerName, loan.title, input.loanId, reason),
+        });
       }
       return { expired: false as const, pushes };
     }
@@ -251,7 +261,10 @@ export async function respondToRequest(deps: Deps, caller: Caller, data: unknown
       updatedAt: now,
     });
     tx.update(itemRef, { loanState: "lent", activeLoanId: input.loanId, dueDate: dueTs, updatedAt: now });
-    pushes.push({ uids: loan.borrowerUid ? [loan.borrowerUid] : [], message: msg.requestAccepted(loan.ownerName, loan.title, input.loanId, due) });
+    pushes.push({
+      uids: loan.borrowerUid ? [loan.borrowerUid] : [],
+      message: msg.requestAccepted(loan.ownerName, loan.title, input.loanId, due),
+    });
     pushes.push(...declineOthers(tx, db, others, input.loanId, loan.ownerName, now));
     return { expired: false as const, pushes };
   });
@@ -287,7 +300,8 @@ export async function recordLoan(
   let borrowerPhone: string | null = null;
   if (input.borrowerPhone) {
     borrowerPhone = normalisePhone(input.borrowerPhone);
-    if (!borrowerPhone) throw new HttpsError("invalid-argument", `"${input.borrowerPhone}" isn't a valid phone number.`);
+    if (!borrowerPhone)
+      throw new HttpsError("invalid-argument", `"${input.borrowerPhone}" isn't a valid phone number.`);
   }
   const loanRef = db.collection(COL.loans).doc();
 

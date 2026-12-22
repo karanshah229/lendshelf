@@ -24,7 +24,9 @@ function displayNameOf(
   nameByPhone: Record<string, string>,
   profiles: Record<string, { name: string } | null>
 ): string {
-  return nameByPhone[link.ownerPhone] || profiles[link.ownerId]?.name || formatPhone(link.ownerPhone);
+  return (
+    nameByPhone[link.ownerPhone] || profiles[link.ownerId]?.name || formatPhone(link.ownerPhone)
+  );
 }
 
 let circleCache: { key: readonly unknown[]; names: string[] } | null = null;

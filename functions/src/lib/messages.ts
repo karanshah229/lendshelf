@@ -17,8 +17,7 @@ function declineBody(ownerName: string, title: string, reason: DeclineReason | n
 }
 
 /** "Due back 12 Dec." or, for a loan with no due date, "Keep it as long as you like." */
-const dueLine = (due: Date | null): string =>
-  due ? `Due back ${shortDate(due)}.` : "Keep it as long as you like.";
+const dueLine = (due: Date | null): string => (due ? `Due back ${shortDate(due)}.` : "Keep it as long as you like.");
 
 export const msg = {
   loanRequested: (borrowerName: string, title: string, loanId: string): PushMessage => ({

@@ -221,7 +221,8 @@ function QueueRow({
 }) {
   const c = entry.candidate;
   const line = useLookupLine(entry.status === 'resolving' ? entry.progress : null);
-  const web = entry.status === 'suggested' || entry.status === 'confirming' ? entry.suggestion : null;
+  const web =
+    entry.status === 'suggested' || entry.status === 'confirming' ? entry.suggestion : null;
   const checked = entry.progress?.steps.filter((s) => s.status === 'missing').length ?? 0;
   // Rows whose lookup is still running or didn't find the book open the step-by-step details.
   const detailed = entry.status !== 'ready' && !!entry.progress;
@@ -246,7 +247,9 @@ function QueueRow({
                 <Icon
                   as={web ? Globe : entry.status === 'notFound' ? BookX : CircleAlert}
                   size={16}
-                  className={entry.status === 'error' ? 'text-destructive' : 'text-muted-foreground'}
+                  className={
+                    entry.status === 'error' ? 'text-destructive' : 'text-muted-foreground'
+                  }
                 />
               )}
             </View>
@@ -336,7 +339,12 @@ function QueueRow({
         <View className="gap-1.5 pl-[52px]">
           {entry.error ? <Text className="text-xs text-destructive">{entry.error}</Text> : null}
           <View className="flex-row gap-2">
-            <Button size="sm" onPress={onConfirmWeb} disabled={entry.status === 'confirming'} className="flex-1">
+            <Button
+              size="sm"
+              onPress={onConfirmWeb}
+              disabled={entry.status === 'confirming'}
+              className="flex-1"
+            >
               {entry.status === 'confirming' ? (
                 <ActivityIndicator size="small" />
               ) : (

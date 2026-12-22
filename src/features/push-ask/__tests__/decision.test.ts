@@ -1,8 +1,4 @@
-import {
-  isLegacyAndroid,
-  pushAskCopy,
-  pushAskDecision,
-} from '@/features/push-ask/decision';
+import { isLegacyAndroid, pushAskCopy, pushAskDecision } from '@/features/push-ask/decision';
 
 const base = {
   supported: true,
@@ -58,7 +54,7 @@ describe('notification permission in context (C11)', () => {
     );
     expect(pushAskCopy('prePrompt', 'wishlist').title).toBe('Get told when a friend has it?');
     for (const reason of ['request', 'accept', 'lend', 'wishlist'] as const) {
-      expect(pushAskCopy('prePrompt', reason).body.split('. ').length).toBe(1);
+      expect(pushAskCopy('prePrompt', reason).body.split('. ')).toHaveLength(1);
     }
   });
 

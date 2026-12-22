@@ -41,7 +41,10 @@ export async function getJson(
   const signal = AbortSignal.timeout(timeoutMs);
   let res: FetchResponseLike;
   try {
-    res = await fetchImpl(url, { headers: { "User-Agent": USER_AGENT, Accept: "application/json", ...extraHeaders }, signal });
+    res = await fetchImpl(url, {
+      headers: { "User-Agent": USER_AGENT, Accept: "application/json", ...extraHeaders },
+      signal,
+    });
   } catch (err) {
     throw new BookSourceError(`Request to ${url} failed: ${String(err)}`);
   }
@@ -94,7 +97,7 @@ export function isValidGbVolumeId(id: string): boolean {
 export function parseYear(value: unknown): number | null {
   if (typeof value === "number" && Number.isInteger(value) && value > 0 && value < 3000) return value;
   if (typeof value !== "string") return null;
-  const m = /\b(1[0-9]{3}|20[0-9]{2})\b/.exec(value);
+  const m = /\b(1\d{3}|20\d{2})\b/.exec(value);
   return m ? Number(m[1]) : null;
 }
 
@@ -106,10 +109,35 @@ export function olDescription(value: unknown): string | null {
 }
 
 const LANG_3_TO_2: Record<string, string> = {
-  eng: "en", hin: "hi", mar: "mr", tam: "ta", tel: "te", kan: "kn", mal: "ml", ben: "bn",
-  guj: "gu", pan: "pa", urd: "ur", ori: "or", asm: "as", san: "sa", fre: "fr", fra: "fr",
-  ger: "de", deu: "de", spa: "es", por: "pt", ita: "it", jpn: "ja", chi: "zh", zho: "zh",
-  rus: "ru", ara: "ar", dut: "nl", nld: "nl", kor: "ko",
+  eng: "en",
+  hin: "hi",
+  mar: "mr",
+  tam: "ta",
+  tel: "te",
+  kan: "kn",
+  mal: "ml",
+  ben: "bn",
+  guj: "gu",
+  pan: "pa",
+  urd: "ur",
+  ori: "or",
+  asm: "as",
+  san: "sa",
+  fre: "fr",
+  fra: "fr",
+  ger: "de",
+  deu: "de",
+  spa: "es",
+  por: "pt",
+  ita: "it",
+  jpn: "ja",
+  chi: "zh",
+  zho: "zh",
+  rus: "ru",
+  ara: "ar",
+  dut: "nl",
+  nld: "nl",
+  kor: "ko",
 };
 
 /** "/languages/eng" -> "en"; "en" -> "en"; unknown 3-letter codes are kept. */
@@ -169,7 +197,7 @@ async function fetchAuthorNames(keys: string[], fetchImpl: FetchLike): Promise<s
     keys.slice(0, 5).map(async (key) => {
       try {
         const a = await getJson(fetchImpl, `${OL_BASE}/authors/${key}.json`);
-        return isObj(a) ? str(a.name) ?? str(a.personal_name) : null;
+        return isObj(a) ? (str(a.name) ?? str(a.personal_name)) : null;
       } catch {
         return null;
       }
@@ -283,7 +311,11 @@ function getGoogleBooksJson(fetchImpl: FetchLike, url: string, apiKey: string | 
   return getJson(fetchImpl, url, FETCH_TIMEOUT_MS, apiKey ? { "X-Goog-Api-Key": apiKey } : {});
 }
 
-export async function fetchGoogleBooksByIsbn(isbn13: string, fetchImpl: FetchLike, apiKey?: string): Promise<GbVolume | null> {
+export async function fetchGoogleBooksByIsbn(
+  isbn13: string,
+  fetchImpl: FetchLike,
+  apiKey?: string,
+): Promise<GbVolume | null> {
   const json = await getGoogleBooksJson(fetchImpl, `${GB_BASE}?q=isbn:${isbn13}`, apiKey);
   if (!isObj(json) || !Array.isArray(json.items)) return null;
   for (const item of json.items) {
@@ -293,7 +325,11 @@ export async function fetchGoogleBooksByIsbn(isbn13: string, fetchImpl: FetchLik
   return null;
 }
 
-export async function fetchGoogleBooksVolume(volumeId: string, fetchImpl: FetchLike, apiKey?: string): Promise<GbVolume | null> {
+export async function fetchGoogleBooksVolume(
+  volumeId: string,
+  fetchImpl: FetchLike,
+  apiKey?: string,
+): Promise<GbVolume | null> {
   const json = await getGoogleBooksJson(fetchImpl, `${GB_BASE}/${encodeURIComponent(volumeId)}`, apiKey);
   return parseGbVolume(json, null);
 }
@@ -327,9 +363,7 @@ export interface BookStore {
 }
 
 export type ResolveBookInput =
-  | { isbn: string }
-  | { olWorkKey: string; isbn?: string }
-  | { gbVolumeId: string; isbn?: string };
+  { isbn: string } | { olWorkKey: string; isbn?: string } | { gbVolumeId: string; isbn?: string };
 
 export interface ResolveBookResult {
   workId: string;
@@ -387,9 +421,7 @@ export type CatalogueSource = "library" | "openLibrary" | "googleBooks";
 
 /** Result of looking an ISBN up in one place. `unavailable`: that source didn't answer. */
 export type SourceOutcome =
-  | { status: "found"; book: ResolveBookResult }
-  | { status: "notFound" }
-  | { status: "unavailable"; error: unknown };
+  { status: "found"; book: ResolveBookResult } | { status: "notFound" } | { status: "unavailable"; error: unknown };
 
 interface IsbnDeps {
   store: BookStore;
@@ -403,7 +435,10 @@ async function lookupLibrary(isbn: string, store: BookStore): Promise<SourceOutc
   if (!indexed) return { status: "notFound" };
   const work = await store.getWork(indexed.workId);
   if (!work) return { status: "notFound" };
-  return { status: "found", book: { workId: indexed.workId, work, edition: indexed.edition ?? emptyEdition(isbn, work) } };
+  return {
+    status: "found",
+    book: { workId: indexed.workId, work, edition: indexed.edition ?? emptyEdition(isbn, work) },
+  };
 }
 
 async function lookupOpenLibrary(isbn: string, { store, fetch: fetchImpl }: IsbnDeps): Promise<SourceOutcome> {
@@ -428,7 +463,10 @@ async function lookupOpenLibrary(isbn: string, { store, fetch: fetchImpl }: Isbn
   }
 }
 
-async function lookupGoogleBooks(isbn: string, { store, fetch: fetchImpl, googleBooksKey }: IsbnDeps): Promise<SourceOutcome> {
+async function lookupGoogleBooks(
+  isbn: string,
+  { store, fetch: fetchImpl, googleBooksKey }: IsbnDeps,
+): Promise<SourceOutcome> {
   let gb: GbVolume | null;
   try {
     gb = await fetchGoogleBooksByIsbn(isbn, fetchImpl, googleBooksKey);
@@ -467,10 +505,7 @@ async function resolveByIsbn(rawIsbn: string, deps: IsbnDeps): Promise<ResolveBo
     if (outcome.status === "unavailable") firstError ??= outcome.error;
   }
   if (firstError) throw unavailable(firstError);
-  throw new HttpsError(
-    "not-found",
-    `No book found for ISBN ${isbn}. You can add it as a custom book instead.`,
-  );
+  throw new HttpsError("not-found", `No book found for ISBN ${isbn}. You can add it as a custom book instead.`);
 }
 
 /**
@@ -509,7 +544,8 @@ export async function resolveBook(
 
   if ("olWorkKey" in input) {
     const key = normaliseOlWorkKey(input.olWorkKey);
-    if (!key) throw new HttpsError("invalid-argument", `"${input.olWorkKey}" isn't an Open Library work key (e.g. OL45804W).`);
+    if (!key)
+      throw new HttpsError("invalid-argument", `"${input.olWorkKey}" isn't an Open Library work key (e.g. OL45804W).`);
     const isbn = input.isbn ? requireIsbn(input.isbn) : null;
     const workId = olWorkId(key);
     let work = await store.getWork(workId);
@@ -540,7 +576,8 @@ export async function resolveBook(
 
   if ("gbVolumeId" in input) {
     const id = input.gbVolumeId.trim();
-    if (!isValidGbVolumeId(id)) throw new HttpsError("invalid-argument", `"${input.gbVolumeId}" isn't a Google Books volume id.`);
+    if (!isValidGbVolumeId(id))
+      throw new HttpsError("invalid-argument", `"${input.gbVolumeId}" isn't a Google Books volume id.`);
     const isbn = input.isbn ? requireIsbn(input.isbn) : null;
     const workId = gbWorkId(id);
     let work = await store.getWork(workId);
@@ -561,7 +598,7 @@ export async function resolveBook(
           const v = fetched ?? (await fetchGoogleBooksVolume(id, fetchImpl, googleBooksKey));
           return v && v.isbns.includes(isbn) ? v.edition : null;
         })
-      : fetched?.edition ?? emptyEdition(null, work);
+      : (fetched?.edition ?? emptyEdition(null, work));
     return { workId, work, edition };
   }
 

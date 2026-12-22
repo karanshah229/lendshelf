@@ -1,11 +1,6 @@
 /** Pure loan state-machine helpers (no Firestore). */
 import { HttpsError } from "./errors.js";
-import {
-  DEFAULT_LOAN_DAYS,
-  OPEN_LOAN_STATUSES,
-  REQUEST_TTL_DAYS,
-  type LoanStatus,
-} from "../model.js";
+import { DEFAULT_LOAN_DAYS, OPEN_LOAN_STATUSES, REQUEST_TTL_DAYS, type LoanStatus } from "../model.js";
 
 export type LoanAction =
   | "accept"
@@ -67,10 +62,7 @@ export function canTransition(status: LoanStatus, action: LoanAction): boolean {
 export function nextStatus(status: LoanStatus, action: LoanAction): LoanStatus {
   const t = TRANSITIONS[action];
   if (!t.from.includes(status)) {
-    throw new HttpsError(
-      "failed-precondition",
-      `Can't ${ACTION_WORDS[action]}: this loan is ${STATUS_WORDS[status]}.`,
-    );
+    throw new HttpsError("failed-precondition", `Can't ${ACTION_WORDS[action]}: this loan is ${STATUS_WORDS[status]}.`);
   }
   return t.to ?? status;
 }
@@ -155,10 +147,7 @@ export function resolveDueDate(iso: string | null | undefined, now: Date): Date 
  * Only an explicit `noDueDate: true` gives `null`: a missing or null `dueDate` still means
  * `now + 21 days`, so older app versions keep their behaviour.
  */
-export function loanDueDate(
-  input: { dueDate?: string | null; noDueDate?: boolean | null },
-  now: Date,
-): Date | null {
+export function loanDueDate(input: { dueDate?: string | null; noDueDate?: boolean | null }, now: Date): Date | null {
   if (input.noDueDate === true) {
     if (input.dueDate) {
       throw new HttpsError("invalid-argument", "Send either a due date or noDueDate, not both.");

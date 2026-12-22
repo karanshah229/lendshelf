@@ -78,7 +78,9 @@ export function currentStep(p: LookupProgress): LookupStep | null {
 /** "Open Library and Google Books" */
 function joinNames(sources: LookupSource[]): string {
   const names = sources.map((s) => STEP_COPY[s].name);
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : (names[0] ?? '');
+  return names.length > 1
+    ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+    : (names[0] ?? '');
 }
 
 export interface LookupDeps {
@@ -110,7 +112,9 @@ export async function runIsbnLookup(
   const finish = (steps: LookupStep[], result: LookupResult) =>
     set({
       ...p,
-      steps: steps.map((s) => (s.status === 'waiting' || s.status === 'checking' ? { ...s, status: 'skipped' } : s)),
+      steps: steps.map((s) =>
+        s.status === 'waiting' || s.status === 'checking' ? { ...s, status: 'skipped' } : s
+      ),
       result,
     });
 
@@ -122,14 +126,23 @@ export async function runIsbnLookup(
     try {
       res = await deps.lookup({ isbn, source });
     } catch (e) {
-      finish(mark(i, 'failed'), { kind: 'error', message: errorMessage(e, 'Couldn’t look this up.') });
+      finish(mark(i, 'failed'), {
+        kind: 'error',
+        message: errorMessage(e, 'Couldn’t look this up.'),
+      });
       return p;
     }
 
     if ('plan' in res && res.plan && source === 'library') {
       knownPlan = res.plan;
       // Keep the LendShelf step, replace the rest with the backend's plan.
-      p = { ...p, steps: [p.steps[0] as LookupStep, ...res.plan.map((s) => ({ source: s, status: 'waiting' as const }))] };
+      p = {
+        ...p,
+        steps: [
+          p.steps[0] as LookupStep,
+          ...res.plan.map((s) => ({ source: s, status: 'waiting' as const })),
+        ],
+      };
     }
 
     switch (res.status) {

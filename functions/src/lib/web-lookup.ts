@@ -75,7 +75,10 @@ export function parseWebAnswer(text: string): Omit<WebSuggestion, "sources"> | n
   if (!title) return null;
   const subtitle = clean(json.subtitle, 200);
   const authors = cleanAuthors(json.authors);
-  const year = typeof json.year === "number" && Number.isInteger(json.year) && json.year > 1400 && json.year < 2200 ? json.year : null;
+  const year =
+    typeof json.year === "number" && Number.isInteger(json.year) && json.year > 1400 && json.year < 2200
+      ? json.year
+      : null;
   return {
     title: subtitle && !title.toLowerCase().includes(subtitle.toLowerCase()) ? `${title}: ${subtitle}` : title,
     authors,
@@ -125,7 +128,9 @@ export async function findBookOnWeb(isbn13: string, generate: GenerateContent): 
     tools: [{ googleSearch: {} }],
     generationConfig: { maxOutputTokens: 1024 },
   };
-  const results = await Promise.allSettled(Array.from({ length: WEB_LOOKUP_ATTEMPTS }, () => askOnce(request, generate)));
+  const results = await Promise.allSettled(
+    Array.from({ length: WEB_LOOKUP_ATTEMPTS }, () => askOnce(request, generate)),
+  );
   const answers = results.flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
   if (answers.length) return answers.find((a) => a.sources.length) ?? answers[0]!;
   if (results.every((r) => r.status === "rejected")) {

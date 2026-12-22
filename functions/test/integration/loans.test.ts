@@ -76,13 +76,23 @@ describe("request -> accept -> markReturned -> confirmReturn", () => {
 
     // Meera asks too, and wants to know when it's back.
     const req2 = await meera.call<RequestRes>("requestLoan", { itemId });
-    await db.collection(COL.watches).doc(watchId(meera.uid, "back", itemId)).set({
-      uid: meera.uid, type: "back", targetId: itemId, workId: WORK.id, title: "The Hobbit", createdAt: Timestamp.now(),
-    } satisfies WatchDoc);
+    await db
+      .collection(COL.watches)
+      .doc(watchId(meera.uid, "back", itemId))
+      .set({
+        uid: meera.uid,
+        type: "back",
+        targetId: itemId,
+        workId: WORK.id,
+        title: "The Hobbit",
+        createdAt: Timestamp.now(),
+      } satisfies WatchDoc);
 
     // Accept Ravi's with an explicit due date -> Meera's is declined.
     const due = new Date(Date.now() + 14 * DAY).toISOString();
-    await expect(asha.call("respondToRequest", { loanId: req.loanId, accept: true, dueDate: due })).resolves.toEqual({ ok: true });
+    await expect(asha.call("respondToRequest", { loanId: req.loanId, accept: true, dueDate: due })).resolves.toEqual({
+      ok: true,
+    });
     loan = await getDoc<LoanDoc>(COL.loans, req.loanId);
     expect(loan?.status).toBe("active");
     expect(loan?.dueDate?.toDate().toISOString()).toBe(due);
@@ -137,7 +147,11 @@ describe("decline and cancel", () => {
     expect((await getDoc<LoanDoc>(COL.loans, loanId))?.status).toBe("declined");
     expect((await getDoc<ItemDoc>(COL.items, itemId))?.loanState).toBe("available");
     expect((await pushesTo(ravi.uid)).map((p) => p.title)).toEqual(["Request declined"]);
-    await expectCode(asha.call("respondToRequest", { loanId, accept: true }), "failed-precondition", /already declined/);
+    await expectCode(
+      asha.call("respondToRequest", { loanId, accept: true }),
+      "failed-precondition",
+      /already declined/,
+    );
     // Ravi can ask again after a decline.
     await ravi.call<RequestRes>("requestLoan", { itemId });
   });
@@ -157,7 +171,10 @@ describe("decline and cancel", () => {
   it("an expired request can't be accepted", async () => {
     const itemId = await addItem(asha.uid);
     const { loanId } = await ravi.call<RequestRes>("requestLoan", { itemId });
-    await db.collection(COL.loans).doc(loanId).update({ requestedAt: Timestamp.fromMillis(Date.now() - 8 * DAY) });
+    await db
+      .collection(COL.loans)
+      .doc(loanId)
+      .update({ requestedAt: Timestamp.fromMillis(Date.now() - 8 * DAY) });
     await expectCode(asha.call("respondToRequest", { loanId, accept: true }), "failed-precondition", /expired/);
     expect((await getDoc<LoanDoc>(COL.loans, loanId))?.status).toBe("expired");
   });
@@ -215,10 +232,20 @@ describe("recordLoan", () => {
       borrowerName: "Ravi",
       borrowerPhone: ravi.phone.replace("+91", "0"),
     });
-    expect(await getDoc<LoanDoc>(COL.loans, loanId)).toMatchObject({ borrowerUid: ravi.uid, borrowerPhone: ravi.phone });
-    expect(await getDoc<LoanDoc>(COL.loans, reqId)).toMatchObject({ status: "declined", declineReason: "lentToSomeoneElse" });
+    expect(await getDoc<LoanDoc>(COL.loans, loanId)).toMatchObject({
+      borrowerUid: ravi.uid,
+      borrowerPhone: ravi.phone,
+    });
+    expect(await getDoc<LoanDoc>(COL.loans, reqId)).toMatchObject({
+      status: "declined",
+      declineReason: "lentToSomeoneElse",
+    });
     expect(await getDoc<WatchDoc>(COL.watches, watchId(meera.uid, "back", itemId))).toMatchObject({
-      uid: meera.uid, type: "back", targetId: itemId, workId: WORK.id, title: "The Hobbit",
+      uid: meera.uid,
+      type: "back",
+      targetId: itemId,
+      workId: WORK.id,
+      title: "The Hobbit",
     });
     expect((await pushesTo(ravi.uid)).map((p) => p.title)).toEqual(["Book lent to you"]);
     expect((await pushesTo(meera.uid)).map((p) => p.body)).toEqual([
@@ -233,15 +260,27 @@ describe("recordLoan", () => {
     await expectCode(ravi.call("recordLoan", { itemId, borrowerName: "Me" }), "permission-denied");
     await expectCode(asha.call("recordLoan", { itemId, borrowerName: "" }), "invalid-argument");
     await expectCode(asha.call("recordLoan", { itemId, borrowerName: "X", borrowerPhone: "12" }), "invalid-argument");
-    await expectCode(asha.call("recordLoan", { itemId, borrowerName: "X", borrowerPhone: asha.phone }), "invalid-argument", /yourself/);
-    await expectCode(asha.call("recordLoan", { itemId, borrowerName: "X", dueDate: "2001-01-01" }), "invalid-argument", /past/);
+    await expectCode(
+      asha.call("recordLoan", { itemId, borrowerName: "X", borrowerPhone: asha.phone }),
+      "invalid-argument",
+      /yourself/,
+    );
+    await expectCode(
+      asha.call("recordLoan", { itemId, borrowerName: "X", dueDate: "2001-01-01" }),
+      "invalid-argument",
+      /past/,
+    );
   });
 });
 
 describe("pushes only reach people who have the owner saved", () => {
   it("recordLoan to an app user without the owner saved: borrowerUid set, no pushes", async () => {
     const itemId = await addItem(asha.uid);
-    const { loanId, onApp } = await asha.call<{ loanId: string; onApp: boolean }>("recordLoan", { itemId, borrowerName: "Kabir", borrowerPhone: kabir.phone });
+    const { loanId, onApp } = await asha.call<{ loanId: string; onApp: boolean }>("recordLoan", {
+      itemId,
+      borrowerName: "Kabir",
+      borrowerPhone: kabir.phone,
+    });
     expect((await getDoc<LoanDoc>(COL.loans, loanId))?.borrowerUid).toBe(kabir.uid);
     expect(onApp).toBe(true); // a typed number of an app user: no invite (QA F)
     await asha.call("confirmReturn", { loanId }); // no review prompt either
@@ -250,9 +289,17 @@ describe("pushes only reach people who have the owner saved", () => {
 
   it("'back' watchers: only linked ones, only for a shared copy; all watches removed", async () => {
     const watchBack = (u: TestUser, itemId: string) =>
-      db.collection(COL.watches).doc(watchId(u.uid, "back", itemId)).set({
-        uid: u.uid, type: "back", targetId: itemId, workId: WORK.id, title: "The Hobbit", createdAt: Timestamp.now(),
-      } satisfies WatchDoc);
+      db
+        .collection(COL.watches)
+        .doc(watchId(u.uid, "back", itemId))
+        .set({
+          uid: u.uid,
+          type: "back",
+          targetId: itemId,
+          workId: WORK.id,
+          title: "The Hobbit",
+          createdAt: Timestamp.now(),
+        } satisfies WatchDoc);
 
     const shared = await addItem(asha.uid);
     await Promise.all([watchBack(meera, shared), watchBack(kabir, shared)]);
@@ -285,9 +332,17 @@ async function activeLoanFromRequest(): Promise<{ itemId: string; loanId: string
 }
 
 const watchBackAdmin = (u: TestUser, itemId: string) =>
-  db.collection(COL.watches).doc(watchId(u.uid, "back", itemId)).set({
-    uid: u.uid, type: "back", targetId: itemId, workId: WORK.id, title: "The Hobbit", createdAt: Timestamp.now(),
-  } satisfies WatchDoc);
+  db
+    .collection(COL.watches)
+    .doc(watchId(u.uid, "back", itemId))
+    .set({
+      uid: u.uid,
+      type: "back",
+      targetId: itemId,
+      workId: WORK.id,
+      title: "The Hobbit",
+      createdAt: Timestamp.now(),
+    } satisfies WatchDoc);
 
 describe("B4: decline reasons", () => {
   it("accepting one request declines the other as lentToSomeoneElse, with a back-watch and matching push", async () => {
@@ -297,10 +352,17 @@ describe("B4: decline reasons", () => {
     await clearPushes();
     await asha.call("respondToRequest", { loanId: raviReq, accept: true });
 
-    expect(await getDoc<LoanDoc>(COL.loans, meeraReq)).toMatchObject({ status: "declined", declineReason: "lentToSomeoneElse" });
+    expect(await getDoc<LoanDoc>(COL.loans, meeraReq)).toMatchObject({
+      status: "declined",
+      declineReason: "lentToSomeoneElse",
+    });
     expect((await getDoc<LoanDoc>(COL.loans, raviReq))?.declineReason).toBeUndefined();
     expect(await getDoc<WatchDoc>(COL.watches, watchId(meera.uid, "back", itemId))).toMatchObject({
-      uid: meera.uid, type: "back", targetId: itemId, workId: WORK.id, title: "The Hobbit",
+      uid: meera.uid,
+      type: "back",
+      targetId: itemId,
+      workId: WORK.id,
+      title: "The Hobbit",
     });
     const pushes = await pushesTo(meera.uid);
     expect(pushes).toHaveLength(1);
@@ -343,14 +405,24 @@ describe("B2: confirmReturn reason notCollected", () => {
     const { itemId, loanId } = await activeLoanFromRequest();
     await watchBackAdmin(meera, itemId);
 
-    await expectCode(ravi.call("confirmReturn", { loanId, reason: "notCollected" }), "permission-denied", /Only the owner/);
+    await expectCode(
+      ravi.call("confirmReturn", { loanId, reason: "notCollected" }),
+      "permission-denied",
+      /Only the owner/,
+    );
     await expectCode(asha.call("confirmReturn", { loanId, reason: "lost" }), "invalid-argument");
     await asha.call("confirmReturn", { loanId, reason: "notCollected" });
 
     expect(await getDoc<LoanDoc>(COL.loans, loanId)).toMatchObject({
-      status: "cancelled", closedReason: "notCollected", returnedAt: null,
+      status: "cancelled",
+      closedReason: "notCollected",
+      returnedAt: null,
     });
-    expect(await getDoc<ItemDoc>(COL.items, itemId)).toMatchObject({ loanState: "available", activeLoanId: null, dueDate: null });
+    expect(await getDoc<ItemDoc>(COL.items, itemId)).toMatchObject({
+      loanState: "available",
+      activeLoanId: null,
+      dueDate: null,
+    });
     expect(await pushesTo(ravi.uid)).toEqual([]);
     const meeraPushes = await pushesTo(meera.uid);
     expect(meeraPushes).toHaveLength(1);
@@ -367,7 +439,11 @@ describe("B2: confirmReturn reason notCollected", () => {
   it("only for active loans; reason 'returned' is the normal return", async () => {
     const { loanId } = await activeLoanFromRequest();
     await ravi.call("markReturned", { loanId });
-    await expectCode(asha.call("confirmReturn", { loanId, reason: "notCollected" }), "failed-precondition", /not collected/);
+    await expectCode(
+      asha.call("confirmReturn", { loanId, reason: "notCollected" }),
+      "failed-precondition",
+      /not collected/,
+    );
     await asha.call("confirmReturn", { loanId, reason: "returned" });
     const loan = await getDoc<LoanDoc>(COL.loans, loanId);
     expect(loan?.status).toBe("returned");
@@ -398,7 +474,10 @@ describe("B3: markNotReturned", () => {
     await expectCode(asha.call("markNotReturned", { loanId }), "failed-precondition", /an active loan/);
 
     // Past due: the next daily run sends the overdue reminders again.
-    await db.collection(COL.loans).doc(loanId).update({ dueDate: Timestamp.fromMillis(Date.now() - 24 * 3_600_000) }) // due yesterday;
+    await db
+      .collection(COL.loans)
+      .doc(loanId)
+      .update({ dueDate: Timestamp.fromMillis(Date.now() - 24 * 3_600_000) }); // due yesterday;
     const sent: { uids: string[]; message: PushMessage }[] = [];
     const deps: Deps = {
       db,
@@ -473,7 +552,9 @@ describe("B6: updateDueDate tells the borrower", () => {
     // Kabir doesn't have Asha saved (DECISIONS #23).
     const itemId = await addItem(asha.uid);
     const { loanId: toKabir } = await asha.call<{ loanId: string }>("recordLoan", {
-      itemId, borrowerName: "Kabir", borrowerPhone: kabir.phone,
+      itemId,
+      borrowerName: "Kabir",
+      borrowerPhone: kabir.phone,
     });
     await asha.call("updateDueDate", { loanId: toKabir, dueDate: due.toISOString() });
     expect(await pushesTo(kabir.uid)).toEqual([]);
@@ -484,10 +565,17 @@ describe("DECISIONS #12a: no due date", () => {
   it("recordLoan with noDueDate stores null on the loan and the copy; the push says so", async () => {
     const itemId = await addItem(asha.uid);
     const { loanId } = await asha.call<{ loanId: string }>("recordLoan", {
-      itemId, borrowerName: "Ravi", borrowerPhone: ravi.phone, noDueDate: true,
+      itemId,
+      borrowerName: "Ravi",
+      borrowerPhone: ravi.phone,
+      noDueDate: true,
     });
     expect(await getDoc<LoanDoc>(COL.loans, loanId)).toMatchObject({ status: "active", dueDate: null });
-    expect(await getDoc<ItemDoc>(COL.items, itemId)).toMatchObject({ loanState: "lent", activeLoanId: loanId, dueDate: null });
+    expect(await getDoc<ItemDoc>(COL.items, itemId)).toMatchObject({
+      loanState: "lent",
+      activeLoanId: loanId,
+      dueDate: null,
+    });
     expect((await pushesTo(ravi.uid)).map((p) => p.body)).toEqual([
       "Asha Rao lent you The Hobbit. Keep it as long as you like.",
     ]);
@@ -500,7 +588,11 @@ describe("DECISIONS #12a: no due date", () => {
       /not both/,
     );
     // Older apps send dueDate: null and still get 3 weeks.
-    const { loanId: legacy } = await asha.call<{ loanId: string }>("recordLoan", { itemId: other, borrowerName: "X", dueDate: null });
+    const { loanId: legacy } = await asha.call<{ loanId: string }>("recordLoan", {
+      itemId: other,
+      borrowerName: "X",
+      dueDate: null,
+    });
     const l = await getDoc<LoanDoc>(COL.loans, legacy);
     expect(Math.round((l!.dueDate!.toMillis() - l!.startedAt!.toMillis()) / DAY)).toBe(21);
   });
@@ -540,7 +632,10 @@ describe("DECISIONS #12a: no due date", () => {
 
     // updateDueDate needs exactly one of the two.
     await expectCode(asha.call("updateDueDate", { loanId }), "invalid-argument");
-    await expectCode(asha.call("updateDueDate", { loanId, dueDate: due.toISOString(), noDueDate: true }), "invalid-argument");
+    await expectCode(
+      asha.call("updateDueDate", { loanId, dueDate: due.toISOString(), noDueDate: true }),
+      "invalid-argument",
+    );
     await expectCode(ravi.call("updateDueDate", { loanId, noDueDate: true }), "permission-denied");
   });
 });

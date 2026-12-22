@@ -38,9 +38,17 @@ beforeAll(async () => {
   ])) as [TestUser, TestUser, TestUser];
   await ravi.call("syncContacts", { phones: [asha.phone] });
   for (const u of [ravi, kabir]) {
-    await db.collection(COL.watches).doc(watchId(u.uid, "wishlist", WORK.id)).set({
-      uid: u.uid, type: "wishlist", targetId: WORK.id, workId: WORK.id, title: "The Hobbit", createdAt: Timestamp.now(),
-    } satisfies WatchDoc);
+    await db
+      .collection(COL.watches)
+      .doc(watchId(u.uid, "wishlist", WORK.id))
+      .set({
+        uid: u.uid,
+        type: "wishlist",
+        targetId: WORK.id,
+        workId: WORK.id,
+        title: "The Hobbit",
+        createdAt: Timestamp.now(),
+      } satisfies WatchDoc);
   }
 });
 afterAll(async () => {
@@ -69,14 +77,14 @@ describe("onItemWritten: wishlist push", () => {
     const hiddenId = await addItem(asha.uid, { visibility: "hidden" });
     await addItem(asha.uid, { shelfId: priv });
     await new Promise((r) => setTimeout(r, 2_000));
-    expect((await pushesTo(ravi.uid)).length).toBe(before);
+    expect(await pushesTo(ravi.uid)).toHaveLength(before);
 
     await db.collection(COL.items).doc(hiddenId).update({ visibility: "visible", sharedWithContacts: true });
     await waitFor(async () => (await pushesTo(ravi.uid)).length === before + 1, "push after un-hiding");
     // Further edits to an already-shared copy don't notify again.
     await db.collection(COL.items).doc(hiddenId).update({ language: "fr" });
     await new Promise((r) => setTimeout(r, 2_000));
-    expect((await pushesTo(ravi.uid)).length).toBe(before + 1);
+    expect(await pushesTo(ravi.uid)).toHaveLength(before + 1);
   });
 });
 
@@ -84,9 +92,20 @@ describe("dailyMaintenance (handler invoked directly)", () => {
   it("expires week-old requests and sends due-soon / overdue reminders", async () => {
     const now = new Date();
     const base: Omit<LoanDoc, "status" | "requestedAt" | "dueDate"> = {
-      itemId: "i", workId: WORK.id, ownerId: asha.uid, ownerName: "Asha Rao", ownerPhone: asha.phone,
-      borrowerUid: ravi.uid, borrowerName: "Ravi Menon", borrowerPhone: ravi.phone, title: "The Hobbit",
-      coverUrl: null, message: null, startedAt: null, returnMarkedAt: null, returnedAt: null,
+      itemId: "i",
+      workId: WORK.id,
+      ownerId: asha.uid,
+      ownerName: "Asha Rao",
+      ownerPhone: asha.phone,
+      borrowerUid: ravi.uid,
+      borrowerName: "Ravi Menon",
+      borrowerPhone: ravi.phone,
+      title: "The Hobbit",
+      coverUrl: null,
+      message: null,
+      startedAt: null,
+      returnMarkedAt: null,
+      returnedAt: null,
       updatedAt: Timestamp.fromDate(now),
     };
     // Reminders go by calendar day in India time: tomorrow is due soon, yesterday is overdue.
@@ -100,7 +119,14 @@ describe("dailyMaintenance (handler invoked directly)", () => {
       // DECISIONS #12a: no due date (lent that way, or removed after it was overdue): no reminders.
       noDueDate: { ...base, status: "active", requestedAt: null, dueDate: null },
       dueRemoved: { ...base, status: "active", requestedAt: null, dueDate: null, firstDueDate: at(-DAY) },
-      overdueNonApp: { ...base, borrowerUid: null, borrowerName: "Uncle", status: "active", requestedAt: null, dueDate: at(-8 * DAY) },
+      overdueNonApp: {
+        ...base,
+        borrowerUid: null,
+        borrowerName: "Uncle",
+        status: "active",
+        requestedAt: null,
+        dueDate: at(-8 * DAY),
+      },
       returned: { ...base, status: "returned", requestedAt: null, dueDate: at(-DAY) },
       // B5: the owner left; no reminders to anyone.
       ownerLeft: { ...base, status: "ownerLeft", ownerPhone: "", requestedAt: null, dueDate: at(-DAY) },
@@ -156,7 +182,10 @@ describe("onItemWritten: copy deleted", () => {
     }, "request cancelled after the copy was deleted");
     expect(loan.updatedAt.toMillis()).toBeGreaterThan(Date.now() - 60_000);
     expect(loan.closedReason).toBe("copyRemoved");
-    const push = await waitFor(async () => (await pushesTo(ravi.uid)).find((p) => p.data?.type === "itemRemoved"), "itemRemoved push");
+    const push = await waitFor(
+      async () => (await pushesTo(ravi.uid)).find((p) => p.data?.type === "itemRemoved"),
+      "itemRemoved push",
+    );
     expect(push).toMatchObject({ title: "Request cancelled", body: "Asha Rao removed The Hobbit.", data: { loanId } });
   });
 });
@@ -173,10 +202,24 @@ describe("onItemWritten: late delete trigger (QA B5)", () => {
   const request = async (itemId: string) => {
     const now = Timestamp.now();
     const ref = await db.collection(COL.loans).add({
-      itemId, workId: WORK.id, ownerId: asha.uid, ownerName: "Asha Rao", ownerPhone: asha.phone,
-      borrowerUid: ravi.uid, borrowerName: "Ravi Menon", borrowerPhone: ravi.phone, title: "The Hobbit",
-      coverUrl: null, status: "requested", message: null, dueDate: null, requestedAt: now,
-      startedAt: null, returnMarkedAt: null, returnedAt: null, updatedAt: now,
+      itemId,
+      workId: WORK.id,
+      ownerId: asha.uid,
+      ownerName: "Asha Rao",
+      ownerPhone: asha.phone,
+      borrowerUid: ravi.uid,
+      borrowerName: "Ravi Menon",
+      borrowerPhone: ravi.phone,
+      title: "The Hobbit",
+      coverUrl: null,
+      status: "requested",
+      message: null,
+      dueDate: null,
+      requestedAt: now,
+      startedAt: null,
+      returnMarkedAt: null,
+      returnedAt: null,
+      updatedAt: now,
     } satisfies LoanDoc);
     return ref.id;
   };

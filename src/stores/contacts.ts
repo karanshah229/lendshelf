@@ -90,16 +90,14 @@ export function partializeContacts(s: ContactsState): PersistedContacts {
  * Also rebuilds `manualContacts` for the current user (it isn't stored).
  */
 export function mergeContactsState<S extends ContactsState>(persisted: unknown, current: S): S {
-  const stored = (persisted && typeof persisted === 'object' ? persisted : {}) as Partial<
-    PersistedContacts
-  >;
+  const stored = (
+    persisted && typeof persisted === 'object' ? persisted : {}
+  ) as Partial<PersistedContacts>;
   const merged: S = { ...current, ...stored };
   merged.onboarded = { ...(stored.onboarded ?? {}), ...current.onboarded };
   merged.manualByUid = stored.manualByUid ?? current.manualByUid;
   merged.newOwnerIds = stored.newOwnerIds ?? current.newOwnerIds;
-  merged.manualContacts = current.currentUid
-    ? (merged.manualByUid[current.currentUid] ?? [])
-    : [];
+  merged.manualContacts = current.currentUid ? (merged.manualByUid[current.currentUid] ?? []) : [];
   return merged;
 }
 

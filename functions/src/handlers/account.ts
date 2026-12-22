@@ -165,11 +165,11 @@ export async function deleteAccount(deps: Deps, caller: Caller): Promise<DeleteA
         counts.loansOwnerLeft++;
       }
       const borrowerUid = loan.borrowerUid;
-      const tell =
-        leaving && (await db.collection(COL.links).doc(linkId(borrowerUid, uid)).get()).exists;
+      const tell = leaving && (await db.collection(COL.links).doc(linkId(borrowerUid, uid)).get()).exists;
       writer.update(d.ref, patch).then(
         () => {
-          if (tell) ownerLeftPushes.push({ uids: [borrowerUid], message: msg.ownerLeft(loan.ownerName, loan.title, d.id) });
+          if (tell)
+            ownerLeftPushes.push({ uids: [borrowerUid], message: msg.ownerLeft(loan.ownerName, loan.title, d.id) });
         },
         () => undefined,
       );
@@ -196,9 +196,7 @@ export async function deleteAccount(deps: Deps, caller: Caller): Promise<DeleteA
   let backWatches = 0;
   for (let i = 0; i < itemIds.length; i += 30) {
     const ids = itemIds.slice(i, i + 30);
-    const refs = await refsOf(
-      db.collection(COL.watches).where("type", "==", "back").where("targetId", "in", ids),
-    );
+    const refs = await refsOf(db.collection(COL.watches).where("type", "==", "back").where("targetId", "in", ids));
     refs.forEach((r) => writer.delete(r));
     backWatches += refs.length;
   }
@@ -272,4 +270,3 @@ export async function userBootstrapExists(db: Firestore, uid: string): Promise<b
   ]);
   return u.exists && !s.empty;
 }
-

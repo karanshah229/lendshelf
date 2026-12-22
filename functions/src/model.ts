@@ -277,8 +277,7 @@ export interface TestPushDoc<T = Timestamp> {
 
 export const linkId = (viewerId: string, ownerId: string): string => `${viewerId}_${ownerId}`;
 export const reviewId = (workId: string, uid: string): string => `${workId}_${uid}`;
-export const watchId = (uid: string, type: WatchType, targetId: string): string =>
-  `${uid}_${type}_${targetId}`;
+export const watchId = (uid: string, type: WatchType, targetId: string): string => `${uid}_${type}_${targetId}`;
 export const defaultShelfId = (uid: string): string => `default_${uid}`;
 export const olWorkId = (olWorkKey: string): string => `ol_${olWorkKey}`;
 export const gbWorkId = (volumeId: string): string => `gb_${volumeId}`;

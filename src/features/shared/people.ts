@@ -2,9 +2,34 @@
 
 /** Titles and kinship words that never stand alone as a name ("Dr.", "Mrs", "Aunty"). */
 const TITLES = new Set([
-  'dr', 'mr', 'mrs', 'ms', 'miss', 'mx', 'prof', 'sir', 'madam', 'shri', 'sri', 'smt', 'kum',
-  'capt', 'col', 'maj', 'gen', 'lt', 'rev', 'fr', 'adv', 'er', 'uncle', 'aunty', 'auntie',
-  'aunt', 'bhaiya', 'didi',
+  'dr',
+  'mr',
+  'mrs',
+  'ms',
+  'miss',
+  'mx',
+  'prof',
+  'sir',
+  'madam',
+  'shri',
+  'sri',
+  'smt',
+  'kum',
+  'capt',
+  'col',
+  'maj',
+  'gen',
+  'lt',
+  'rev',
+  'fr',
+  'adv',
+  'er',
+  'uncle',
+  'aunty',
+  'auntie',
+  'aunt',
+  'bhaiya',
+  'didi',
 ]);
 
 /** A word that can't be shown on its own: a title, an initial ("A."), or any abbreviation ending in ".". */

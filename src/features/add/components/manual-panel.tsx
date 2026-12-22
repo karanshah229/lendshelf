@@ -1,5 +1,13 @@
 import * as ImagePicker from 'expo-image-picker';
-import { Camera, Check, ImagePlus, PenLine, ScanText, Trash2, TriangleAlert } from 'lucide-react-native';
+import {
+  Camera,
+  Check,
+  ImagePlus,
+  PenLine,
+  ScanText,
+  Trash2,
+  TriangleAlert,
+} from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -113,7 +121,9 @@ export function ManualPanel({
         setIsbn(fields.isbn);
         if (filled.includes('title')) setErrors((e) => ({ ...e, title: undefined }));
         if (res.book.language) setLanguage((l) => l ?? res.book.language);
-        setCoverRead(filled.length ? { status: 'filled', fields: filled } : { status: 'nothingNew' });
+        setCoverRead(
+          filled.length ? { status: 'filled', fields: filled } : { status: 'nothingNew' }
+        );
       } else if (res.status === 'unreadable') {
         setCoverRead({ status: 'unreadable' });
       } else {
@@ -237,7 +247,10 @@ export function ManualPanel({
         keyboardShouldPersistTaps="handled"
       >
         {!photo && !title.trim() ? (
-          <PhotoPrompt onTake={() => void pick(photoSource)} onChoose={() => void pick('library')} />
+          <PhotoPrompt
+            onTake={() => void pick(photoSource)}
+            onChoose={() => void pick('library')}
+          />
         ) : null}
         <View className="flex-row gap-4">
           <View className="items-center gap-2">
@@ -463,8 +476,17 @@ function PhotoPrompt({ onTake, onChoose }: { onTake(): void; onChoose(): void })
             <Text>Take a photo</Text>
           </Button>
         )}
-        <Button size="sm" variant={web ? 'default' : 'outline'} onPress={onChoose} className="flex-1">
-          <Icon as={ImagePlus} size={14} className={web ? 'text-primary-foreground' : 'text-foreground'} />
+        <Button
+          size="sm"
+          variant={web ? 'default' : 'outline'}
+          onPress={onChoose}
+          className="flex-1"
+        >
+          <Icon
+            as={ImagePlus}
+            size={14}
+            className={web ? 'text-primary-foreground' : 'text-foreground'}
+          />
           <Text>{web ? 'Choose a photo' : 'From gallery'}</Text>
         </Button>
       </View>

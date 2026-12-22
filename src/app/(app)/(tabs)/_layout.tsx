@@ -51,8 +51,7 @@ export default function TabsLayout() {
       // Leaving Browse for another tab empties its search (see useBrowseReset).
       screenListeners={{
         state: (e) => {
-          const state = (e.data as { state?: { index: number; routes: { name: string }[] } })
-            .state;
+          const state = (e.data as { state?: { index: number; routes: { name: string }[] } }).state;
           if (state) onTabChange(state.routes[state.index]?.name);
         },
       }}

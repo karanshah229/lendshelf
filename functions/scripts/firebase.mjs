@@ -64,7 +64,10 @@ function candidateHomes() {
 }
 
 const env = { ...process.env };
-if (javaMajor("java") < MIN_JAVA && !(env.JAVA_HOME && javaMajor(path.join(env.JAVA_HOME, "bin", javaExe)) >= MIN_JAVA)) {
+if (
+  javaMajor("java") < MIN_JAVA &&
+  !(env.JAVA_HOME && javaMajor(path.join(env.JAVA_HOME, "bin", javaExe)) >= MIN_JAVA)
+) {
   const home = candidateHomes().find((h) => {
     const bin = path.join(h, "bin", javaExe);
     return existsSync(bin) && javaMajor(bin) >= MIN_JAVA;

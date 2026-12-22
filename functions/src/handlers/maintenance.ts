@@ -64,12 +64,20 @@ export async function runDailyMaintenance(deps: Deps): Promise<MaintenanceResult
     if (kind === "dueSoon") {
       dueSoon++;
       if (loan.borrowerUid) {
-        borrowerReminders.push({ borrowerUid: loan.borrowerUid, ownerId: loan.ownerId, message: msg.dueSoon(loan.title, d.id, due, now) });
+        borrowerReminders.push({
+          borrowerUid: loan.borrowerUid,
+          ownerId: loan.ownerId,
+          message: msg.dueSoon(loan.title, d.id, due, now),
+        });
       }
     } else if (kind === "overdue") {
       overdue++;
       if (loan.borrowerUid) {
-        borrowerReminders.push({ borrowerUid: loan.borrowerUid, ownerId: loan.ownerId, message: msg.overdueBorrower(loan.title, d.id, due) });
+        borrowerReminders.push({
+          borrowerUid: loan.borrowerUid,
+          ownerId: loan.ownerId,
+          message: msg.overdueBorrower(loan.title, d.id, due),
+        });
       }
       pushes.push({ uids: [loan.ownerId], message: msg.overdueOwner(loan.borrowerName, loan.title, d.id, due) });
     }

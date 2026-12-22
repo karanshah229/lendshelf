@@ -22,7 +22,13 @@ const book: ResolveBookResponse = {
     isCustom: false,
     createdBy: null,
   },
-  edition: { isbn: '9780547928227', coverUrl: null, language: 'en', publisher: null, publishYear: null },
+  edition: {
+    isbn: '9780547928227',
+    coverUrl: null,
+    language: 'en',
+    publisher: null,
+    publishYear: null,
+  },
 } as ResolveBookResponse;
 
 const suggestion = {
@@ -34,7 +40,10 @@ const suggestion = {
 };
 
 /** Answers per source; anything missing is notFound. Records the order of calls. */
-function fakeLookup(answers: Partial<Record<LookupSource, LookupBookResponse | Error>>, plan?: LookupSource[]) {
+function fakeLookup(
+  answers: Partial<Record<LookupSource, LookupBookResponse | Error>>,
+  plan?: LookupSource[]
+) {
   const calls: LookupSource[] = [];
   const lookup = jest.fn(async ({ source }: { isbn: string; source: LookupSource }) => {
     calls.push(source);
@@ -57,18 +66,31 @@ describe('runIsbnLookup', () => {
     const p = await runIsbnLookup('9780547928227', { lookup }, (u) => updates.push(u));
     expect(calls).toEqual(['library', 'openLibrary']);
     expect(statuses(p)).toEqual(['library:missing', 'openLibrary:found', 'googleBooks:skipped']);
-    expect(p.result).toMatchObject({ kind: 'found', source: 'openLibrary', candidate: { title: 'The Hobbit' } });
+    expect(p.result).toMatchObject({
+      kind: 'found',
+      source: 'openLibrary',
+      candidate: { title: 'The Hobbit' },
+    });
     // Every step was shown as "checking" before its answer.
     expect(updates.some((u) => u.steps[1]?.status === 'checking')).toBe(true);
   });
 
   it('follows the plan the backend sends, web search included', async () => {
-    const { lookup, calls } = fakeLookup({ web: { status: 'suggested', suggestion } }, ['openLibrary', 'googleBooks', 'web']);
+    const { lookup, calls } = fakeLookup({ web: { status: 'suggested', suggestion } }, [
+      'openLibrary',
+      'googleBooks',
+      'web',
+    ]);
     const p = await runIsbnLookup('9789352139071', { lookup }, () => undefined);
     expect(calls).toEqual(['library', 'openLibrary', 'googleBooks', 'web']);
     expect(p.result).toEqual({ kind: 'suggested', suggestion });
     // The next lookup starts with all four steps showing.
-    expect(initialProgress(0).steps.map((s) => s.source)).toEqual(['library', 'openLibrary', 'googleBooks', 'web']);
+    expect(initialProgress(0).steps.map((s) => s.source)).toEqual([
+      'library',
+      'openLibrary',
+      'googleBooks',
+      'web',
+    ]);
   });
 
   it('notFound when every source answers that it has nothing', async () => {
@@ -82,17 +104,27 @@ describe('runIsbnLookup', () => {
     const { lookup, calls } = fakeLookup({ openLibrary: { status: 'unavailable' } });
     const p = await runIsbnLookup('9780000000002', { lookup }, () => undefined);
     expect(calls).toEqual(['library', 'openLibrary', 'googleBooks']);
-    expect(p.result).toMatchObject({ kind: 'error', message: expect.stringContaining('Open Library didn’t answer') });
+    expect(p.result).toMatchObject({
+      kind: 'error',
+      message: expect.stringContaining('Open Library didn’t answer'),
+    });
   });
 
   it('a later source can still find it after one fails', async () => {
-    const { lookup } = fakeLookup({ openLibrary: { status: 'unavailable' }, googleBooks: { status: 'found', book } });
+    const { lookup } = fakeLookup({
+      openLibrary: { status: 'unavailable' },
+      googleBooks: { status: 'found', book },
+    });
     const p = await runIsbnLookup('9780000000002', { lookup }, () => undefined);
     expect(p.result?.kind).toBe('found');
   });
 
   it('used-up web searches end as notFound (limited), not as an error', async () => {
-    const { lookup } = fakeLookup({ web: { status: 'unavailable', reason: 'limit' } }, ['openLibrary', 'googleBooks', 'web']);
+    const { lookup } = fakeLookup({ web: { status: 'unavailable', reason: 'limit' } }, [
+      'openLibrary',
+      'googleBooks',
+      'web',
+    ]);
     const p = await runIsbnLookup('9780000000002', { lookup }, () => undefined);
     expect(p.result).toEqual({ kind: 'notFound', limited: true });
   });
@@ -109,8 +141,10 @@ describe('runIsbnLookup', () => {
     let t = 1000;
     const { lookup } = fakeLookup({});
     const starts: number[] = [];
-    await runIsbnLookup('9780000000002', { lookup: async (r) => ((t += 500), lookup(r)), now: () => t }, (u) =>
-      starts.push(u.stepStartedAt)
+    await runIsbnLookup(
+      '9780000000002',
+      { lookup: async (r) => ((t += 500), lookup(r)), now: () => t },
+      (u) => starts.push(u.stepStartedAt)
     );
     expect(new Set(starts)).toEqual(new Set([1000, 1500, 2000]));
   });

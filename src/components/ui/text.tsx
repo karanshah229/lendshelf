@@ -101,9 +101,7 @@ function labelPointerEvents(
   insidePressable: boolean,
   props: { onPress?: unknown; onLongPress?: unknown }
 ): 'none' | undefined {
-  return insidePressable && props.onPress == null && props.onLongPress == null
-    ? 'none'
-    : undefined;
+  return insidePressable && props.onPress == null && props.onLongPress == null ? 'none' : undefined;
 }
 
 /** Marks its children as the label of a pressable (see `PressableLabelContext`). */

@@ -38,7 +38,9 @@ afterAll(async () => {
 beforeEach(async () => {
   await env.clearStorage();
   await env.withSecurityRulesDisabled(async (ctx) => {
-    await uploadBytes(ref(ctx.storage() as unknown as FirebaseStorage, "covers/alice/cover.png"), png, { contentType: "image/png" });
+    await uploadBytes(ref(ctx.storage() as unknown as FirebaseStorage, "covers/alice/cover.png"), png, {
+      contentType: "image/png",
+    });
   });
 });
 
@@ -49,14 +51,22 @@ describe("storage: covers/{uid}/{fileName}", () => {
   });
 
   it("only the owner uploads images up to 5 MB", async () => {
-    await assertSucceeds(uploadBytes(ref(storageAs("alice"), "covers/alice/new.png"), png, { contentType: "image/png" }));
+    await assertSucceeds(
+      uploadBytes(ref(storageAs("alice"), "covers/alice/new.png"), png, { contentType: "image/png" }),
+    );
     await assertFails(uploadBytes(ref(storageAs("bob"), "covers/alice/evil.png"), png, { contentType: "image/png" }));
-    await assertFails(uploadBytes(ref(storageAs("alice"), "covers/alice/notes.txt"), png, { contentType: "text/plain" }));
+    await assertFails(
+      uploadBytes(ref(storageAs("alice"), "covers/alice/notes.txt"), png, { contentType: "text/plain" }),
+    );
     // Raster images only: SVG can carry script.
     for (const type of ["image/jpeg", "image/webp", "image/heic"]) {
-      await assertSucceeds(uploadBytes(ref(storageAs("alice"), `covers/alice/ok.${type.slice(6)}`), png, { contentType: type }));
+      await assertSucceeds(
+        uploadBytes(ref(storageAs("alice"), `covers/alice/ok.${type.slice(6)}`), png, { contentType: type }),
+      );
     }
-    await assertFails(uploadBytes(ref(storageAs("alice"), "covers/alice/evil.svg"), png, { contentType: "image/svg+xml" }));
+    await assertFails(
+      uploadBytes(ref(storageAs("alice"), "covers/alice/evil.svg"), png, { contentType: "image/svg+xml" }),
+    );
     await assertFails(uploadBytes(ref(storageAs("alice"), "covers/alice/x.gif"), png, { contentType: "image/gif" }));
     const big = new Uint8Array(5 * 1024 * 1024 + 1);
     await assertFails(uploadBytes(ref(storageAs("alice"), "covers/alice/big.png"), big, { contentType: "image/png" }));

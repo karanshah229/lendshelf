@@ -52,7 +52,6 @@ import { toastError } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import type { Work, WithId } from '@/types/model';
 
-
 type Origin = AddMode | 'work';
 
 type Step =
@@ -124,7 +123,8 @@ export default function AddScreen() {
     if (result.kind === 'found') dispatch({ type: 'resolved', isbn, candidate: result.candidate });
     else if (result.kind === 'suggested')
       dispatch({ type: 'suggested', isbn, suggestion: result.suggestion });
-    else if (result.kind === 'notFound') dispatch({ type: 'notFound', isbn, limited: result.limited });
+    else if (result.kind === 'notFound')
+      dispatch({ type: 'notFound', isbn, limited: result.limited });
     else dispatch({ type: 'failed', isbn, error: result.message });
   };
 
@@ -240,7 +240,11 @@ export default function AddScreen() {
     try {
       const res = await api.confirmWebBook({ isbn });
       setSingle(null);
-      setStep({ kind: 'confirm', candidates: [candidateFromResolved(res, isbn)], origin: 'search' });
+      setStep({
+        kind: 'confirm',
+        candidates: [candidateFromResolved(res, isbn)],
+        origin: 'search',
+      });
     } catch (e) {
       const message = errorMessage(e, 'Couldn’t save that. Try again.');
       setSingle((s) => (s ? { ...s, confirming: false, confirmError: message } : s));

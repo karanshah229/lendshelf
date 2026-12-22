@@ -130,7 +130,10 @@ function validIsbn(raw: string): string {
 async function lookupOnWeb(deps: Deps, caller: Caller, isbn: string): Promise<LookupBookResult> {
   if (!deps.webLookup) return { status: "notFound" };
   // Someone may have confirmed it since this scan started.
-  const indexed = await lookupIsbnIn("library", isbn, { store: firestoreBookStore(deps.db, deps.now), fetch: deps.fetch });
+  const indexed = await lookupIsbnIn("library", isbn, {
+    store: firestoreBookStore(deps.db, deps.now),
+    fetch: deps.fetch,
+  });
   if (indexed.status === "found") return { status: "found", book: indexed.book };
 
   const ref = deps.db.collection(COL.webLookups).doc(isbn);
@@ -141,7 +144,8 @@ async function lookupOnWeb(deps: Deps, caller: Caller, isbn: string): Promise<Lo
   try {
     await consumeQuota(deps.db, caller.uid, WEB_LOOKUP_QUOTA, deps.now());
   } catch (err) {
-    if (err instanceof HttpsError && err.code === "resource-exhausted") return { status: "unavailable", reason: "limit" };
+    if (err instanceof HttpsError && err.code === "resource-exhausted")
+      return { status: "unavailable", reason: "limit" };
     throw err;
   }
   let suggestion: WebSuggestion | null;
@@ -209,7 +213,13 @@ export async function confirmWebBook(deps: Deps, caller: Caller, data: unknown):
     isCustom: false,
     createdBy: null,
   });
-  const edition = { isbn, coverUrl: null, language: null, publisher: suggestion.publisher, publishYear: suggestion.year };
+  const edition = {
+    isbn,
+    coverUrl: null,
+    language: null,
+    publisher: suggestion.publisher,
+    publishYear: suggestion.year,
+  };
   await store.setIsbn(isbn, { workId, edition });
   logger.info("Web book confirmed", { isbn, uid: caller.uid });
   return { workId, work, edition };
@@ -222,7 +232,11 @@ const MAX_IMAGE_CHARS = 7_000_000;
 
 export const readCoverSchema = z
   .object({
-    image: z.string().min(100).max(MAX_IMAGE_CHARS).regex(/^[A-Za-z0-9+/]+={0,2}$/, "Send the photo as base64."),
+    image: z
+      .string()
+      .min(100)
+      .max(MAX_IMAGE_CHARS)
+      .regex(/^[A-Za-z0-9+/]+={0,2}$/, "Send the photo as base64."),
     mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
   })
   .strict();
@@ -244,7 +258,8 @@ export async function readCover(deps: Deps, caller: Caller, data: unknown): Prom
   try {
     await consumeQuota(deps.db, caller.uid, COVER_READ_QUOTA, deps.now());
   } catch (err) {
-    if (err instanceof HttpsError && err.code === "resource-exhausted") return { status: "unavailable", reason: "limit" };
+    if (err instanceof HttpsError && err.code === "resource-exhausted")
+      return { status: "unavailable", reason: "limit" };
     throw err;
   }
   try {

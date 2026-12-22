@@ -47,9 +47,7 @@ describe('automatic re-sync on foreground (E13)', () => {
 
   it('at most one automatic attempt a day, even when it failed (1 of the 20 daily calls)', () => {
     expect(shouldAutoResync(input({ lastAutoSyncAt: NOW - 2 * HOUR }))).toBe(false);
-    expect(shouldAutoResync(input({ lastSyncedAt: null, lastAutoSyncAt: NOW - HOUR }))).toBe(
-      false
-    );
+    expect(shouldAutoResync(input({ lastSyncedAt: null, lastAutoSyncAt: NOW - HOUR }))).toBe(false);
     expect(shouldAutoResync(input({ lastAutoSyncAt: NOW - 25 * HOUR }))).toBe(true);
     // 20 foregrounds in a day make one call.
     let calls = 0;
@@ -65,13 +63,13 @@ describe('automatic re-sync on foreground (E13)', () => {
   });
 
   it('syncs right away when the user comes back from Settings with access on (E2a iii)', () => {
-    expect(
-      shouldAutoResync(input({ lastSyncedAt: NOW - HOUR, returnedFromSettings: true }))
-    ).toBe(true);
+    expect(shouldAutoResync(input({ lastSyncedAt: NOW - HOUR, returnedFromSettings: true }))).toBe(
+      true
+    );
     // …but not if access is still off.
-    expect(
-      shouldAutoResync(input({ permission: 'denied', returnedFromSettings: true }))
-    ).toBe(false);
+    expect(shouldAutoResync(input({ permission: 'denied', returnedFromSettings: true }))).toBe(
+      false
+    );
   });
 });
 
@@ -97,12 +95,12 @@ describe('"New on LendShelf"', () => {
     expect(
       newOwnerIdsAfterSync({ before: ['a', 'b'], after: ['a', 'b', 'c'], hadPreviousSync: true })
     ).toEqual(['c']);
-    expect(
-      newOwnerIdsAfterSync({ before: [], after: ['a', 'b'], hadPreviousSync: false })
-    ).toEqual([]);
-    expect(
-      newOwnerIdsAfterSync({ before: ['a'], after: ['a'], hadPreviousSync: true })
-    ).toEqual([]);
+    expect(newOwnerIdsAfterSync({ before: [], after: ['a', 'b'], hadPreviousSync: false })).toEqual(
+      []
+    );
+    expect(newOwnerIdsAfterSync({ before: ['a'], after: ['a'], hadPreviousSync: true })).toEqual(
+      []
+    );
   });
 
   it('shows for a week after that sync', () => {

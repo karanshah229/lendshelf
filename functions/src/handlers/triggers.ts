@@ -21,11 +21,7 @@ export function becameShared(before: ItemDoc | undefined, after: ItemDoc | undef
  */
 export async function cancelRequestsForDeletedItem(deps: Deps, itemId: string): Promise<string[]> {
   const { db } = deps;
-  const open = await db
-    .collection(COL.loans)
-    .where("itemId", "==", itemId)
-    .where("status", "==", "requested")
-    .get();
+  const open = await db.collection(COL.loans).where("itemId", "==", itemId).where("status", "==", "requested").get();
   const itemRef = db.collection(COL.items).doc(itemId);
   const notified: string[] = [];
   for (const d of open.docs) {

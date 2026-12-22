@@ -1,12 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import {
-  Barcode,
-  BookCopy,
-  BookOpen,
-  ChevronRight,
-  Languages,
-  PenLine,
-} from 'lucide-react-native';
+import { Barcode, BookCopy, BookOpen, ChevronRight, Languages, PenLine } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 

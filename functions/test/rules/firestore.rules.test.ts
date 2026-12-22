@@ -129,23 +129,68 @@ async function seed(): Promise<void> {
     await put(`isbnIndex/9780547928227`, { workId: WORK });
     await put(`links/${BOB}_${ALICE}`, { viewerId: BOB, ownerId: ALICE, ownerPhone: ALICE_PHONE, createdAt: t0 });
     await put(`works/${WORK}`, {
-      category: "book", source: "openlibrary", title: "The Hobbit", authors: ["J.R.R. Tolkien"],
-      description: null, coverUrl: null, firstPublishYear: 1937, isCustom: false, createdBy: null,
-      createdAt: t0, updatedAt: t0,
+      category: "book",
+      source: "openlibrary",
+      title: "The Hobbit",
+      authors: ["J.R.R. Tolkien"],
+      description: null,
+      coverUrl: null,
+      firstPublishYear: 1937,
+      isCustom: false,
+      createdBy: null,
+      createdAt: t0,
+      updatedAt: t0,
     });
     await put(`works/${CUSTOM}`, {
-      category: "book", source: "custom", title: "Grandma's Recipes", authors: ["Alice"],
-      description: null, coverUrl: null, firstPublishYear: null, isCustom: true, createdBy: ALICE,
-      createdAt: t0, updatedAt: t0,
+      category: "book",
+      source: "custom",
+      title: "Grandma's Recipes",
+      authors: ["Alice"],
+      description: null,
+      coverUrl: null,
+      firstPublishYear: null,
+      isCustom: true,
+      createdBy: ALICE,
+      createdAt: t0,
+      updatedAt: t0,
     });
     await put(`works/custom_carol1`, {
-      category: "book", source: "custom", title: "Carol's Notes", authors: ["Carol"],
-      description: null, coverUrl: null, firstPublishYear: null, isCustom: true, createdBy: CAROL,
-      createdAt: t0, updatedAt: t0,
+      category: "book",
+      source: "custom",
+      title: "Carol's Notes",
+      authors: ["Carol"],
+      description: null,
+      coverUrl: null,
+      firstPublishYear: null,
+      isCustom: true,
+      createdBy: CAROL,
+      createdAt: t0,
+      updatedAt: t0,
     });
-    await put(`shelves/aPublic`, { ownerId: ALICE, name: "My books", isPublic: true, sortOrder: 0, createdAt: t0, updatedAt: t0 });
-    await put(`shelves/aPrivate`, { ownerId: ALICE, name: "Private", isPublic: false, sortOrder: 1, createdAt: t0, updatedAt: t0 });
-    await put(`shelves/bPublic`, { ownerId: BOB, name: "My books", isPublic: true, sortOrder: 0, createdAt: t0, updatedAt: t0 });
+    await put(`shelves/aPublic`, {
+      ownerId: ALICE,
+      name: "My books",
+      isPublic: true,
+      sortOrder: 0,
+      createdAt: t0,
+      updatedAt: t0,
+    });
+    await put(`shelves/aPrivate`, {
+      ownerId: ALICE,
+      name: "Private",
+      isPublic: false,
+      sortOrder: 1,
+      createdAt: t0,
+      updatedAt: t0,
+    });
+    await put(`shelves/bPublic`, {
+      ownerId: BOB,
+      name: "My books",
+      isPublic: true,
+      sortOrder: 0,
+      createdAt: t0,
+      updatedAt: t0,
+    });
     await put(`items/i1`, item());
     await put(`items/i2`, item({ visibility: "hidden", sharedWithContacts: false }));
     await put(`items/i3`, item({ shelfId: "aPrivate", sharedWithContacts: false }));
@@ -157,7 +202,12 @@ async function seed(): Promise<void> {
     await put(`readings/${WORK}_${ALICE}`, reading(WORK, ALICE));
     await put(`readings/${WORK}_${CAROL}`, reading(WORK, CAROL));
     await put(`watches/${BOB}_wishlist_${WORK}`, {
-      uid: BOB, type: "wishlist", targetId: WORK, workId: WORK, title: "The Hobbit", createdAt: t0,
+      uid: BOB,
+      type: "wishlist",
+      targetId: WORK,
+      workId: WORK,
+      title: "The Hobbit",
+      createdAt: t0,
     });
   });
 }
@@ -217,7 +267,9 @@ describe("client list queries the app relies on", () => {
   it("loans where ownerId == me / borrowerUid == me", async () => {
     const byOwner = await assertSucceeds(getDocs(query(collection(as(ALICE), "loans"), where("ownerId", "==", ALICE))));
     expect(byOwner.size).toBe(2);
-    const byBorrower = await assertSucceeds(getDocs(query(collection(as(BOB), "loans"), where("borrowerUid", "==", BOB))));
+    const byBorrower = await assertSucceeds(
+      getDocs(query(collection(as(BOB), "loans"), where("borrowerUid", "==", BOB))),
+    );
     expect(byBorrower.docs.map((d) => d.id)).toEqual(["l1"]);
     // Somebody else's loans
     await assertFails(getDocs(query(collection(as(CAROL), "loans"), where("ownerId", "==", ALICE))));
@@ -270,16 +322,28 @@ describe("users", () => {
   });
 
   it("create requires the token's phone number", async () => {
-    await assertSucceeds(setDoc(doc(as(CAROL, "+919000000103"), "users", CAROL), {
-      phone: "+919000000103", pushTokens: [], createdAt: serverTimestamp(),
-    }));
+    await assertSucceeds(
+      setDoc(doc(as(CAROL, "+919000000103"), "users", CAROL), {
+        phone: "+919000000103",
+        pushTokens: [],
+        createdAt: serverTimestamp(),
+      }),
+    );
     await env.clearFirestore();
-    await assertFails(setDoc(doc(as(CAROL, "+919000000103"), "users", CAROL), {
-      phone: "+919999999999", pushTokens: [], createdAt: serverTimestamp(),
-    }));
-    await assertFails(setDoc(doc(as(CAROL), "users", CAROL), {
-      phone: "+919000000103", pushTokens: [], createdAt: serverTimestamp(),
-    }));
+    await assertFails(
+      setDoc(doc(as(CAROL, "+919000000103"), "users", CAROL), {
+        phone: "+919999999999",
+        pushTokens: [],
+        createdAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      setDoc(doc(as(CAROL), "users", CAROL), {
+        phone: "+919000000103",
+        pushTokens: [],
+        createdAt: serverTimestamp(),
+      }),
+    );
   });
 });
 
@@ -303,7 +367,9 @@ describe("profiles", () => {
     await assertFails(setDoc(doc(as(CAROL), "profiles", CAROL), { ...p, name: "x".repeat(61) }));
     await assertFails(setDoc(doc(as(CAROL), "profiles", CAROL), { ...p, pickupNote: "x".repeat(201) }));
     await assertFails(setDoc(doc(as(CAROL), "profiles", CAROL), { ...p, admin: true }));
-    await assertSucceeds(updateDoc(doc(as(ALICE), "profiles", ALICE), { name: "Alice R", updatedAt: serverTimestamp() }));
+    await assertSucceeds(
+      updateDoc(doc(as(ALICE), "profiles", ALICE), { name: "Alice R", updatedAt: serverTimestamp() }),
+    );
     await assertFails(updateDoc(doc(as(ALICE), "profiles", ALICE), { createdAt: serverTimestamp() }));
   });
 
@@ -322,9 +388,14 @@ describe("backend-only collections", () => {
     await assertFails(setDoc(doc(db, "phoneIndex", "+919000000999"), { uid: ALICE }));
     await assertFails(getDoc(doc(db, "isbnIndex", "9780547928227")));
     await assertFails(setDoc(doc(db, "isbnIndex", "9780000000002"), { workId: WORK }));
-    await assertFails(setDoc(doc(as(CAROL), "links", `${CAROL}_${ALICE}`), {
-      viewerId: CAROL, ownerId: ALICE, ownerPhone: ALICE_PHONE, createdAt: serverTimestamp(),
-    }));
+    await assertFails(
+      setDoc(doc(as(CAROL), "links", `${CAROL}_${ALICE}`), {
+        viewerId: CAROL,
+        ownerId: ALICE,
+        ownerPhone: ALICE_PHONE,
+        createdAt: serverTimestamp(),
+      }),
+    );
     await assertFails(deleteDoc(doc(as(BOB), "links", `${BOB}_${ALICE}`)));
     await assertFails(setDoc(doc(db, "loans", "new"), loan()));
     await assertFails(updateDoc(doc(db, "loans", "l1"), { status: "returned" }));
@@ -349,10 +420,21 @@ describe("works", () => {
     await assertSucceeds(getDoc(doc(as(CAROL), "works", WORK)));
     await assertFails(getDoc(doc(anon(), "works", WORK)));
     await assertFails(updateDoc(doc(as(ALICE), "works", WORK), { title: "Hacked" }));
-    await assertFails(setDoc(doc(as(ALICE), "works", "ol_OL1W"), {
-      category: "book", source: "openlibrary", title: "X", authors: [], description: null, coverUrl: null,
-      firstPublishYear: null, isCustom: false, createdBy: null, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-    }));
+    await assertFails(
+      setDoc(doc(as(ALICE), "works", "ol_OL1W"), {
+        category: "book",
+        source: "openlibrary",
+        title: "X",
+        authors: [],
+        description: null,
+        coverUrl: null,
+        firstPublishYear: null,
+        isCustom: false,
+        createdBy: null,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+    );
   });
 
   it("custom works are readable only by the creator and linked viewers", async () => {
@@ -364,15 +446,25 @@ describe("works", () => {
 
   it("custom works: create/update by creator with custom_ id only", async () => {
     const w = {
-      category: "book", source: "custom", title: "Bob's Diary", authors: ["Bob"], description: null,
-      coverUrl: null, firstPublishYear: null, isCustom: true, createdBy: BOB,
-      createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+      category: "book",
+      source: "custom",
+      title: "Bob's Diary",
+      authors: ["Bob"],
+      description: null,
+      coverUrl: null,
+      firstPublishYear: null,
+      isCustom: true,
+      createdBy: BOB,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
     };
     await assertSucceeds(setDoc(doc(as(BOB), "works", "custom_bob1"), w));
     await assertFails(setDoc(doc(as(BOB), "works", "ol_OL99W"), w));
     await assertFails(setDoc(doc(as(BOB), "works", "custom_bob2"), { ...w, createdBy: ALICE }));
     await assertFails(setDoc(doc(as(BOB), "works", "custom_bob3"), { ...w, isCustom: false }));
-    await assertSucceeds(updateDoc(doc(as(ALICE), "works", CUSTOM), { title: "Grandma's Best Recipes", updatedAt: serverTimestamp() }));
+    await assertSucceeds(
+      updateDoc(doc(as(ALICE), "works", CUSTOM), { title: "Grandma's Best Recipes", updatedAt: serverTimestamp() }),
+    );
     await assertFails(updateDoc(doc(as(BOB), "works", CUSTOM), { title: "Mine now", updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(as(ALICE), "works", CUSTOM), { createdBy: BOB }));
   });
@@ -387,11 +479,20 @@ describe("shelves", () => {
   });
 
   it("owner can create and rename, but not flip isPublic or delete", async () => {
-    const s = { ownerId: BOB, name: "Comics", isPublic: false, sortOrder: 2, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+    const s = {
+      ownerId: BOB,
+      name: "Comics",
+      isPublic: false,
+      sortOrder: 2,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
     await assertSucceeds(setDoc(doc(as(BOB), "shelves", "bComics"), s));
     await assertFails(setDoc(doc(as(BOB), "shelves", "x"), { ...s, ownerId: ALICE }));
     await assertFails(setDoc(doc(as(BOB), "shelves", "y"), { ...s, name: "x".repeat(41) }));
-    await assertSucceeds(updateDoc(doc(as(ALICE), "shelves", "aPublic"), { name: "Fiction", sortOrder: 3, updatedAt: serverTimestamp() }));
+    await assertSucceeds(
+      updateDoc(doc(as(ALICE), "shelves", "aPublic"), { name: "Fiction", sortOrder: 3, updatedAt: serverTimestamp() }),
+    );
     await assertFails(updateDoc(doc(as(ALICE), "shelves", "aPublic"), { isPublic: false }));
     await assertFails(updateDoc(doc(as(BOB), "shelves", "aPublic"), { name: "Mine" }));
     await assertFails(deleteDoc(doc(as(ALICE), "shelves", "aPrivate")));
@@ -399,7 +500,8 @@ describe("shelves", () => {
 });
 
 describe("items", () => {
-  const newItem = (o: Record<string, unknown> = {}) => item({ createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...o });
+  const newItem = (o: Record<string, unknown> = {}) =>
+    item({ createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...o });
 
   it("readable by owner, and by linked viewers only when shared", async () => {
     await assertSucceeds(getDoc(doc(as(ALICE), "items", "i2")));
@@ -411,8 +513,12 @@ describe("items", () => {
 
   it("owner can create a valid copy", async () => {
     await assertSucceeds(setDoc(doc(as(ALICE), "items", "n1"), newItem()));
-    await assertSucceeds(setDoc(doc(as(ALICE), "items", "n2"), newItem({ visibility: "hidden", sharedWithContacts: false })));
-    await assertSucceeds(setDoc(doc(as(ALICE), "items", "n3"), newItem({ shelfId: "aPrivate", sharedWithContacts: false })));
+    await assertSucceeds(
+      setDoc(doc(as(ALICE), "items", "n2"), newItem({ visibility: "hidden", sharedWithContacts: false })),
+    );
+    await assertSucceeds(
+      setDoc(doc(as(ALICE), "items", "n3"), newItem({ shelfId: "aPrivate", sharedWithContacts: false })),
+    );
   });
 
   it("owner can't set loanState, activeLoanId or dueDate", async () => {
@@ -421,27 +527,61 @@ describe("items", () => {
     await assertFails(setDoc(doc(as(ALICE), "items", "n3"), newItem({ dueDate: t0 })));
     await assertFails(updateDoc(doc(as(ALICE), "items", "i1"), { loanState: "lent", updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(as(ALICE), "items", "i1"), { activeLoanId: "x", updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(doc(as(ALICE), "items", "iLent"), { loanState: "available", activeLoanId: null, dueDate: null, updatedAt: serverTimestamp() }));
+    await assertFails(
+      updateDoc(doc(as(ALICE), "items", "iLent"), {
+        loanState: "available",
+        activeLoanId: null,
+        dueDate: null,
+        updatedAt: serverTimestamp(),
+      }),
+    );
   });
 
   it("sharedWithContacts must equal shelf.isPublic && visibility != hidden", async () => {
     await assertFails(setDoc(doc(as(ALICE), "items", "n1"), newItem({ sharedWithContacts: false })));
-    await assertFails(setDoc(doc(as(ALICE), "items", "n2"), newItem({ visibility: "hidden", sharedWithContacts: true })));
-    await assertFails(setDoc(doc(as(ALICE), "items", "n3"), newItem({ shelfId: "aPrivate", sharedWithContacts: true })));
+    await assertFails(
+      setDoc(doc(as(ALICE), "items", "n2"), newItem({ visibility: "hidden", sharedWithContacts: true })),
+    );
+    await assertFails(
+      setDoc(doc(as(ALICE), "items", "n3"), newItem({ shelfId: "aPrivate", sharedWithContacts: true })),
+    );
     // Updates are checked too.
     await assertFails(updateDoc(doc(as(ALICE), "items", "i1"), { visibility: "hidden", updatedAt: serverTimestamp() }));
-    await assertSucceeds(updateDoc(doc(as(ALICE), "items", "i1"), { visibility: "hidden", sharedWithContacts: false, updatedAt: serverTimestamp() }));
-    await assertSucceeds(updateDoc(doc(as(ALICE), "items", "i1"), { visibility: "visible", sharedWithContacts: true, updatedAt: serverTimestamp() }));
+    await assertSucceeds(
+      updateDoc(doc(as(ALICE), "items", "i1"), {
+        visibility: "hidden",
+        sharedWithContacts: false,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(
+      updateDoc(doc(as(ALICE), "items", "i1"), {
+        visibility: "visible",
+        sharedWithContacts: true,
+        updatedAt: serverTimestamp(),
+      }),
+    );
     // Moving to a private shelf must clear sharedWithContacts.
     await assertFails(updateDoc(doc(as(ALICE), "items", "i1"), { shelfId: "aPrivate", updatedAt: serverTimestamp() }));
-    await assertSucceeds(updateDoc(doc(as(ALICE), "items", "i1"), { shelfId: "aPrivate", sharedWithContacts: false, updatedAt: serverTimestamp() }));
+    await assertSucceeds(
+      updateDoc(doc(as(ALICE), "items", "i1"), {
+        shelfId: "aPrivate",
+        sharedWithContacts: false,
+        updatedAt: serverTimestamp(),
+      }),
+    );
   });
 
   it("shelf created in the same batch counts (getAfter)", async () => {
     const db = as(ALICE);
     const batch = writeBatch(db);
     batch.set(doc(db, "shelves", "aNew"), {
-      ownerId: ALICE, name: "New", isPublic: false, sortOrder: 5, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+      ownerId: ALICE,
+      name: "New",
+      isPublic: false,
+      sortOrder: 5,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
     });
     batch.set(doc(db, "items", "n1"), newItem({ shelfId: "aNew", sharedWithContacts: false }));
     await assertSucceeds(batch.commit());
@@ -492,10 +632,20 @@ describe("items", () => {
 // write. Each new copy reads its shelf (once per batch, cached) and, only for a
 // custom work, that work. These tests pin the batch sizes the client can rely on.
 describe("items: batch sizes (20 document-access calls per request)", () => {
-  const newItem = (o: Record<string, unknown> = {}) => item({ createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...o });
+  const newItem = (o: Record<string, unknown> = {}) =>
+    item({ createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...o });
   const customWork = () => ({
-    category: "book", source: "custom", title: "Mine", authors: ["Alice"], description: null, coverUrl: null,
-    firstPublishYear: null, isCustom: true, createdBy: ALICE, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    category: "book",
+    source: "custom",
+    title: "Mine",
+    authors: ["Alice"],
+    description: null,
+    coverUrl: null,
+    firstPublishYear: null,
+    isCustom: true,
+    createdBy: ALICE,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
   });
 
   beforeEach(async () => {
@@ -503,7 +653,9 @@ describe("items: batch sizes (20 document-access calls per request)", () => {
       const db = ctx.firestore();
       for (let i = 0; i < 20; i++) {
         await setDoc(doc(db, "works", `custom_aliceB${i}`), {
-          ...customWork(), createdAt: t0, updatedAt: t0,
+          ...customWork(),
+          createdAt: t0,
+          updatedAt: t0,
         });
       }
     });
@@ -538,8 +690,17 @@ describe("items: batch sizes (20 document-access calls per request)", () => {
 describe("cover URLs (items and custom works)", () => {
   const newItem = (coverUrl: unknown) => item({ coverUrl, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
   const newWork = (coverUrl: unknown) => ({
-    category: "book", source: "custom", title: "Mine", authors: ["Alice"], description: null, coverUrl,
-    firstPublishYear: null, isCustom: true, createdBy: ALICE, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    category: "book",
+    source: "custom",
+    title: "Mine",
+    authors: ["Alice"],
+    description: null,
+    coverUrl,
+    firstPublishYear: null,
+    isCustom: true,
+    createdBy: ALICE,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
   });
   const allowed = [
     null,
@@ -582,8 +743,17 @@ describe("cover URLs (items and custom works)", () => {
 describe("authors (items and custom works)", () => {
   const newItem = (authors: unknown) => item({ authors, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
   const newWork = (authors: unknown) => ({
-    category: "book", source: "custom", title: "Mine", authors, description: null, coverUrl: null,
-    firstPublishYear: null, isCustom: true, createdBy: ALICE, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    category: "book",
+    source: "custom",
+    title: "Mine",
+    authors,
+    description: null,
+    coverUrl: null,
+    firstPublishYear: null,
+    isCustom: true,
+    createdBy: ALICE,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
   });
   const names = (n: number) => Array.from({ length: n }, (_, i) => `Author ${i}`);
 
@@ -593,14 +763,7 @@ describe("authors (items and custom works)", () => {
       await assertSucceeds(setDoc(doc(as(ALICE), "items", `a${++n}`), newItem(ok)));
       await assertSucceeds(setDoc(doc(as(ALICE), "works", `custom_a${n}`), newWork(ok)));
     }
-    const bad = [
-      names(21),
-      [42],
-      ["A", { name: "B" }],
-      [...names(19), null],
-      ["x".repeat(301)],
-      "Just a string",
-    ];
+    const bad = [names(21), [42], ["A", { name: "B" }], [...names(19), null], ["x".repeat(301)], "Just a string"];
     for (const b of bad) {
       await assertFails(setDoc(doc(as(ALICE), "items", `a${++n}`), newItem(b)));
       await assertFails(setDoc(doc(as(ALICE), "works", `custom_a${n}`), newWork(b)));
@@ -610,22 +773,54 @@ describe("authors (items and custom works)", () => {
 
 describe("timestamps must be serverTimestamp()", () => {
   it("profiles, custom works, shelves, reviews and watches", async () => {
-    await assertFails(setDoc(doc(as(BOB), "profiles", BOB), { name: "Bob", pickupNote: null, createdAt: t0, updatedAt: serverTimestamp() }));
+    await assertFails(
+      setDoc(doc(as(BOB), "profiles", BOB), {
+        name: "Bob",
+        pickupNote: null,
+        createdAt: t0,
+        updatedAt: serverTimestamp(),
+      }),
+    );
     await assertFails(updateDoc(doc(as(ALICE), "profiles", ALICE), { name: "Alice R" }));
-    await assertFails(setDoc(doc(as(BOB), "works", "custom_bobT"), {
-      category: "book", source: "custom", title: "T", authors: [], description: null, coverUrl: null,
-      firstPublishYear: null, isCustom: true, createdBy: BOB, createdAt: t0, updatedAt: t0,
-    }));
+    await assertFails(
+      setDoc(doc(as(BOB), "works", "custom_bobT"), {
+        category: "book",
+        source: "custom",
+        title: "T",
+        authors: [],
+        description: null,
+        coverUrl: null,
+        firstPublishYear: null,
+        isCustom: true,
+        createdBy: BOB,
+        createdAt: t0,
+        updatedAt: t0,
+      }),
+    );
     await assertFails(updateDoc(doc(as(ALICE), "works", CUSTOM), { title: "New title" }));
-    await assertFails(setDoc(doc(as(BOB), "shelves", "bT"), {
-      ownerId: BOB, name: "T", isPublic: true, sortOrder: 1, createdAt: t0, updatedAt: serverTimestamp(),
-    }));
+    await assertFails(
+      setDoc(doc(as(BOB), "shelves", "bT"), {
+        ownerId: BOB,
+        name: "T",
+        isPublic: true,
+        sortOrder: 1,
+        createdAt: t0,
+        updatedAt: serverTimestamp(),
+      }),
+    );
     await assertFails(updateDoc(doc(as(ALICE), "shelves", "aPublic"), { sortOrder: 9 }));
     await assertFails(setDoc(doc(as(BOB), "reviews", `${WORK}_${BOB}`), review(WORK, BOB)));
     await assertFails(updateDoc(doc(as(ALICE), "reviews", `${WORK}_${ALICE}`), { rating: 1 }));
-    await assertFails(setDoc(doc(as(BOB), "watches", `${BOB}_back_i1`), {
-      uid: BOB, type: "back", targetId: "i1", workId: WORK, title: "The Hobbit", createdAt: t0,
-    }));
+    await assertFails(
+      setDoc(doc(as(BOB), "watches", `${BOB}_back_i1`), {
+        uid: BOB,
+        type: "back",
+        targetId: "i1",
+        workId: WORK,
+        title: "The Hobbit",
+        createdAt: t0,
+      }),
+    );
   });
 });
 
@@ -671,9 +866,7 @@ describe("readings", () => {
   const r = (workId: string, uid: string, o: Record<string, unknown> = {}) =>
     reading(workId, uid, { createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...o });
   const hideAlicesReading = () =>
-    env.withSecurityRulesDisabled((ctx) =>
-      updateDoc(doc(ctx.firestore(), "profiles", ALICE), { shareReading: false })
-    );
+    env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), "profiles", ALICE), { shareReading: false }));
 
   it("seen by the reader and by people who have them saved, not by others", async () => {
     const id = `${WORK}_${ALICE}`;
@@ -725,13 +918,23 @@ describe("readings", () => {
   it("the reader can finish, re-read and delete; others can't", async () => {
     const id = `${WORK}_${ALICE}`;
     await assertSucceeds(
-      updateDoc(doc(as(ALICE), "readings", id), { status: "finished", finishedAt: serverTimestamp(), updatedAt: serverTimestamp() })
+      updateDoc(doc(as(ALICE), "readings", id), {
+        status: "finished",
+        finishedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
     );
     await assertSucceeds(
-      updateDoc(doc(as(ALICE), "readings", id), { status: "reading", startedAt: serverTimestamp(), updatedAt: serverTimestamp() })
+      updateDoc(doc(as(ALICE), "readings", id), {
+        status: "reading",
+        startedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
     );
     await assertFails(updateDoc(doc(as(ALICE), "readings", id), { uid: BOB, updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(doc(as(BOB), "readings", id), { status: "finished", finishedAt: t0, updatedAt: serverTimestamp() }));
+    await assertFails(
+      updateDoc(doc(as(BOB), "readings", id), { status: "finished", finishedAt: t0, updatedAt: serverTimestamp() }),
+    );
     await assertFails(deleteDoc(doc(as(BOB), "readings", id)));
     await assertSucceeds(deleteDoc(doc(as(ALICE), "readings", id)));
   });
@@ -739,7 +942,12 @@ describe("readings", () => {
 
 describe("watches", () => {
   const w = (uid: string, type: string, targetId: string, workId = WORK) => ({
-    uid, type, targetId, workId, title: "The Hobbit", createdAt: serverTimestamp(),
+    uid,
+    type,
+    targetId,
+    workId,
+    title: "The Hobbit",
+    createdAt: serverTimestamp(),
   });
 
   it("private to the owner (get, list)", async () => {

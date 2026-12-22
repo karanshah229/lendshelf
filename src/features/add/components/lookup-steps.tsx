@@ -193,7 +193,8 @@ export function useLookupLine(progress: LookupProgress | null): { title: string;
   const seconds = useSecondsSince(progress?.stepStartedAt ?? 0, !!step);
   if (!progress || !step) return { title: 'Looking up…', detail: '' };
   const index = progress.steps.indexOf(step) + 1;
-  const name = step.source === 'web' ? 'Searching the web' : `Checking ${STEP_COPY[step.source].name}`;
+  const name =
+    step.source === 'web' ? 'Searching the web' : `Checking ${STEP_COPY[step.source].name}`;
   const slow = seconds >= SLOW_AFTER_S[step.source];
   return {
     title: `${name}…`,
@@ -238,7 +239,9 @@ export function WebSources({ suggestion, isbn }: { suggestion: WebSuggestion; is
   const sites = suggestion.sources.map((s) => ({ label: s.title || siteName(s.url), url: s.url }));
   return (
     <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-1">
-      <Text className="text-xs text-muted-foreground">{sites.length ? 'Seen on' : 'Check it:'}</Text>
+      <Text className="text-xs text-muted-foreground">
+        {sites.length ? 'Seen on' : 'Check it:'}
+      </Text>
       {sites.map((s) => (
         <SourceLink key={s.url} label={s.label} url={s.url} last={false} />
       ))}
@@ -270,9 +273,7 @@ export function WebMatchCard({
     <View className="gap-3 rounded-lg border border-border bg-card p-3">
       <View className="flex-row items-center gap-1.5">
         <Icon as={Globe} size={14} className="text-muted-foreground" />
-        <Text className="text-xs font-medium text-muted-foreground">
-          Found by web search
-        </Text>
+        <Text className="text-xs font-medium text-muted-foreground">Found by web search</Text>
       </View>
       <View className="gap-0.5">
         <Text className="text-base font-semibold leading-5">{suggestion.title}</Text>

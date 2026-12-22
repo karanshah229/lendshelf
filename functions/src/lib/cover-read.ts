@@ -45,7 +45,11 @@ export function parseCoverAnswer(text: string): CoverText | null {
 }
 
 /** Ask Gemini what the photo says. Null when it can't read a book there. Throws BookSourceError when the API fails. */
-export async function readCoverText(image: string, mimeType: string, generate: GenerateContent): Promise<CoverText | null> {
+export async function readCoverText(
+  image: string,
+  mimeType: string,
+  generate: GenerateContent,
+): Promise<CoverText | null> {
   let text: string | null;
   try {
     text = answerText(

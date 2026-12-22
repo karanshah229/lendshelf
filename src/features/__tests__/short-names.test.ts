@@ -52,7 +52,9 @@ describe('short names never collide (QA Android #4)', () => {
     expect(acceptDeclinesWarning(['Kabir Shah', 'Kabir Das'])).toMatch(
       /^Requests from Kabir Shah and Kabir Das will be declined\./
     );
-    expect(hideSheet('Dune', ['Ravi', 'Ravi']).description).toMatch(/declines requests from Ravi and Ravi\./);
+    expect(hideSheet('Dune', ['Ravi', 'Ravi']).description).toMatch(
+      /declines requests from Ravi and Ravi\./
+    );
   });
 
   it('WhatsApp greetings use the profile first name, not widened by the circle', () => {

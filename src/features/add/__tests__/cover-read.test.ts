@@ -1,4 +1,9 @@
-import { fillFromCover, listFields, photoBase64, readableMimeType } from '@/features/add/cover-read';
+import {
+  fillFromCover,
+  listFields,
+  photoBase64,
+  readableMimeType,
+} from '@/features/add/cover-read';
 import type { CoverText } from '@/lib/api';
 
 const read: CoverText = {
@@ -28,7 +33,9 @@ describe('cover reading helpers', () => {
       fields: { title: 'गोदान', authors: 'प्रेमचंद', isbn: '978 9352 139071' },
       filled: ['title', 'author', 'ISBN'],
     });
-    expect(fillFromCover({ title: 'Godaan', authors: '', isbn: ' ' }, { ...read, isbn: null })).toEqual({
+    expect(
+      fillFromCover({ title: 'Godaan', authors: '', isbn: ' ' }, { ...read, isbn: null })
+    ).toEqual({
       fields: { title: 'Godaan', authors: 'प्रेमचंद', isbn: ' ' },
       filled: ['author'],
     });

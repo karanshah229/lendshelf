@@ -64,7 +64,10 @@ const EXT_TYPES: Record<string, CoverContentType> = {
  * (e.g. GIF, SVG). Normalises `image/jpg` → `image/jpeg`. Without a MIME type it is read from a
  * `data:` URI or the file extension; if still unknown, JPEG (what the picker produces).
  */
-export function coverContentType(mime: string | null | undefined, uri: string): CoverContentType | null {
+export function coverContentType(
+  mime: string | null | undefined,
+  uri: string
+): CoverContentType | null {
   let type = mime?.trim().toLowerCase() || null;
   if (!type) {
     type = /^data:([^;,]+)/i.exec(uri)?.[1]?.toLowerCase() ?? null;

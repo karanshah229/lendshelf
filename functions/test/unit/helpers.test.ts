@@ -20,9 +20,12 @@ describe("normalisePhone", () => {
     expect(normalisePhone(input)).toBe(out);
   });
 
-  it.each(["", "abc", "12345", "+0123456789", "+91900000000123456", "+91 abc 123", "1234567"])("rejects %j", (input) => {
-    expect(normalisePhone(input)).toBeNull();
-  });
+  it.each(["", "abc", "12345", "+0123456789", "+91900000000123456", "+91 abc 123", "1234567"])(
+    "rejects %j",
+    (input) => {
+      expect(normalisePhone(input)).toBeNull();
+    },
+  );
 
   it("uses a different default calling code when asked", () => {
     expect(normalisePhone("4155552671", "1")).toBe("+14155552671");

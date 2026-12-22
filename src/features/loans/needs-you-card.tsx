@@ -575,14 +575,8 @@ function Primary({
   /** This button's own action is running (defaults to `busy`). */
   spinning?: boolean;
 }) {
-  const compact = useContext(Compact);
   return (
-    <Button
-      className={cn('min-w-28 flex-1', compact ? 'min-h-12' : 'min-h-12')}
-      onPress={onPress}
-      disabled={busy}
-      hitSlop={HIT}
-    >
+    <Button className={'min-h-12 min-w-28 flex-1'} onPress={onPress} disabled={busy} hitSlop={HIT}>
       {(spinning ?? busy) ? (
         <ActivityIndicator size="small" />
       ) : (
@@ -607,11 +601,10 @@ function Secondary({
   /** This button's own action is running. */
   spinning?: boolean;
 }) {
-  const compact = useContext(Compact);
   return (
     <Button
       variant="outline"
-      className={cn('min-w-28 flex-1', compact ? 'min-h-12' : 'min-h-12')}
+      className={'min-h-12 min-w-28 flex-1'}
       onPress={onPress}
       disabled={busy}
       hitSlop={HIT}

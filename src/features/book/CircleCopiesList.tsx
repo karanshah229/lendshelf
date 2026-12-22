@@ -49,11 +49,7 @@ export function CircleCopiesList({
                 router.push({ pathname: '/copy/[itemId]', params: { itemId: c.item.id } })
               }
               // Status and edition in words, not only the badge colour (F8).
-              accessibilityLabel={[
-                c.isMine ? 'You' : name,
-                statusBadgeText(c.status),
-                edition,
-              ]
+              accessibilityLabel={[c.isMine ? 'You' : name, statusBadgeText(c.status), edition]
                 .filter(Boolean)
                 .join(', ')}
               leading={<PersonAvatar name={c.isMine ? myName : name} size="md" />}

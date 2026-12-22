@@ -30,7 +30,10 @@ export async function setShelfVisibility(deps: Deps, caller: Caller, data: unkno
       db.collection(COL.items).where("ownerId", "==", caller.uid).where("shelfId", "==", shelfId),
     );
     if (items.size > MAX_ITEMS_PER_SHELF_OP) {
-      throw new HttpsError("resource-exhausted", `This collection has more than ${MAX_ITEMS_PER_SHELF_OP} books; split it first.`);
+      throw new HttpsError(
+        "resource-exhausted",
+        `This collection has more than ${MAX_ITEMS_PER_SHELF_OP} books; split it first.`,
+      );
     }
     const now = ts(deps.now());
     tx.update(shelf.ref, { isPublic, updatedAt: now });
@@ -63,7 +66,10 @@ export async function deleteShelf(deps: Deps, caller: Caller, data: unknown): Pr
       db.collection(COL.items).where("ownerId", "==", caller.uid).where("shelfId", "==", shelfId),
     );
     if (items.size > MAX_ITEMS_PER_SHELF_OP) {
-      throw new HttpsError("resource-exhausted", `This collection has more than ${MAX_ITEMS_PER_SHELF_OP} books; move some first.`);
+      throw new HttpsError(
+        "resource-exhausted",
+        `This collection has more than ${MAX_ITEMS_PER_SHELF_OP} books; move some first.`,
+      );
     }
     const targetPublic = (target.data() as ShelfDoc).isPublic;
     const now = ts(deps.now());

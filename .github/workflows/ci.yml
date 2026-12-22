@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: App and web (typecheck, lint, format, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-coverage
+          path: coverage/lcov.info
+
+  functions:
+    name: Cloud Functions (typecheck, unit, rules, integration)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:unit:coverage
+      - run: npm run build
+      - run: npm run test:rules
+      - run: npm run test:integration
+      - uses: actions/upload-artifact@v4
+        with:
+          name: functions-coverage
+          path: functions/coverage/lcov.info
+
+  sonar:
+    name: SonarQube analysis
+    needs: [app, functions]
+    runs-on: ubuntu-latest
+    # Runs once a SONAR_TOKEN secret exists (SonarQube Cloud, or a server with SONAR_HOST_URL).
+    if: ${{ vars.SONAR_ENABLED == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-coverage
+          path: coverage
+      - uses: actions/download-artifact@v4
+        with:
+          name: functions-coverage
+          path: functions/coverage
+      - uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || 'https://sonarcloud.io' }}

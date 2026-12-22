@@ -93,7 +93,12 @@ describe('ownerStatus', () => {
         true,
         NOW
       )
-    ).toEqual({ kind: 'lent', label: 'Out · back 12 Dec', short: 'Out · back 12 Dec', tone: 'lent' });
+    ).toEqual({
+      kind: 'lent',
+      label: 'Out · back 12 Dec',
+      short: 'Out · back 12 Dec',
+      tone: 'lent',
+    });
     expect(
       ownerStatus(
         { loanState: 'lent', visibility: 'hidden', dueDate: new Date(2026, 10, 18) },

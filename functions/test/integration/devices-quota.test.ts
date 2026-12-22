@@ -1,6 +1,15 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { cleanupClients, clearEmulators, createUser, db, expectCode, getDoc, nextPhone, type TestUser } from "./helpers.js";
+import {
+  cleanupClients,
+  clearEmulators,
+  createUser,
+  db,
+  expectCode,
+  getDoc,
+  nextPhone,
+  type TestUser,
+} from "./helpers.js";
 import { COL, type UserDoc } from "../../src/model.js";
 
 let asha: TestUser;
@@ -35,9 +44,12 @@ describe("registerPushToken / unregisterPushToken", () => {
   });
 
   it("keeps the 20 newest tokens", async () => {
-    await db.collection(COL.users).doc(asha.uid).update({
-      pushTokens: Array.from({ length: 20 }, (_, i) => token(`old${i}`)),
-    });
+    await db
+      .collection(COL.users)
+      .doc(asha.uid)
+      .update({
+        pushTokens: Array.from({ length: 20 }, (_, i) => token(`old${i}`)),
+      });
     await asha.call("registerPushToken", { token: token("newest") });
     const tokens = await tokensOf(asha);
     expect(tokens).toHaveLength(20);

@@ -13,11 +13,16 @@ import {
   WEB_LOOKUP_ATTEMPTS,
 } from "../../src/lib/web-lookup.js";
 
-const ANSWER = '{"found": true, "title": "Database Internals", "subtitle": null, "authors": ["Alex Petrov"], "publisher": "Shroff", "year": 2019}';
+const ANSWER =
+  '{"found": true, "title": "Database Internals", "subtitle": null, "authors": ["Alex Petrov"], "publisher": "Shroff", "year": 2019}';
 const redirect = (n: number) => `https://vertexaisearch.cloud.google.com/grounding-api-redirect/${n}`;
 
 /** A grounded Gemini reply: a sentence, the JSON answer, and the pages it used. */
-function reply(text: string, sites: string[] = ["buybooksindia.com", "sapnaonline.com"], finishReason = "STOP"): GeminiResponse {
+function reply(
+  text: string,
+  sites: string[] = ["buybooksindia.com", "sapnaonline.com"],
+  finishReason = "STOP",
+): GeminiResponse {
   return {
     candidates: [
       {
@@ -50,7 +55,11 @@ describe("web lookup helpers", () => {
       publisher: "Shroff",
       year: 2019,
     });
-    expect(parseWebAnswer('{"found": true, "title": "Golden Hindi", "subtitle": "Class 7", "authors": [], "publisher": null, "year": "2020"}')).toEqual({
+    expect(
+      parseWebAnswer(
+        '{"found": true, "title": "Golden Hindi", "subtitle": "Class 7", "authors": [], "publisher": null, "year": "2020"}',
+      ),
+    ).toEqual({
       title: "Golden Hindi: Class 7",
       authors: [],
       publisher: null,
@@ -68,7 +77,9 @@ describe("web lookup helpers", () => {
 
   it("sourcesFrom keeps one link per site, at most 3, and skips unusable ones", () => {
     const r = reply(ANSWER, ["www.sapnaonline.com", "sapnaonline.com", "ebay.com", "", "mypustak.com", "biblio.com"]);
-    r.candidates![0]!.groundingMetadata!.groundingChunks!.push({ web: { uri: "http://insecure.example", title: "insecure.example" } });
+    r.candidates![0]!.groundingMetadata!.groundingChunks!.push({
+      web: { uri: "http://insecure.example", title: "insecure.example" },
+    });
     expect(sourcesFrom(r)).toEqual([
       { title: "sapnaonline.com", url: redirect(0) },
       { title: "ebay.com", url: redirect(2) },
@@ -95,7 +106,7 @@ describe("findBookOnWeb", () => {
     expect(generate).toHaveBeenCalledTimes(WEB_LOOKUP_ATTEMPTS);
     const request = generate.mock.calls[0]![0];
     expect(request.tools).toEqual([{ googleSearch: {} }]);
-    expect(request.contents[0]!.parts[0]!.text).toContain("9789352139071");
+    expect(request.contents[0]!.parts[0]).toEqual({ text: expect.stringContaining("9789352139071") });
   });
 
   it("one hit among misses and failures is enough, and an answer with sites wins", async () => {

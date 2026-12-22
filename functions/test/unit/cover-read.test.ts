@@ -10,12 +10,18 @@ const reply = (text: string, finishReason = "STOP"): GeminiResponse => ({
 describe("parseCoverAnswer", () => {
   it("reads title, authors, a printed ISBN and the language", () => {
     expect(
-      parseCoverAnswer('{"found": true, "title": " गोदान ", "authors": ["प्रेमचंद", "प्रेमचंद"], "isbn": "978-93-5213-907-1", "language": "HI"}'),
+      parseCoverAnswer(
+        '{"found": true, "title": " गोदान ", "authors": ["प्रेमचंद", "प्रेमचंद"], "isbn": "978-93-5213-907-1", "language": "HI"}',
+      ),
     ).toEqual({ title: "गोदान", authors: ["प्रेमचंद"], isbn: "9789352139071", language: "hi" });
   });
 
   it("drops an invalid ISBN or language code but keeps the rest", () => {
-    expect(parseCoverAnswer('{"found": true, "title": "Malgudi Days", "authors": [], "isbn": "12345", "language": "English"}')).toEqual({
+    expect(
+      parseCoverAnswer(
+        '{"found": true, "title": "Malgudi Days", "authors": [], "isbn": "12345", "language": "English"}',
+      ),
+    ).toEqual({
       title: "Malgudi Days",
       authors: [],
       isbn: null,
@@ -32,7 +38,11 @@ describe("parseCoverAnswer", () => {
 
 describe("readCoverText", () => {
   it("sends the photo inline with a JSON reply and no web search", async () => {
-    const generate = vi.fn(async (_r: GeminiRequest) => reply('{"found": true, "title": "Malgudi Days: Stories", "authors": ["R. K. Narayan"], "isbn": null, "language": "en"}'));
+    const generate = vi.fn(async (_r: GeminiRequest) =>
+      reply(
+        '{"found": true, "title": "Malgudi Days: Stories", "authors": ["R. K. Narayan"], "isbn": null, "language": "en"}',
+      ),
+    );
     expect(await readCoverText("aGVsbG8=", "image/jpeg", generate)).toEqual({
       title: "Malgudi Days: Stories",
       authors: ["R. K. Narayan"],
@@ -46,7 +56,9 @@ describe("readCoverText", () => {
   });
 
   it("null when blocked or cut off", async () => {
-    expect(await readCoverText("aGVsbG8=", "image/png", async () => reply('{"found": true, "title": "X"}', "SAFETY"))).toBeNull();
+    expect(
+      await readCoverText("aGVsbG8=", "image/png", async () => reply('{"found": true, "title": "X"}', "SAFETY")),
+    ).toBeNull();
     expect(await readCoverText("aGVsbG8=", "image/png", async () => ({}))).toBeNull();
   });
 

@@ -16,7 +16,16 @@ import {
   WORK,
   type TestUser,
 } from "./helpers.js";
-import { COL, linkId, reviewId, watchId, type LoanDoc, type ReviewDoc, type WatchDoc, type WorkDoc } from "../../src/model.js";
+import {
+  COL,
+  linkId,
+  reviewId,
+  watchId,
+  type LoanDoc,
+  type ReviewDoc,
+  type WatchDoc,
+  type WorkDoc,
+} from "../../src/model.js";
 
 let zoya: TestUser; // will delete her account
 let asha: TestUser;
@@ -47,24 +56,69 @@ describe("deleteAccount", () => {
     const lentToUncle = await addItem(zoya.uid, { shelfId: priv });
     const requested = await addItem(zoya.uid);
     const now = Timestamp.now();
-    await db.collection(COL.works).doc("custom_zoya1").set({
-      category: "book", source: "custom", title: "Zoya's Poems", authors: ["Zoya Khan"], description: null,
-      coverUrl: null, firstPublishYear: null, isCustom: true, createdBy: zoya.uid, createdAt: now, updatedAt: now,
-    } satisfies WorkDoc);
-    await db.collection(COL.reviews).doc(reviewId(WORK.id, zoya.uid)).set({
-      workId: WORK.id, authorId: zoya.uid, authorName: "Zoya Khan", rating: 5, text: "Classic", createdAt: now, updatedAt: now,
-    } satisfies ReviewDoc);
+    await db
+      .collection(COL.works)
+      .doc("custom_zoya1")
+      .set({
+        category: "book",
+        source: "custom",
+        title: "Zoya's Poems",
+        authors: ["Zoya Khan"],
+        description: null,
+        coverUrl: null,
+        firstPublishYear: null,
+        isCustom: true,
+        createdBy: zoya.uid,
+        createdAt: now,
+        updatedAt: now,
+      } satisfies WorkDoc);
+    await db
+      .collection(COL.reviews)
+      .doc(reviewId(WORK.id, zoya.uid))
+      .set({
+        workId: WORK.id,
+        authorId: zoya.uid,
+        authorName: "Zoya Khan",
+        rating: 5,
+        text: "Classic",
+        createdAt: now,
+        updatedAt: now,
+      } satisfies ReviewDoc);
     await db.collection(COL.readings).doc(`${WORK.id}_${zoya.uid}`).set({
-      workId: WORK.id, uid: zoya.uid, title: "The Hobbit", authors: [], coverUrl: null, status: "reading",
-      startedAt: now, finishedAt: null, createdAt: now, updatedAt: now,
+      workId: WORK.id,
+      uid: zoya.uid,
+      title: "The Hobbit",
+      authors: [],
+      coverUrl: null,
+      status: "reading",
+      startedAt: now,
+      finishedAt: null,
+      createdAt: now,
+      updatedAt: now,
     });
-    await db.collection(COL.watches).doc(watchId(zoya.uid, "wishlist", WORK.id)).set({
-      uid: zoya.uid, type: "wishlist", targetId: WORK.id, workId: WORK.id, title: "The Hobbit", createdAt: now,
-    } satisfies WatchDoc);
+    await db
+      .collection(COL.watches)
+      .doc(watchId(zoya.uid, "wishlist", WORK.id))
+      .set({
+        uid: zoya.uid,
+        type: "wishlist",
+        targetId: WORK.id,
+        workId: WORK.id,
+        title: "The Hobbit",
+        createdAt: now,
+      } satisfies WatchDoc);
     // Someone else watching Zoya's copy
-    await db.collection(COL.watches).doc(watchId(asha.uid, "back", lentToApp)).set({
-      uid: asha.uid, type: "back", targetId: lentToApp, workId: WORK.id, title: "The Hobbit", createdAt: now,
-    } satisfies WatchDoc);
+    await db
+      .collection(COL.watches)
+      .doc(watchId(asha.uid, "back", lentToApp))
+      .set({
+        uid: asha.uid,
+        type: "back",
+        targetId: lentToApp,
+        workId: WORK.id,
+        title: "The Hobbit",
+        createdAt: now,
+      } satisfies WatchDoc);
     // A file in storage
     const bucket = (await import("firebase-admin/storage")).getStorage().bucket();
     await bucket.file(`covers/${zoya.uid}/poems.jpg`).save(Buffer.from([1, 2, 3]), { contentType: "image/jpeg" });
@@ -72,12 +126,19 @@ describe("deleteAccount", () => {
     // Loans: Zoya lends to Ravi (app) and Uncle (non-app); Asha has a request on Zoya's copy;
     // Zoya borrows from Asha and has a pending request with Asha.
     const { loanId: toRavi } = await zoya.call<{ loanId: string }>("recordLoan", {
-      itemId: lentToApp, borrowerName: "Ravi", borrowerPhone: ravi.phone,
+      itemId: lentToApp,
+      borrowerName: "Ravi",
+      borrowerPhone: ravi.phone,
     });
-    const { loanId: toUncle } = await zoya.call<{ loanId: string }>("recordLoan", { itemId: lentToUncle, borrowerName: "Uncle" });
+    const { loanId: toUncle } = await zoya.call<{ loanId: string }>("recordLoan", {
+      itemId: lentToUncle,
+      borrowerName: "Uncle",
+    });
     // Asha has Zoya's book and says she returned it (returnPending).
     const { loanId: toAsha } = await zoya.call<{ loanId: string }>("recordLoan", {
-      itemId: lentToAsha, borrowerName: "Asha", borrowerPhone: asha.phone,
+      itemId: lentToAsha,
+      borrowerName: "Asha",
+      borrowerPhone: asha.phone,
     });
     await asha.call("markReturned", { loanId: toAsha });
     const { loanId: ashaReq } = await asha.call<{ loanId: string }>("requestLoan", { itemId: requested });
@@ -113,13 +174,23 @@ describe("deleteAccount", () => {
 
     // Loans Zoya owned: books still out become ownerLeft (name kept, phone blanked); the non-app one is gone.
     expect(await getDoc<LoanDoc>(COL.loans, toRavi)).toMatchObject({
-      status: "ownerLeft", ownerName: "Zoya Khan", ownerPhone: "", borrowerUid: ravi.uid, returnedAt: null,
+      status: "ownerLeft",
+      ownerName: "Zoya Khan",
+      ownerPhone: "",
+      borrowerUid: ravi.uid,
+      returnedAt: null,
     });
     expect(await getDoc<LoanDoc>(COL.loans, toAsha)).toMatchObject({
-      status: "ownerLeft", ownerName: "Zoya Khan", ownerPhone: "", borrowerUid: asha.uid,
+      status: "ownerLeft",
+      ownerName: "Zoya Khan",
+      ownerPhone: "",
+      borrowerUid: asha.uid,
     });
     // Each borrower (both have Zoya saved) is told exactly once.
-    for (const [u, loanId] of [[ravi, toRavi], [asha, toAsha]] as const) {
+    for (const [u, loanId] of [
+      [ravi, toRavi],
+      [asha, toAsha],
+    ] as const) {
       const left = (await pushesTo(u.uid)).filter((p) => p.data.type === "ownerLeft");
       expect(left).toHaveLength(1);
       expect(left[0]).toMatchObject({
@@ -134,7 +205,10 @@ describe("deleteAccount", () => {
     expect(await getDoc<LoanDoc>(COL.loans, ashaReq)).toMatchObject({ status: "cancelled", borrowerUid: asha.uid });
     // Loans Zoya borrowed: keep the name, drop the uid; open requests are cancelled.
     expect(await getDoc<LoanDoc>(COL.loans, borrowed)).toMatchObject({
-      status: "active", borrowerUid: null, borrowerName: "Zoya Khan", ownerId: asha.uid,
+      status: "active",
+      borrowerUid: null,
+      borrowerName: "Zoya Khan",
+      ownerId: asha.uid,
     });
     // QA B13: marked, so Asha sees "Zoya left LendShelf", not a hand-recorded loan.
     expect((await getDoc<LoanDoc>(COL.loans, borrowed))?.borrowerLeftAt).toBeTruthy();

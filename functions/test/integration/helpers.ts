@@ -4,12 +4,6 @@
  * functions, storage), which sets the *_EMULATOR_HOST env vars. The fallbacks
  * are the same test ports, so a stray run only ever talks to local emulators.
  */
-process.env.GCLOUD_PROJECT ??= "demo-lendshelf";
-process.env.FIRESTORE_EMULATOR_HOST ??= "127.0.0.1:18080";
-process.env.FIREBASE_AUTH_EMULATOR_HOST ??= "127.0.0.1:19099";
-process.env.FIREBASE_STORAGE_EMULATOR_HOST ??= "127.0.0.1:19199";
-process.env.FIREBASE_EMULATOR_HUB ??= "127.0.0.1:14400";
-
 import { deleteApp as deleteAdminApp, getApps as getAdminApps, initializeApp as initAdmin } from "firebase-admin/app";
 import { getAuth as getAdminAuth } from "firebase-admin/auth";
 import { getFirestore as getAdminFirestore, Timestamp, type Firestore } from "firebase-admin/firestore";
@@ -18,7 +12,21 @@ import { connectAuthEmulator, getAuth, signInWithCustomToken } from "firebase/au
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
 import { expect } from "vitest";
 import { computeSharedWithContacts } from "../../src/lib/sharing.js";
-import { COL, defaultShelfId, type ItemDoc, type ShelfDoc, type TestPushDoc, type Visibility, type WorkDoc } from "../../src/model.js";
+import {
+  COL,
+  defaultShelfId,
+  type ItemDoc,
+  type ShelfDoc,
+  type TestPushDoc,
+  type Visibility,
+  type WorkDoc,
+} from "../../src/model.js";
+
+process.env.GCLOUD_PROJECT ??= "demo-lendshelf";
+process.env.FIRESTORE_EMULATOR_HOST ??= "127.0.0.1:18080";
+process.env.FIREBASE_AUTH_EMULATOR_HOST ??= "127.0.0.1:19099";
+process.env.FIREBASE_STORAGE_EMULATOR_HOST ??= "127.0.0.1:19199";
+process.env.FIREBASE_EMULATOR_HUB ??= "127.0.0.1:14400";
 
 export const PROJECT_ID = "demo-lendshelf";
 export const REGION = "asia-south1";
@@ -44,12 +52,18 @@ export function functionsEmulator(): Promise<{ host: string; port: number }> {
 }
 
 export async function clearEmulators(): Promise<void> {
-  const r1 = await fetch(`${FIRESTORE}/emulator/v1/projects/${PROJECT_ID}/databases/(default)/documents`, { method: "DELETE" });
+  const r1 = await fetch(`${FIRESTORE}/emulator/v1/projects/${PROJECT_ID}/databases/(default)/documents`, {
+    method: "DELETE",
+  });
   const r2 = await fetch(`${AUTH}/emulator/v1/projects/${PROJECT_ID}/accounts`, { method: "DELETE" });
   if (!r1.ok || !r2.ok) throw new Error(`Clearing emulators failed: ${r1.status} / ${r2.status}`);
 }
 
-export async function waitFor<T>(fn: () => Promise<T | null | undefined | false>, what: string, timeoutMs = 60_000): Promise<T> {
+export async function waitFor<T>(
+  fn: () => Promise<T | null | undefined | false>,
+  what: string,
+  timeoutMs = 60_000,
+): Promise<T> {
   const start = Date.now();
   for (;;) {
     const v = await fn();
@@ -74,9 +88,16 @@ let appCounter = 0;
 export async function createUser(phone: string, name?: string): Promise<TestUser> {
   const rec = await adminAuth.createUser({ phoneNumber: phone });
   const uid = rec.uid;
-  await waitFor(async () => (await db.collection(COL.users).doc(uid).get()).exists, `users/${uid} from onUserCreated`, 90_000);
+  await waitFor(
+    async () => (await db.collection(COL.users).doc(uid).get()).exists,
+    `users/${uid} from onUserCreated`,
+    90_000,
+  );
 
-  const app = initializeApp({ apiKey: "demo-key", projectId: PROJECT_ID, authDomain: `${PROJECT_ID}.firebaseapp.com` }, `user-${++appCounter}`);
+  const app = initializeApp(
+    { apiKey: "demo-key", projectId: PROJECT_ID, authDomain: `${PROJECT_ID}.firebaseapp.com` },
+    `user-${++appCounter}`,
+  );
   clientApps.push(app);
   const auth = getAuth(app);
   connectAuthEmulator(auth, AUTH, { disableWarnings: true });
@@ -142,7 +163,14 @@ export async function ensureWork(id = WORK.id, doc: WorkDoc = WORK.doc): Promise
 
 export async function addShelf(ownerId: string, name: string, isPublic: boolean, id?: string): Promise<string> {
   const ref = id ? db.collection(COL.shelves).doc(id) : db.collection(COL.shelves).doc();
-  const shelf: ShelfDoc = { ownerId, name, isPublic, sortOrder: 1, createdAt: Timestamp.now(), updatedAt: Timestamp.now() };
+  const shelf: ShelfDoc = {
+    ownerId,
+    name,
+    isPublic,
+    sortOrder: 1,
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now(),
+  };
   await ref.set(shelf);
   return ref.id;
 }

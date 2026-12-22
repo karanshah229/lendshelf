@@ -74,7 +74,11 @@ export function firestoreTokenRemover(db: Firestore) {
 
 /** Test support: in the test emulator every push is recorded in `_testPushes` for the integration tests. */
 export function firestorePushRecorder(db: Firestore) {
-  return async (r: { uids: string[]; message: { title: string; body: string; data?: Record<string, string> }; tokenCount: number }) => {
+  return async (r: {
+    uids: string[];
+    message: { title: string; body: string; data?: Record<string, string> };
+    tokenCount: number;
+  }) => {
     await db.collection(COL.testPushes).add({
       uids: r.uids,
       title: r.message.title,
@@ -164,7 +168,9 @@ export function defaultDeps(): Deps {
     deleteUserFiles: async (uid) => {
       try {
         const { getStorage } = require("firebase-admin/storage") as typeof import("firebase-admin/storage");
-        await getStorage(app).bucket().deleteFiles({ prefix: `covers/${uid}/` });
+        await getStorage(app)
+          .bucket()
+          .deleteFiles({ prefix: `covers/${uid}/` });
       } catch (err) {
         logger.warn("Deleting cover photos failed", { uid, error: String(err) });
       }

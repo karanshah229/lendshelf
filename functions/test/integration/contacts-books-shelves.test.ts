@@ -23,11 +23,11 @@ let meera: TestUser;
 beforeAll(async () => {
   await clearEmulators();
   await ensureWork();
-  [asha, ravi, meera] = await Promise.all([
+  [asha, ravi, meera] = (await Promise.all([
     createUser(nextPhone(), "Asha Rao"),
     createUser(nextPhone(), "Ravi Menon"),
     createUser(nextPhone(), "Meera Iyer"),
-  ]) as [TestUser, TestUser, TestUser];
+  ])) as [TestUser, TestUser, TestUser];
 });
 afterAll(async () => {
   await cleanupClients();
@@ -62,7 +62,10 @@ describe("syncContacts", () => {
     expect(after?.createdAt.toMillis()).toBe(before?.createdAt.toMillis());
     // An empty sync would remove all (more than half): the guard keeps the link...
     const guarded = await asha.call<Res>("syncContacts", { phones: [] });
-    expect(guarded).toEqual({ links: [{ ownerId: meera.uid, ownerPhone: meera.phone, name: "Meera Iyer" }], skippedRemovals: 1 });
+    expect(guarded).toEqual({
+      links: [{ ownerId: meera.uid, ownerPhone: meera.phone, name: "Meera Iyer" }],
+      skippedRemovals: 1,
+    });
     expect(await getDoc(COL.links, linkId(asha.uid, meera.uid))).toBeDefined();
     // ...unless the caller asks to replace.
     await asha.call("syncContacts", { phones: [], replace: true });
@@ -72,13 +75,22 @@ describe("syncContacts", () => {
 
   it("shrink guard: won't remove more than half of the links without replace (B1)", async () => {
     // 10 app users Meera has saved (phoneIndex + links written directly; no Auth users needed).
-    const owners = Array.from({ length: 10 }, (_, i) => ({ uid: `shrink${i}`, phone: `+9197770000${String(i).padStart(2, "0")}` }));
+    const owners = Array.from({ length: 10 }, (_, i) => ({
+      uid: `shrink${i}`,
+      phone: `+9197770000${String(i).padStart(2, "0")}`,
+    }));
     await Promise.all(owners.map((o) => db.collection(COL.phoneIndex).doc(o.phone).set({ uid: o.uid })));
     await Promise.all(
       owners.map((o) =>
-        db.collection(COL.links).doc(linkId(meera.uid, o.uid)).set({
-          viewerId: meera.uid, ownerId: o.uid, ownerPhone: o.phone, createdAt: Timestamp.now(),
-        } satisfies LinkDoc),
+        db
+          .collection(COL.links)
+          .doc(linkId(meera.uid, o.uid))
+          .set({
+            viewerId: meera.uid,
+            ownerId: o.uid,
+            ownerPhone: o.phone,
+            createdAt: Timestamp.now(),
+          } satisfies LinkDoc),
       ),
     );
     const meeraLinks = async () => (await db.collection(COL.links).where("viewerId", "==", meera.uid).get()).size;
@@ -109,20 +121,34 @@ describe("syncContacts", () => {
 
   it("validates input", async () => {
     await expectCode(asha.call("syncContacts", { phones: "nope" }), "invalid-argument");
-    await expectCode(asha.call("syncContacts", { phones: Array(5001).fill("+919000000001") }), "invalid-argument", /5000/);
+    await expectCode(
+      asha.call("syncContacts", { phones: Array(5001).fill("+919000000001") }),
+      "invalid-argument",
+      /5000/,
+    );
   });
 });
 
 describe("resolveBook (isbnIndex path, no network)", () => {
   it("returns the indexed work and edition", async () => {
-    await db.collection(COL.isbnIndex).doc("9780547928227").set({
-      workId: WORK.id,
-      edition: { isbn: "9780547928227", coverUrl: null, language: "en", publisher: "Mariner Books", publishYear: 2012 },
-    });
-    const r = await asha.call<{ workId: string; work: { title: string; createdAt?: unknown }; edition: { publisher: string } }>(
-      "resolveBook",
-      { isbn: "054792822X" },
-    );
+    await db
+      .collection(COL.isbnIndex)
+      .doc("9780547928227")
+      .set({
+        workId: WORK.id,
+        edition: {
+          isbn: "9780547928227",
+          coverUrl: null,
+          language: "en",
+          publisher: "Mariner Books",
+          publishYear: 2012,
+        },
+      });
+    const r = await asha.call<{
+      workId: string;
+      work: { title: string; createdAt?: unknown };
+      edition: { publisher: string };
+    }>("resolveBook", { isbn: "054792822X" });
     expect(r.workId).toBe(WORK.id);
     expect(r.work.title).toBe("The Hobbit");
     expect(r.work.createdAt).toBeUndefined();
@@ -158,26 +184,32 @@ describe("lookupBook / confirmWebBook (no network)", () => {
   });
 
   it("web step with web lookup off: notFound", async () => {
-    expect(await asha.call<Lookup>("lookupBook", { isbn: "9780000000002", source: "web" })).toEqual({ status: "notFound" });
+    expect(await asha.call<Lookup>("lookupBook", { isbn: "9780000000002", source: "web" })).toEqual({
+      status: "notFound",
+    });
   });
 
   it("confirmWebBook makes a Book from the stored suggestion only, and the next lookup finds it", async () => {
     const isbn = "9789352139071";
     await expectCode(asha.call("confirmWebBook", { isbn }), "failed-precondition");
-    await db.collection(COL.webLookups).doc(isbn).set({
-      suggestion: {
-        title: "Database Internals",
-        authors: ["Alex Petrov"],
-        publisher: "Shroff",
-        year: 2019,
-        sources: [{ title: "Bookswagon", url: "https://www.bookswagon.com/x" }],
-      },
-      checkedAt: new Date(),
-    });
-    const r = await asha.call<{ workId: string; work: { title: string; source: string; isCustom: boolean }; edition: { isbn: string; publisher: string } }>(
-      "confirmWebBook",
-      { isbn: "9352139070" },
-    );
+    await db
+      .collection(COL.webLookups)
+      .doc(isbn)
+      .set({
+        suggestion: {
+          title: "Database Internals",
+          authors: ["Alex Petrov"],
+          publisher: "Shroff",
+          year: 2019,
+          sources: [{ title: "Bookswagon", url: "https://www.bookswagon.com/x" }],
+        },
+        checkedAt: new Date(),
+      });
+    const r = await asha.call<{
+      workId: string;
+      work: { title: string; source: string; isCustom: boolean };
+      edition: { isbn: string; publisher: string };
+    }>("confirmWebBook", { isbn: "9352139070" });
     expect(r.workId).toBe(`web_${isbn}`);
     expect(r.work).toMatchObject({ title: "Database Internals", source: "web", isCustom: false });
     expect(r.edition).toMatchObject({ isbn, publisher: "Shroff" });
@@ -211,7 +243,10 @@ describe("setShelfVisibility / deleteShelf", () => {
   });
 
   it("only the owner can change visibility", async () => {
-    await expectCode(asha.call("setShelfVisibility", { shelfId: defaultShelfId(ravi.uid), isPublic: false }), "permission-denied");
+    await expectCode(
+      asha.call("setShelfVisibility", { shelfId: defaultShelfId(ravi.uid), isPublic: false }),
+      "permission-denied",
+    );
     await expectCode(asha.call("setShelfVisibility", { shelfId: "missing", isPublic: false }), "not-found");
     await expectCode(asha.call("setShelfVisibility", { shelfId: defaultShelfId(asha.uid) }), "invalid-argument");
   });
@@ -231,10 +266,20 @@ describe("setShelfVisibility / deleteShelf", () => {
 
   it("can't delete into the same shelf, a missing shelf, or someone else's", async () => {
     const only = defaultShelfId(asha.uid);
-    await expectCode(asha.call("deleteShelf", { shelfId: only, moveToShelfId: only }), "invalid-argument", /different collection/);
+    await expectCode(
+      asha.call("deleteShelf", { shelfId: only, moveToShelfId: only }),
+      "invalid-argument",
+      /different collection/,
+    );
     await expectCode(asha.call("deleteShelf", { shelfId: only, moveToShelfId: "missing" }), "not-found");
-    await expectCode(asha.call("deleteShelf", { shelfId: only, moveToShelfId: defaultShelfId(meera.uid) }), "permission-denied");
-    await expectCode(meera.call("deleteShelf", { shelfId: only, moveToShelfId: defaultShelfId(meera.uid) }), "permission-denied");
+    await expectCode(
+      asha.call("deleteShelf", { shelfId: only, moveToShelfId: defaultShelfId(meera.uid) }),
+      "permission-denied",
+    );
+    await expectCode(
+      meera.call("deleteShelf", { shelfId: only, moveToShelfId: defaultShelfId(meera.uid) }),
+      "permission-denied",
+    );
     // A user always keeps at least one shelf: the only one can't be deleted.
     const mine = await db.collection(COL.shelves).where("ownerId", "==", asha.uid).get();
     expect(mine.size).toBe(1);

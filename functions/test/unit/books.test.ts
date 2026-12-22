@@ -116,9 +116,9 @@ describe("parsers", () => {
   });
 
   it("gbCoverUrl forces https and drops the curl", () => {
-    expect(gbCoverUrl({ imageLinks: { thumbnail: "http://books.google.com/x?id=1&zoom=1&edge=curl&source=gbs_api" } })).toBe(
-      "https://books.google.com/x?id=1&zoom=1&source=gbs_api",
-    );
+    expect(
+      gbCoverUrl({ imageLinks: { thumbnail: "http://books.google.com/x?id=1&zoom=1&edge=curl&source=gbs_api" } }),
+    ).toBe("https://books.google.com/x?id=1&zoom=1&source=gbs_api");
     expect(gbCoverUrl({})).toBeNull();
   });
 });
@@ -186,14 +186,16 @@ describe("Google Books fetcher", () => {
         title: "The Secret of the Nagas: Shiva Trilogy 2",
         authors: ["Amish Tripathi"],
         description: "Today, he is a god. 4000 years ago, he was just a man.",
-        coverUrl: "https://books.google.com/books/content?id=x3qBDwAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+        coverUrl:
+          "https://books.google.com/books/content?id=x3qBDwAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
         firstPublishYear: 2017,
         isCustom: false,
         createdBy: null,
       },
       edition: {
         isbn: "9789386228017",
-        coverUrl: "https://books.google.com/books/content?id=x3qBDwAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+        coverUrl:
+          "https://books.google.com/books/content?id=x3qBDwAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
         language: "en",
         publisher: "Westland",
         publishYear: 2017,
@@ -209,7 +211,8 @@ describe("Google Books fetcher", () => {
 
 describe("Google Books API key", () => {
   const KEY = "test-key";
-  const gbCalls = (calls: { url: string; headers: Record<string, string> }[]) => calls.filter((c) => c.url.startsWith(GB));
+  const gbCalls = (calls: { url: string; headers: Record<string, string> }[]) =>
+    calls.filter((c) => c.url.startsWith(GB));
 
   it("is sent as a header to Google Books only, never in a URL", async () => {
     const f = fakeFetch(NAGAS_ROUTES);
@@ -272,8 +275,15 @@ describe("resolveBook", () => {
 
   it("reuses an existing work for a new edition (no work/author fetch)", async () => {
     await mem.store.createWork("ol_OL27482W", {
-      category: "book", source: "openlibrary", title: "The Hobbit (stored)", authors: ["JRRT"], description: null,
-      coverUrl: null, firstPublishYear: 1937, isCustom: false, createdBy: null,
+      category: "book",
+      source: "openlibrary",
+      title: "The Hobbit (stored)",
+      authors: ["JRRT"],
+      description: null,
+      coverUrl: null,
+      firstPublishYear: 1937,
+      isCustom: false,
+      createdBy: null,
     });
     const { fn, calls } = fakeFetch(HOBBIT_ROUTES);
     const r = await resolveBook({ isbn: "9780547928227" }, { store: mem.store, fetch: fn });
@@ -314,13 +324,18 @@ describe("resolveBook", () => {
   });
 
   it("rejects invalid ISBNs", async () => {
-    await expect(resolveBook({ isbn: "9780547928228" }, { store: mem.store, fetch: fakeFetch({}).fn })).rejects.toMatchObject({
+    await expect(
+      resolveBook({ isbn: "9780547928228" }, { store: mem.store, fetch: fakeFetch({}).fn }),
+    ).rejects.toMatchObject({
       code: "invalid-argument",
     });
   });
 
   it("olWorkKey (from a client search result) without ISBN", async () => {
-    const r = await resolveBook({ olWorkKey: "/works/OL27482W" }, { store: mem.store, fetch: fakeFetch(HOBBIT_ROUTES).fn });
+    const r = await resolveBook(
+      { olWorkKey: "/works/OL27482W" },
+      { store: mem.store, fetch: fakeFetch(HOBBIT_ROUTES).fn },
+    );
     expect(r.workId).toBe("ol_OL27482W");
     expect(r.edition).toEqual({
       isbn: null,
@@ -377,16 +392,23 @@ describe("resolveBook", () => {
   });
 
   it("unknown olWorkKey is not-found; malformed is invalid-argument", async () => {
-    await expect(resolveBook({ olWorkKey: "OL1W" }, { store: mem.store, fetch: fakeFetch({}).fn })).rejects.toMatchObject({
+    await expect(
+      resolveBook({ olWorkKey: "OL1W" }, { store: mem.store, fetch: fakeFetch({}).fn }),
+    ).rejects.toMatchObject({
       code: "not-found",
     });
-    await expect(resolveBook({ olWorkKey: "nope" }, { store: mem.store, fetch: fakeFetch({}).fn })).rejects.toMatchObject({
+    await expect(
+      resolveBook({ olWorkKey: "nope" }, { store: mem.store, fetch: fakeFetch({}).fn }),
+    ).rejects.toMatchObject({
       code: "invalid-argument",
     });
   });
 
   it("gbVolumeId", async () => {
-    const r = await resolveBook({ gbVolumeId: "x3qBDwAAQBAJ" }, { store: mem.store, fetch: fakeFetch(NAGAS_ROUTES).fn });
+    const r = await resolveBook(
+      { gbVolumeId: "x3qBDwAAQBAJ" },
+      { store: mem.store, fetch: fakeFetch(NAGAS_ROUTES).fn },
+    );
     expect(r.workId).toBe("gb_x3qBDwAAQBAJ");
     expect(r.work.title).toBe("The Secret of the Nagas");
     expect(r.edition.publisher).toBe("Westland");
@@ -397,7 +419,9 @@ describe("resolveBook", () => {
       [`${OL}/isbn/9780000000002.json`]: { status: 500 },
       [`${GB}?q=isbn:9780000000002`]: { status: 503 },
     });
-    const err = await resolveBook({ isbn: "9780000000002" }, { store: mem.store, fetch: f.fn }).catch((e: unknown) => e);
+    const err = await resolveBook({ isbn: "9780000000002" }, { store: mem.store, fetch: f.fn }).catch(
+      (e: unknown) => e,
+    );
     expect(err).toMatchObject({ code: "unavailable" });
     // Only a machine-readable reason, so the app can say "catalogue" instead of "offline".
     expect((err as { details?: unknown }).details).toEqual({ reason: "catalogue" });
@@ -408,8 +432,15 @@ describe("resolveBook", () => {
 describe("resolveBook: ISBN given with a work key / volume id (must belong to it)", () => {
   let mem: ReturnType<typeof memoryStore>;
   const otherWork: WorkData = {
-    category: "book", source: "openlibrary", title: "Something Else", authors: ["X"], description: null,
-    coverUrl: "https://covers.openlibrary.org/b/id/1-L.jpg", firstPublishYear: 2000, isCustom: false, createdBy: null,
+    category: "book",
+    source: "openlibrary",
+    title: "Something Else",
+    authors: ["X"],
+    description: null,
+    coverUrl: "https://covers.openlibrary.org/b/id/1-L.jpg",
+    firstPublishYear: 2000,
+    isCustom: false,
+    createdBy: null,
   };
   beforeEach(() => {
     mem = memoryStore();
@@ -417,15 +448,27 @@ describe("resolveBook: ISBN given with a work key / volume id (must belong to it
 
   it("OL: an ISBN whose edition belongs to another work isn't stamped or cached", async () => {
     await mem.store.createWork("ol_OL99W", otherWork);
-    const r = await resolveBook({ olWorkKey: "OL99W", isbn: "9780547928227" }, { store: mem.store, fetch: fakeFetch(HOBBIT_ROUTES).fn });
+    const r = await resolveBook(
+      { olWorkKey: "OL99W", isbn: "9780547928227" },
+      { store: mem.store, fetch: fakeFetch(HOBBIT_ROUTES).fn },
+    );
     expect(r.workId).toBe("ol_OL99W");
-    expect(r.edition).toEqual({ isbn: null, coverUrl: otherWork.coverUrl, language: null, publisher: null, publishYear: null });
+    expect(r.edition).toEqual({
+      isbn: null,
+      coverUrl: otherWork.coverUrl,
+      language: null,
+      publisher: null,
+      publishYear: null,
+    });
     expect(mem.isbns.size).toBe(0);
   });
 
   it("OL: an ISBN Open Library doesn't know (or can't be reached for) isn't cached", async () => {
     await mem.store.createWork("ol_OL99W", otherWork);
-    const r = await resolveBook({ olWorkKey: "OL99W", isbn: "9780000000002" }, { store: mem.store, fetch: fakeFetch({}).fn });
+    const r = await resolveBook(
+      { olWorkKey: "OL99W", isbn: "9780000000002" },
+      { store: mem.store, fetch: fakeFetch({}).fn },
+    );
     expect(r.edition.isbn).toBeNull();
     const down = fakeFetch({ [`${OL}/isbn/9780000000002.json`]: new Error("ECONNRESET") });
     const r2 = await resolveBook({ olWorkKey: "OL99W", isbn: "9780000000002" }, { store: mem.store, fetch: down.fn });
@@ -434,13 +477,19 @@ describe("resolveBook: ISBN given with a work key / volume id (must belong to it
   });
 
   it("GB: cached only when the volume lists the ISBN", async () => {
-    const ok = await resolveBook({ gbVolumeId: "x3qBDwAAQBAJ", isbn: "9789386228017" }, { store: mem.store, fetch: fakeFetch(NAGAS_ROUTES).fn });
+    const ok = await resolveBook(
+      { gbVolumeId: "x3qBDwAAQBAJ", isbn: "9789386228017" },
+      { store: mem.store, fetch: fakeFetch(NAGAS_ROUTES).fn },
+    );
     expect(ok.edition.isbn).toBe("9789386228017");
     expect(mem.isbns.get("9789386228017")?.workId).toBe("gb_x3qBDwAAQBAJ");
 
     // Work now stored: the volume is fetched again to verify a different ISBN.
     const f = fakeFetch(NAGAS_ROUTES);
-    const bad = await resolveBook({ gbVolumeId: "x3qBDwAAQBAJ", isbn: "9780547928227" }, { store: mem.store, fetch: f.fn });
+    const bad = await resolveBook(
+      { gbVolumeId: "x3qBDwAAQBAJ", isbn: "9780547928227" },
+      { store: mem.store, fetch: f.fn },
+    );
     expect(bad.edition.isbn).toBeNull();
     expect(mem.isbns.has("9780547928227")).toBe(false);
     expect(f.calls.map((c) => c.url)).toEqual([`${GB}/x3qBDwAAQBAJ`]);
@@ -449,7 +498,10 @@ describe("resolveBook: ISBN given with a work key / volume id (must belong to it
   it("an ISBN already indexed to another work is never overwritten", async () => {
     await resolveBook({ isbn: "9780547928227" }, { store: mem.store, fetch: fakeFetch(HOBBIT_ROUTES).fn });
     await mem.store.createWork("ol_OL99W", otherWork);
-    await resolveBook({ olWorkKey: "OL99W", isbn: "9780547928227" }, { store: mem.store, fetch: fakeFetch(HOBBIT_ROUTES).fn });
+    await resolveBook(
+      { olWorkKey: "OL99W", isbn: "9780547928227" },
+      { store: mem.store, fetch: fakeFetch(HOBBIT_ROUTES).fn },
+    );
     expect(mem.isbns.get("9780547928227")?.workId).toBe("ol_OL27482W");
   });
 });
@@ -491,19 +543,25 @@ describe("lookupIsbnIn (one step per source)", () => {
 
   it("library: notFound until a catalogue step has indexed the ISBN, then found with no network", async () => {
     const f = fakeFetch(HOBBIT_ROUTES);
-    expect(await lookupIsbnIn("library", "9780547928227", { store: mem.store, fetch: f.fn })).toEqual({ status: "notFound" });
+    expect(await lookupIsbnIn("library", "9780547928227", { store: mem.store, fetch: f.fn })).toEqual({
+      status: "notFound",
+    });
     expect(f.calls).toHaveLength(0);
     const ol = await lookupIsbnIn("openLibrary", "9780547928227", { store: mem.store, fetch: f.fn });
     expect(ol).toMatchObject({ status: "found", book: { workId: "ol_OL27482W" } });
     const before = f.calls.length;
     const lib = await lookupIsbnIn("library", "9780547928227", { store: mem.store, fetch: f.fn });
     expect(lib).toMatchObject({ status: "found", book: { workId: "ol_OL27482W" } });
-    expect(f.calls.length).toBe(before);
+    expect(f.calls).toHaveLength(before);
   });
 
   it("openLibrary: notFound for an ISBN it doesn't know, unavailable when it fails", async () => {
     expect(await lookupIsbnIn("openLibrary", "9789386228017", deps(NAGAS_ROUTES))).toEqual({ status: "notFound" });
-    const down = await lookupIsbnIn("openLibrary", "9789386228017", deps({ [`${OL}/isbn/9789386228017.json`]: { status: 503 } }));
+    const down = await lookupIsbnIn(
+      "openLibrary",
+      "9789386228017",
+      deps({ [`${OL}/isbn/9789386228017.json`]: { status: 503 } }),
+    );
     expect(down.status).toBe("unavailable");
   });
 
@@ -511,7 +569,11 @@ describe("lookupIsbnIn (one step per source)", () => {
     const r = await lookupIsbnIn("googleBooks", "9789386228017", deps(NAGAS_ROUTES));
     expect(r).toMatchObject({ status: "found", book: { workId: "gb_x3qBDwAAQBAJ" } });
     expect(mem.isbns.get("9789386228017")?.workId).toBe("gb_x3qBDwAAQBAJ");
-    const limited = await lookupIsbnIn("googleBooks", "9780000000002", deps({ [`${GB}?q=isbn:9780000000002`]: { status: 429 } }));
+    const limited = await lookupIsbnIn(
+      "googleBooks",
+      "9780000000002",
+      deps({ [`${GB}?q=isbn:9780000000002`]: { status: 429 } }),
+    );
     expect(limited.status).toBe("unavailable");
   });
 

@@ -74,7 +74,11 @@ export async function syncContacts(deps: Deps, caller: Caller, data: unknown): P
   const guarded = replace !== true && removals.length * 2 > existing.size;
   const kept = guarded ? removals.map((r) => r.link) : [];
   if (guarded) {
-    logger.info("syncContacts: shrink guard kept links", { uid, existing: existing.size, skippedRemovals: removals.length });
+    logger.info("syncContacts: shrink guard kept links", {
+      uid,
+      existing: existing.size,
+      skippedRemovals: removals.length,
+    });
   } else {
     removals.forEach((r) => writer.delete(r.ref));
   }

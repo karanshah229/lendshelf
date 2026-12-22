@@ -117,7 +117,11 @@ export function scanQueueReducer(state: ScanQueueState, action: ScanQueueAction)
     case 'failed':
       // Saving a confirmed web match failed: keep the match so the user can try again.
       if (state.entries.some((e) => e.isbn === action.isbn && e.status === 'confirming')) {
-        return patch(state, action.isbn, (e) => ({ ...e, status: 'suggested', error: action.error }));
+        return patch(state, action.isbn, (e) => ({
+          ...e,
+          status: 'suggested',
+          error: action.error,
+        }));
       }
       return patch(state, action.isbn, (e) => ({
         ...e,

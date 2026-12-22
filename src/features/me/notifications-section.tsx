@@ -19,7 +19,8 @@ import { useSessionStore } from '@/stores/session';
 const DETAIL: Record<PushPermission, string> = {
   granted: 'Requests, returns and due-date reminders',
   // E12: with push off, updates are only seen in the app.
-  denied: 'Notifications off. You’ll only see updates when you open the app. Tap to turn them on in Settings.',
+  denied:
+    'Notifications off. You’ll only see updates when you open the app. Tap to turn them on in Settings.',
   undetermined: 'Off · turn on to get told about requests and due dates',
   unsupported: 'Not available on this device',
 };

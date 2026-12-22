@@ -103,7 +103,13 @@ describe('summariseScanQueue', () => {
 });
 
 describe('web matches', () => {
-  const suggestion = { title: 'Om', authors: ['Archana Mirajkar'], publisher: null, year: null, sources: [] };
+  const suggestion = {
+    title: 'Om',
+    authors: ['Archana Mirajkar'],
+    publisher: null,
+    year: null,
+    sources: [],
+  };
 
   it('a web match waits for a yes; confirming, then resolved, makes it ready', () => {
     let s = run({ type: 'scanned', isbn: 'A' }, { type: 'suggested', isbn: 'A', suggestion });
