@@ -2,7 +2,11 @@
 
 LendShelf gets a real web app, built with Vite, React and shadcn/ui on top of a shared `packages/core` taken out of `src/`. The Expo phone app keeps its own React Native UI and uses the same core, so the rules, hooks and stores exist once.
 
-Status: plan only, nothing built yet (2026-12-22). Related pages: [ARCHITECTURE.md](../overview/ARCHITECTURE.md), [CORE-LOGIC.md](../overview/CORE-LOGIC.md), [DECISIONS.md](../../DECISIONS.md).
+Status (2026-12-22): phases 0 to 5 are done. The web app is live on dev (https://lendshelf-dev-app.web.app) and prod (https://lendshelf-app.web.app). Phase 6, web push, is still to do. Where the build differed from this plan:
+
+- **Pages, not dialogs, for Add, Lend, Review and Pick a copy.** They are full pages inside the shell, so they can be linked and reloaded.
+- **Colour tokens are copied, not shared.** `apps/web/src/index.css` repeats the phone app's tokens (NativeWind's CSS pipeline can't import a shared file); the web's light-mode green is darker so white badge text reaches 4.5:1.
+- **The core's paths have no `src/`.** Imports read `@lendshelf/core/features/...`; the Expo app resolves them through tsconfig paths, so Metro keeps picking `.native.ts` files. Related pages: [ARCHITECTURE.md](../overview/ARCHITECTURE.md), [CORE-LOGIC.md](../overview/CORE-LOGIC.md), [DECISIONS.md](../../DECISIONS.md).
 
 ## 1. Why this approach
 

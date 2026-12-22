@@ -68,8 +68,8 @@ Web has no address book, so the Contacts screen lets you add numbers by hand. To
 
 | Env | Firebase project | Selected when | App config comes from | Run / build |
 |---|---|---|---|---|
-| `dev` | `lendshelf-dev` | `APP_ENV=dev`, or `APP_ENV` not set (the default) | `firebase-config/dev/` | `npm run dev:web`; Android: [Android build](#android-build) |
-| `prod` | `lendshelf-prod` | Only `APP_ENV=prod` (never implicit) | `firebase-config/prod/` | `APP_ENV=prod` builds; phone sign-in doesn't work yet (see [Going live](#going-live)) |
+| `dev` | `lendshelf-dev` | `APP_ENV=dev`, or `APP_ENV` not set (the default) | `firebase-config/dev/` | `npm run web:dev`; Android: [Android build](#android-build); web app live at https://lendshelf-dev-app.web.app (`npm run deploy:dev:web`) |
+| `prod` | `lendshelf-prod` | Only `APP_ENV=prod` (never implicit) | `firebase-config/prod/` | `APP_ENV=prod` builds; web app live at https://lendshelf-app.web.app (`npm run deploy:prod:web`, needs the owner's OK) |
 
 Notes:
 
