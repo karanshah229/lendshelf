@@ -13,6 +13,7 @@ import {
   Pencil,
   Phone,
   RefreshCw,
+  ScrollText,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -70,6 +71,7 @@ import type { ThemePreference } from '@lendshelf/core/stores/theme';
 const APP_VERSION = Constants.expoConfig?.version ?? '0.1.0';
 // Added by this change; typed routes regenerate when the dev server runs.
 const PRIVACY_HREF = '/privacy' as Href;
+const TERMS_HREF = '/terms' as Href;
 
 const THEME_OPTIONS: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
   { value: 'system', label: 'System', icon: Monitor },
@@ -306,6 +308,13 @@ export default function MeScreen() {
           label="Privacy policy"
           detail="What we store and how to delete it"
           href={PRIVACY_HREF}
+        />
+        <Separator />
+        <Row
+          icon={ScrollText}
+          label="Terms of use"
+          detail="The rules you agreed to when you signed up"
+          href={TERMS_HREF}
         />
         <Separator />
         <Row

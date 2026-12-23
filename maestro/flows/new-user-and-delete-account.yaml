@@ -28,8 +28,18 @@ tags:
     text: ${CODE_4}
     label: "Type the sign-in code"
 - extendedWaitUntil:
-    visible: "What’s your name.*|Find your people|Home|Found .* people you know|None of your contacts.*"
+    visible: "Terms of use|What’s your name.*|Find your people|Home|Found .* people you know|None of your contacts.*"
     timeout: 60000
+# A new account accepts the terms of use first (step 3 of 5).
+- runFlow:
+    when:
+      visible: "I don’t agree"
+    commands:
+      - assertVisible: "In short"
+      - tapOn: "I agree"
+      - extendedWaitUntil:
+          visible: "What’s your name.*|Find your people|Home|Found .* people you know|None of your contacts.*"
+          timeout: 60000
 - runFlow:
     when:
       visible: "What’s your name.*"

@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '@/components/screen-header';
@@ -11,13 +11,15 @@ export interface AuthShellProps {
   icon: LucideIcon;
   title: string;
   description?: ReactNode;
-  /** Step indicator, e.g. { current: 2, total: 4 }. */
+  /** Step indicator, e.g. { current: 2, total: 5 }. */
   step?: { current: number; total: number };
   /** Show a back button (defaults to whether there's history). */
   back?: boolean | (() => void);
   children: ReactNode;
   /** Pinned to the bottom (primary actions). */
   footer?: ReactNode;
+  /** Long text: on the web, the scroll area takes keyboard focus so arrow keys scroll it. */
+  focusableScroll?: boolean;
 }
 
 /** Layout shared by the sign-in and onboarding screens. */
@@ -29,6 +31,7 @@ export function AuthShell({
   back,
   children,
   footer,
+  focusableScroll = false,
 }: AuthShellProps) {
   const insets = useSafeAreaInsets();
   return (
@@ -43,6 +46,7 @@ export function AuthShell({
         className="flex-1"
         contentContainerClassName="w-full max-w-md self-center px-6 pb-6 pt-2"
         keyboardShouldPersistTaps="handled"
+        {...(Platform.OS === 'web' && focusableScroll ? { tabIndex: 0 as const } : null)}
       >
         {step ? (
           <View

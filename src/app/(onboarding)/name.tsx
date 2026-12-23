@@ -41,7 +41,7 @@ export default function NameScreen() {
     <AuthShell
       icon={UserRound}
       title="What’s your name?"
-      step={{ current: 3, total: 4 }}
+      step={{ current: 4, total: 5 }}
       back={false}
       footer={
         <>
