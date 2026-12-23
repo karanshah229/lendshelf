@@ -165,6 +165,26 @@ describe('routeForNotification', () => {
     expect(hrefFromPath('loans')).toBeNull();
     expect(hrefFromPath('')).toBeNull();
     expect(hrefFromPath(null)).toBeNull();
+    // Slashes at either end are dropped, inner ones are not.
+    expect(hrefFromPath('///loan/abc///')).toEqual({
+      pathname: '/loan/[loanId]',
+      params: { loanId: 'abc' },
+    });
+    expect(hrefFromPath('//book/ol_1?x=/')).toEqual({
+      pathname: '/book/[workId]',
+      params: { workId: 'ol_1' },
+    });
+    expect(hrefFromPath('copy/a%2Fb/')).toEqual({
+      pathname: '/copy/[itemId]',
+      params: { itemId: 'a/b' },
+    });
+    expect(hrefFromPath('/')).toBeNull();
+    expect(hrefFromPath('////')).toBeNull();
+    expect(hrefFromPath('loan//abc')).toBeNull();
+    expect(hrefFromPath('/'.repeat(20000) + 'loan/abc' + '/'.repeat(20000))).toEqual({
+      pathname: '/loan/[loanId]',
+      params: { loanId: 'abc' },
+    });
   });
 });
 

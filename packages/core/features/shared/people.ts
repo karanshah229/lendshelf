@@ -1,5 +1,7 @@
 /** Small helpers for showing people. */
 
+import { trimEndChars } from '../../lib/text';
+
 /** Titles and kinship words that never stand alone as a name ("Dr.", "Mrs", "Aunty"). */
 const TITLES = new Set([
   'dr',
@@ -34,7 +36,7 @@ const TITLES = new Set([
 
 /** A word that can't be shown on its own: a title, an initial ("A."), or any abbreviation ending in ".". */
 function isTitleOrAbbreviation(word: string): boolean {
-  const bare = word.replace(/[.,]+$/, '').toLowerCase();
+  const bare = trimEndChars(word, '.,').toLowerCase();
   if (!bare) return true;
   if (TITLES.has(bare)) return true;
   if (word.endsWith('.')) return true;
@@ -118,7 +120,7 @@ export function shortNames(names: readonly (string | null | undefined)[]): strin
 /** "Asha Rao" → "AR", "kabir" → "K", "Nikhil (neighbour)" → "N", "Dr. Mehta" → "M", "" → "?". */
 export function initials(name: string | null | undefined): string {
   const words = nameWords(name ?? '');
-  const named = words.filter((w) => !TITLES.has(w.replace(/[.,]+$/, '').toLowerCase()));
+  const named = words.filter((w) => !TITLES.has(trimEndChars(w, '.,').toLowerCase()));
   const parts = named.length ? named : words;
   if (!parts.length) return '?';
   const letter = (w: string) => Array.from(w).find((ch) => /[\p{L}\p{N}]/u.test(ch)) ?? '';

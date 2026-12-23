@@ -3,6 +3,8 @@
  * Case- and diacritics-insensitive; results are grouped by Book (workId) and ranked.
  */
 
+import { isWhitespace } from './text';
+
 export interface SearchableCopy {
   workId: string;
   title: string;
@@ -177,7 +179,27 @@ export interface CatalogueLike {
 
 /** The main title: the part before a subtitle separator (":", " - ", "("). */
 export function mainTitle(title: string): string {
-  return normaliseText(title.split(/\s*[:(]\s*|\s+[-–—]\s+/)[0] ?? title);
+  return normaliseText(title.slice(0, subtitleStart(title)));
+}
+
+/**
+ * Where the subtitle part starts: the spaces before the first ":" or "(", or before the
+ * first dash with spaces on both sides; `title.length` when there's none.
+ */
+function subtitleStart(title: string): number {
+  for (let i = 0; i < title.length; i++) {
+    const ch = title[i]!;
+    const isDash =
+      (ch === '-' || ch === '–' || ch === '—') &&
+      isWhitespace(title[i - 1]) &&
+      isWhitespace(title[i + 1]);
+    if (ch === ':' || ch === '(' || isDash) {
+      let start = i;
+      while (start > 0 && isWhitespace(title[start - 1])) start--;
+      return start;
+    }
+  }
+  return title.length;
 }
 
 const DERIVATIVE_TITLE = new RegExp(

@@ -21,6 +21,23 @@ describe('catalogue outages (QA Pixel C)', () => {
 });
 
 describe('errorMessage (QA B3: never codes or "[400]")', () => {
+  it('drops only a final one-to-three digit status', () => {
+    const msg = (m: string) => errorMessage(fnError('functions/invalid-argument', m));
+    expect(msg('Bad input [400]')).toBe('Bad input');
+    expect(msg('Bad input [400]  \n')).toBe('Bad input');
+    expect(msg('Bad input[400]')).toBe('Bad input');
+    expect(msg('Bad input [1]')).toBe('Bad input');
+    expect(msg('Bad input [4000]')).toBe('Bad input [4000]');
+    expect(msg('Bad input [40a]')).toBe('Bad input [40a]');
+    expect(msg('Bad input [] ')).toBe('Bad input []');
+    expect(msg('Bad [400] input')).toBe('Bad [400] input');
+    expect(msg('Bad input [400] [500]')).toBe('Bad input [400]');
+    expect(msg('[functions/x] Bad input [400]')).toBe('Bad input');
+    expect(msg('[400]')).toBe('Something went wrong. Please try again.');
+    expect(msg('   ')).toBe('Something went wrong. Please try again.');
+    expect(msg('Bad' + ' '.repeat(20000) + '[400]')).toBe('Bad');
+  });
+
   it('drops the web SDK status suffix and rewrites loan-state errors in words', () => {
     expect(
       errorMessage(

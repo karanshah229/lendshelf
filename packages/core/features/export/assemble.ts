@@ -5,6 +5,7 @@
  */
 import { toISODate } from '../../lib/dates';
 import { buildCopiesCsv, buildExportJson, serialise, type ExportJson } from '../../lib/export';
+import { compareCodeUnits } from '../../lib/text';
 import type { Item, Loan, Profile, Reading, Review, Shelf, Work, WithId } from '../../types/model';
 
 export type ExportFormat = 'csv' | 'json';
@@ -41,7 +42,7 @@ export function mergeLoans(a: readonly WithId<Loan>[], b: readonly WithId<Loan>[
 
 /** Distinct Book ids of my copies. */
 export function workIdsOf(items: readonly Pick<Item, 'workId'>[]): string[] {
-  return [...new Set(items.map((i) => i.workId).filter(Boolean))].sort();
+  return [...new Set(items.map((i) => i.workId).filter(Boolean))].sort(compareCodeUnits);
 }
 
 /** The JSON export with the Books of my copies (by title) and my reading (latest started first). */

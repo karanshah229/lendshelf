@@ -6,6 +6,7 @@ import { useEffect, useMemo } from 'react';
 
 import { useLinkMap } from '../../hooks/use-links';
 import { formatPhone } from '../../lib/phone';
+import { compareCodeUnits } from '../../lib/text';
 import { borrowerGreetName } from '../../lib/whatsapp';
 import { useContactsStore } from '../../stores/contacts';
 import { useProfilesStore } from '../../stores/profiles';
@@ -40,7 +41,7 @@ export function useLoanPeople(loans: readonly Loan[] = []): LoanPeople {
       const other = l.ownerId === uid ? l.borrowerUid : l.ownerId;
       if (other && other !== uid) set.add(other);
     }
-    return [...set].sort();
+    return [...set].sort(compareCodeUnits);
   }, [loans, uid]);
   const key = otherUids.join(',');
   useEffect(() => {

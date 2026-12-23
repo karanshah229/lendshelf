@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
 
 import { db, doc, onSnapshot, type query } from '../firebase';
+import { compareCodeUnits } from '../lib/text';
 import { fromQuerySnap, fromSnap, type WithId } from '../types/model';
 
 export type FirestoreQuery = ReturnType<typeof query>;
@@ -98,7 +99,7 @@ export function useMergedQueries<T>(
   >({});
   const [attempt, setAttempt] = useState(0);
   const buildQuery = useEffectEvent(build);
-  const joined = keys ? [...new Set(keys)].sort().join('|') : null;
+  const joined = keys ? [...new Set(keys)].sort(compareCodeUnits).join('|') : null;
 
   useEffect(() => {
     if (!joined) return;

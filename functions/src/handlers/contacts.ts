@@ -61,6 +61,8 @@ export async function syncContacts(deps: Deps, caller: Caller, data: unknown): P
 
   const existing = await db.collection(COL.links).where("viewerId", "==", uid).get();
   const now = ts(deps.now());
+  // Writes are queued, not awaited one by one: the tracked writer handles each rejection and
+  // `writer.close()` below reports every failure, so the per-write promises are marked `void`.
   const writer = trackedBulkWriter(db);
   const existingOwners = new Set<string>();
   const removals: { ref: DocumentReference; link: LinkDoc }[] = [];
@@ -69,7 +71,7 @@ export async function syncContacts(deps: Deps, caller: Caller, data: unknown): P
     existingOwners.add(link.ownerId);
     const phone = matches.get(link.ownerId);
     if (phone === undefined) removals.push({ ref: d.ref, link });
-    else if (phone !== link.ownerPhone) writer.update(d.ref, { ownerPhone: phone });
+    else if (phone !== link.ownerPhone) void writer.update(d.ref, { ownerPhone: phone });
   }
   const guarded = replace !== true && removals.length * 2 > existing.size;
   const kept = guarded ? removals.map((r) => r.link) : [];
@@ -85,7 +87,7 @@ export async function syncContacts(deps: Deps, caller: Caller, data: unknown): P
   for (const [ownerId, ownerPhone] of matches) {
     if (existingOwners.has(ownerId)) continue;
     const link: LinkDoc = { viewerId: uid, ownerId, ownerPhone, createdAt: now };
-    writer.set(db.collection(COL.links).doc(linkId(uid, ownerId)), link);
+    void writer.set(db.collection(COL.links).doc(linkId(uid, ownerId)), link);
   }
   const failures = await writer.close();
   if (failures.length > 0) {

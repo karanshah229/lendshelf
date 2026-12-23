@@ -108,6 +108,16 @@ export function errorCode(e: unknown): string | null {
   return code.startsWith('auth/') ? code : code.replace(/^(functions|firestore|storage)\//, '');
 }
 
+/** `text` without a trailing status such as " [400]" and the spaces around it. */
+function withoutStatusSuffix(text: string): string {
+  const end = text.trimEnd();
+  const open = end.lastIndexOf('[');
+  if (open === -1 || !end.endsWith(']') || !/^\d{1,3}$/.test(end.slice(open + 1, -1))) {
+    return text;
+  }
+  return end.slice(0, open).trimEnd();
+}
+
 export function errorMessage(
   e: unknown,
   fallback = 'Something went wrong. Please try again.'
@@ -120,10 +130,11 @@ export function errorMessage(
 
   // Strip React Native Firebase's "[functions/not-found] " prefix and the web SDK's
   // " [400]" status suffix: users never see codes (QA B3).
-  const message = (e instanceof Error ? e.message : typeof e === 'string' ? e : '')
-    .replace(/^\[[^\]]+\]\s*/, '')
-    .replace(/\s*\[\d{1,3}\]\s*$/, '')
-    .trim();
+  const withoutPrefix = (e instanceof Error ? e.message : typeof e === 'string' ? e : '').replace(
+    /^\[[^\]]+\]\s*/,
+    ''
+  );
+  const message = withoutStatusSuffix(withoutPrefix).trim();
   const isCallableError = !!raw && (raw.startsWith('functions/') || !raw.includes('/'));
   const technical =
     !message || message === code || /^(Backend error status|Unknown backend error)/.test(message);

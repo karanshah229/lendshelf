@@ -139,6 +139,13 @@ describe('helpers', () => {
 
   it('collects distinct work ids', () => {
     expect(workIdsOf(data.items)).toEqual(['ol_1', 'ol_2']);
+    // Code-unit order, as before: upper case before "_" before lower case.
+    expect(workIdsOf(['b', 'B', '_', 'a', '', 'b'].map((workId) => ({ workId })))).toEqual([
+      'B',
+      '_',
+      'a',
+      'b',
+    ]);
   });
 
   it('names files by date', () => {

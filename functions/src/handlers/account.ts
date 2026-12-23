@@ -142,6 +142,8 @@ export async function deleteAccount(deps: Deps, caller: Caller): Promise<DeleteA
   const uid = caller.uid;
   const now = ts(deps.now());
   const counts: Record<string, number> = {};
+  // Writes are queued, not awaited one by one: the tracked writer handles each rejection and
+  // `writer.close()` below reports every failure, so the per-write promises are marked `void`.
   const writer = trackedBulkWriter(db);
 
   // Loans they own: close them. A book still out with an app borrower becomes
@@ -155,7 +157,7 @@ export async function deleteAccount(deps: Deps, caller: Caller): Promise<DeleteA
   for (const d of ownedLoans.docs) {
     const loan = d.data() as LoanDoc;
     if (loan.borrowerUid === null) {
-      writer.delete(d.ref);
+      void writer.delete(d.ref);
     } else {
       const patch: Record<string, unknown> = { ownerPhone: "", updatedAt: now };
       if (loan.status === "requested") patch.status = "cancelled";
@@ -184,14 +186,14 @@ export async function deleteAccount(deps: Deps, caller: Caller): Promise<DeleteA
     // borrowerLeftAt: the owner sees "Zoya left LendShelf" rather than a hand-recorded loan.
     const patch: Record<string, unknown> = { borrowerUid: null, borrowerLeftAt: now, updatedAt: now };
     if (loan.status === "requested") patch.status = "cancelled";
-    writer.update(d.ref, patch);
+    void writer.update(d.ref, patch);
   }
   counts.loansAnonymised = borrowed.size;
 
   // Items, and other people's "back" watches on them.
   const items = await db.collection(COL.items).where("ownerId", "==", uid).get();
   const itemIds = items.docs.map((d) => d.id);
-  for (const d of items.docs) writer.delete(d.ref);
+  for (const d of items.docs) void writer.delete(d.ref);
   counts.items = items.size;
   let backWatches = 0;
   for (let i = 0; i < itemIds.length; i += 30) {
@@ -227,12 +229,12 @@ export async function deleteAccount(deps: Deps, caller: Caller): Promise<DeleteA
   for (const p of phones) {
     const ref = db.collection(COL.phoneIndex).doc(p);
     const snap = await ref.get();
-    if (snap.exists && snap.data()?.uid === uid) writer.delete(ref);
+    if (snap.exists && snap.data()?.uid === uid) void writer.delete(ref);
   }
 
-  writer.delete(db.collection(COL.profiles).doc(uid));
-  writer.delete(db.collection(COL.rateLimits).doc(uid));
-  writer.delete(userSnap.ref);
+  void writer.delete(db.collection(COL.profiles).doc(uid));
+  void writer.delete(db.collection(COL.rateLimits).doc(uid));
+  void writer.delete(userSnap.ref);
   const failures = await writer.close();
   for (const p of ownerLeftPushes) {
     try {

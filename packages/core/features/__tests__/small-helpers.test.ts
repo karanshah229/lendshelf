@@ -53,6 +53,51 @@ describe('cleanDescription', () => {
     expect(cleanDescription('   ')).toBeNull();
     expect(cleanDescription(null)).toBeNull();
   });
+
+  it('cuts at a dashed rule only when the dashes stand on their own line', () => {
+    expect(cleanDescription('')).toBeNull();
+    expect(cleanDescription(' \n\t ')).toBeNull();
+    expect(cleanDescription('Intro\n  -----  \nFooter')).toBe('Intro');
+    expect(cleanDescription('Intro\n---')).toBe('Intro');
+    expect(cleanDescription('Intro\n\n \n---\n\nFooter')).toBe('Intro');
+    expect(cleanDescription('Intro\n--\nMore')).toBe('Intro\n--\nMore');
+    expect(cleanDescription('Intro\n---more')).toBe('Intro\n---more');
+    expect(cleanDescription('Intro ---\nMore')).toBe('Intro ---\nMore');
+    expect(cleanDescription('Intro\n---   x\n-----\nFooter')).toBe('Intro\n---   x');
+  });
+
+  it('unwraps links the way the old patterns did', () => {
+    expect(cleanDescription('[a](b)')).toBe('a');
+    expect(cleanDescription('[](b) and [a]()')).toBe('[](b) and [a]()');
+    expect(cleanDescription('[a[b](u)')).toBe('a[b');
+    expect(cleanDescription('[a][1] and [b][]')).toBe('a and b');
+    expect(cleanDescription('[[x](y)](z)')).toBe('[x](z)');
+    expect(cleanDescription('see [a] (b)')).toBe('see [a] (b)');
+  });
+
+  it('drops reference definitions, with the blank lines before them', () => {
+    expect(cleanDescription('Text\n[1]: https://x more\nNext')).toBe('Text\n\nNext');
+    expect(cleanDescription('Text\n[1]:\n')).toBe('Text\n[1]:');
+    expect(cleanDescription('Text\n\n\n[1]: https://x\nNext')).toBe('Text\n\nNext');
+    expect(cleanDescription('  [1]:\n  https://x tail\nafter')).toBe('after');
+    expect(cleanDescription('a [1]: x')).toBe('a [1]: x');
+  });
+
+  it('removes spaces before punctuation and bold markers', () => {
+    expect(cleanDescription('Hi   .')).toBe('Hi.');
+    expect(cleanDescription('a \t, b  ! c')).toBe('a, b! c');
+    expect(cleanDescription('a  b\t')).toBe('a  b');
+    expect(cleanDescription('A **bold** and __strong__ word')).toBe('A bold and strong word');
+  });
+
+  it('handles long runs of the same character', () => {
+    expect(cleanDescription('\n'.repeat(20000) + 'x')).toBe('x');
+    expect(cleanDescription('['.repeat(20000))).toBe('['.repeat(20000));
+    expect(cleanDescription(' '.repeat(20000) + '.')).toBe('.');
+    expect(cleanDescription('[\n'.repeat(20000))).toBe('[\n'.repeat(19999) + '[');
+    expect(cleanDescription('x' + '\n --'.repeat(20000))).toBe('x' + '\n --'.repeat(20000));
+    expect(cleanDescription('[a]'.repeat(20000))).toBe('a'.repeat(10000));
+  });
 });
 
 describe('popularInCircle', () => {
@@ -153,6 +198,14 @@ describe('people', () => {
     expect(initials('Nikhil (neighbour)')).toBe('N');
     expect(initials('Dr. Mehta')).toBe('M');
     expect(initials('Mrs. A. Iyer')).toBe('AI');
+    // Trailing dots and commas are ignored when spotting titles.
+    expect(initials('Asha Rao.,')).toBe('AR');
+    expect(initials('Dr., Mehta')).toBe('M');
+    expect(initials('Dr.. Mehta')).toBe('M');
+    expect(initials('Mehta Dr.,')).toBe('M');
+    expect(initials('.,')).toBe('?');
+    expect(initials('A., B')).toBe('AB');
+    expect(initials('Dr' + '.,'.repeat(10000) + ' Mehta')).toBe('M');
   });
 
   it('shortens names for labels without ending on a title or initial (QA B2)', () => {
@@ -170,6 +223,12 @@ describe('people', () => {
     expect(shortName(null)).toBe('');
     // A number shown instead of a name stays whole.
     expect(shortName('+91 90000 00002')).toBe('+91 90000 00002');
+    // Titles and initials followed by dots and commas.
+    expect(shortName('Dr., Mehta', [])).toBe('Dr., Mehta');
+    expect(shortName('A., Iyer', [])).toBe('A., Iyer');
+    expect(shortName('Asha., Rao', [])).toBe('Asha.,');
+    expect(shortName('Uncle., Raj', [])).toBe('Uncle., Raj');
+    expect(shortName('..., Raj', [])).toBe('Raj');
   });
 
   it('joins names', () => {

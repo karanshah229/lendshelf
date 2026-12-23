@@ -1,4 +1,4 @@
-import { useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
 
 import { cn } from '@lendshelf/core/lib/utils';
 
@@ -23,6 +23,10 @@ export function OtpInput({
   autoFocus?: boolean;
 }) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
+  // The code step exists only to type this code, so the first box takes focus once on arrival.
+  useEffect(() => {
+    if (autoFocus) refs.current[0]?.focus();
+  }, [autoFocus]);
   const set = (next: string) => {
     const clean = next.replace(/\D/g, '').slice(0, length);
     onChange(clean);
@@ -61,7 +65,6 @@ export function OtpInput({
           aria-label={`Digit ${i + 1} of ${length}`}
           aria-invalid={invalid || undefined}
           aria-describedby={invalid ? errorId : undefined}
-          autoFocus={autoFocus && i === 0}
           disabled={disabled}
           className={cn(
             'h-12 w-full min-w-0 rounded-md border border-input/60 bg-transparent text-center text-xl font-medium outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50',

@@ -1,4 +1,5 @@
 import type { AppPath } from '../platform';
+import { trimChars } from './text';
 
 /**
  * Push payloads from the backend carry `data.type` plus `loanId` / `itemId` / `workId`
@@ -45,7 +46,7 @@ export function routeForNotification(data: unknown): AppPath | null {
  */
 export function hrefFromPath(path: string | null | undefined): AppPath | null {
   if (!path) return null;
-  const clean = path.split(/[?#]/)[0]!.replace(/^\/+|\/+$/g, '');
+  const clean = trimChars(path.split(/[?#]/)[0]!, '/');
   const m = /^(loan|copy|book|person)\/([^/]+)$/.exec(clean);
   if (!m) return null;
   const id = decodeURIComponent(m[2]!);

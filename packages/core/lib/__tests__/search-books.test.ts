@@ -127,6 +127,20 @@ describe('derivative and exact-match detection', () => {
 
   it('needs the whole main title in the query and every query word in title or author', () => {
     expect(mainTitle('Sapiens: A Brief History of Humankind')).toBe('sapiens');
+    expect(mainTitle('Dune (Novel)')).toBe('dune');
+    expect(mainTitle('A Tale - Of Two')).toBe('a tale');
+    expect(mainTitle('Spider-Man')).toBe('spider man');
+    expect(mainTitle('Title — Sub')).toBe('title');
+    expect(mainTitle('Title –Sub')).toBe('title sub');
+    expect(mainTitle('Title\t-\tSub')).toBe('title');
+    expect(mainTitle('A - B: C')).toBe('a');
+    expect(mainTitle('')).toBe('');
+    expect(mainTitle('   ')).toBe('');
+    expect(mainTitle(':')).toBe('');
+    expect(mainTitle(' : x')).toBe('');
+    expect(mainTitle('(x)')).toBe('');
+    expect(mainTitle('a' + ' '.repeat(20000) + 'b')).toBe('a b');
+    expect(mainTitle('a' + ' -'.repeat(20000))).toBe('a');
     expect(
       isExactCatalogueMatch(
         { title: 'Sapiens: A Brief History', authors: ['Yuval Noah Harari'] },
