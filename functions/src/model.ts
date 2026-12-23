@@ -83,6 +83,10 @@ export interface UserDoc<T = Timestamp> {
   phone: string;
   pushTokens: string[];
   createdAt: T;
+  /** The terms of use version the user last accepted (`acceptTerms`); missing until then. */
+  termsVersion?: number;
+  /** When they accepted it (server time). */
+  termsAcceptedAt?: T;
 }
 
 /** `profiles/{uid}` — readable by any signed-in user. */

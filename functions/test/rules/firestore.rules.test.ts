@@ -321,6 +321,27 @@ describe("users", () => {
     await assertFails(deleteDoc(doc(as(ALICE), "users", ALICE)));
   });
 
+  it("terms acceptance is written only by the acceptTerms function", async () => {
+    await assertFails(updateDoc(doc(as(ALICE), "users", ALICE), { termsVersion: 1 }));
+    await assertFails(updateDoc(doc(as(ALICE), "users", ALICE), { termsAcceptedAt: serverTimestamp() }));
+    await assertFails(
+      updateDoc(doc(as(ALICE), "users", ALICE), {
+        pushTokens: [],
+        termsVersion: 1,
+        termsAcceptedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      setDoc(doc(as(CAROL, "+919000000103"), "users", CAROL), {
+        phone: "+919000000103",
+        pushTokens: [],
+        createdAt: serverTimestamp(),
+        termsVersion: 1,
+        termsAcceptedAt: serverTimestamp(),
+      }),
+    );
+  });
+
   it("create requires the token's phone number", async () => {
     await assertSucceeds(
       setDoc(doc(as(CAROL, "+919000000103"), "users", CAROL), {
