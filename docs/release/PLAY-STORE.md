@@ -16,7 +16,7 @@ The app is `com.karanshah229.lendshelf` in the personal developer account (`com.
 | Content rating | Saved 6 Dec 2026, "All other app types". Yes to: user content sharing, user content as the main content, friends-only interaction, online content (book data from Open Library / Google Books). No to everything else: no block, report or chat moderation; no violence, sexual content, language or drugs in catalogue content; no location sharing, purchases or rewards. Result: 12+ (IARC, USK, ClassInd), Teen (ESRB), Parental guidance (PEGI), all "Users interact" |
 | Default store listing | Name "LendShelf: Book Lending", the descriptions below, icon, feature graphic, screenshots 1 to 5 in order. AI asset declaration: "Don't label" (all graphics are script renders or real captures) |
 | Store settings | Category Books & reference; contact email and website as below |
-| Closed testing - Alpha | India only. Email list "LendShelf testers" (only the owner's account so far). Feedback email set. **No release yet**: the 87 MB AAB has to be uploaded by hand |
+| Closed testing - Alpha | India only. Email list "LendShelf testers" (6 addresses on 23 Dec 2026). Feedback email set. Active, latest release 4 (0.2.1). The AAB is uploaded by hand. Opt-in link: https://play.google.com/apps/testing/com.karanshah229.lendshelf |
 
 ## Public pages
 
