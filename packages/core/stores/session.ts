@@ -6,15 +6,34 @@ import type { AppPath } from '../platform';
 import { create } from 'zustand';
 
 import type { AuthUser } from '../firebase';
-import type { Link, Profile, WithId } from '../types/model';
+import { hasAcceptedTerms } from '../features/terms/terms';
+import type { Link, Profile, UserDoc, WithId } from '../types/model';
 
-export type SessionStatus = 'loading' | 'signedOut' | 'needsProfile' | 'ready';
+/**
+ * Where the user is in sign-in: phone and code (`signedOut`), the terms of use (`needsTerms`),
+ * the name step (`needsProfile`), then the app (`ready`; the contacts step is per device).
+ */
+export type SessionStatus = 'loading' | 'signedOut' | 'needsTerms' | 'needsProfile' | 'ready';
 
 export interface SessionState {
   user: AuthUser | null;
   authLoading: boolean;
   profile: WithId<Profile> | null;
   profileLoading: boolean;
+  /** `users/{uid}.termsVersion`: the terms of use version last accepted (null: none yet). */
+  termsVersion: number | null;
+  /** True until the first snapshot of `users/{uid}` arrives. */
+  userDocLoading: boolean;
+  /**
+   * The version accepted in this session, set as soon as `acceptTerms` succeeds so the gate
+   * moves on without waiting for the `users/{uid}` snapshot (which may still be an older one).
+   */
+  termsAcceptedHere: number | null;
+  /**
+   * Set when the user declined the terms and was signed out, so the phone step can say why.
+   * Kept through sign-out; cleared by the phone step.
+   */
+  termsDeclined: boolean;
   /** links where viewerId == me (one shared listener for the whole app). */
   links: WithId<Link>[];
   linksLoading: boolean;
@@ -34,6 +53,9 @@ export interface SessionState {
   setUser(user: AuthUser | null): void;
   setDeletingAccount(deleting: boolean): void;
   setProfile(profile: WithId<Profile> | null): void;
+  setUserDoc(userDoc: Pick<UserDoc, 'termsVersion'> | null): void;
+  markTermsAccepted(version: number): void;
+  setTermsDeclined(declined: boolean): void;
   setLinks(links: WithId<Link>[], error?: Error | null): void;
 }
 
@@ -42,6 +64,10 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
   authLoading: true,
   profile: null,
   profileLoading: false,
+  termsVersion: null,
+  userDocLoading: false,
+  termsAcceptedHere: null,
+  termsDeclined: false,
   links: [],
   linksLoading: false,
   linksError: null,
@@ -60,6 +86,9 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
       authLoading: false,
       profile: null,
       profileLoading: !!user,
+      termsVersion: null,
+      userDocLoading: !!user,
+      termsAcceptedHere: null,
       links: [],
       linksLoading: !!user,
       linksError: null,
@@ -69,6 +98,18 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
     // Keep the last profile while the account is being deleted (see deletingAccount).
     if (!profile && get().deletingAccount) set({ profileLoading: false });
     else set({ profile, profileLoading: false });
+  },
+  setUserDoc(userDoc) {
+    // Deleting the account removes users/{uid} too: keep the last value so the terms screen
+    // doesn't flash before sign-out (see deletingAccount).
+    if (!userDoc && get().deletingAccount) set({ userDocLoading: false });
+    else set({ termsVersion: userDoc?.termsVersion ?? null, userDocLoading: false });
+  },
+  markTermsAccepted(termsAcceptedHere) {
+    set({ termsAcceptedHere, termsDeclined: false });
+  },
+  setTermsDeclined(termsDeclined) {
+    set({ termsDeclined });
   },
   setDeletingAccount(deletingAccount) {
     set({ deletingAccount });
@@ -81,7 +122,12 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
 export function selectStatus(s: SessionState): SessionStatus {
   if (s.authLoading) return 'loading';
   if (!s.user) return 'signedOut';
-  if (s.profileLoading) return 'loading';
+  if (s.profileLoading || s.userDocLoading) return 'loading';
+  // Everyone, new or not, accepts the current terms before the name step; a newer version
+  // asks again.
+  if (!hasAcceptedTerms(s.termsVersion) && !hasAcceptedTerms(s.termsAcceptedHere)) {
+    return 'needsTerms';
+  }
   // A new user has no named profile until the name step (completeProfile) writes it; until
   // then the app shows that step.
   return s.profile?.name?.trim() ? 'ready' : 'needsProfile';
@@ -96,8 +142,9 @@ export function selectStatus(s: SessionState): SessionStatus {
 export function appGuardRedirect(
   status: SessionStatus,
   needsContacts: boolean
-): '/phone' | '/contacts' | undefined {
+): '/phone' | '/accept-terms' | '/contacts' | undefined {
   if (status === 'signedOut') return '/phone';
+  if (status === 'needsTerms') return '/accept-terms';
   if (status === 'ready' && needsContacts) return '/contacts';
   return undefined;
 }

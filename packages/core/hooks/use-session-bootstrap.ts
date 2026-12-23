@@ -4,7 +4,14 @@ import { collection, db, doc, onAuthStateChanged, onSnapshot, query, where } fro
 import { useContactsStore } from '../stores/contacts';
 import { useProfilesStore } from '../stores/profiles';
 import { useSessionStore } from '../stores/session';
-import { COLLECTIONS, fromQuerySnap, fromSnap, type Link, type Profile } from '../types/model';
+import {
+  COLLECTIONS,
+  fromQuerySnap,
+  fromSnap,
+  type Link,
+  type Profile,
+  type UserDoc,
+} from '../types/model';
 
 import { registerCircleNames } from './use-links';
 
@@ -12,7 +19,8 @@ import { registerCircleNames } from './use-links';
 registerCircleNames();
 
 /**
- * Keeps the session store in sync with Firebase: auth state, my profile, my links. Each app
+ * Keeps the session store in sync with Firebase: auth state, my profile, the terms version I
+ * accepted (`users/{uid}`), my links. Each app
  * calls it once at its root.
  */
 export function useSessionBootstrap(): void {
@@ -39,6 +47,15 @@ export function useSessionBootstrap(): void {
       doc(db, COLLECTIONS.profiles, uid),
       (snap) => useSessionStore.getState().setProfile(fromSnap<Profile>(snap)),
       () => useSessionStore.getState().setProfile(null)
+    );
+  }, [uid]);
+
+  useEffect(() => {
+    if (!uid) return;
+    return onSnapshot(
+      doc(db, COLLECTIONS.users, uid),
+      (snap) => useSessionStore.getState().setUserDoc(fromSnap<UserDoc>(snap)),
+      () => useSessionStore.getState().setUserDoc(null)
     );
   }, [uid]);
 

@@ -21,6 +21,9 @@ export interface UserDoc {
   phone: string;
   pushTokens: string[];
   createdAt: TimestampLike;
+  /** The terms of use version last accepted (written only by `acceptTerms`); missing until then. */
+  termsVersion?: number;
+  termsAcceptedAt?: TimestampLike;
 }
 
 // ---------- profiles/{uid} ----------
