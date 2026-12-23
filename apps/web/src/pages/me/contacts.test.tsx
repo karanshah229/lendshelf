@@ -51,12 +51,12 @@ beforeEach(() => {
 
 const onboarded = () => isOnboarded(useContactsStore.getState().onboarded, 'u1');
 
-describe('Find your people (sign-in step 4)', () => {
+describe('Find your people (sign-in step 5)', () => {
   it('shows the step and lets the user skip it into the app', async () => {
     const user = userEvent.setup();
     renderPage();
     expect(screen.getByRole('heading', { name: 'Find your people' })).toBeInTheDocument();
-    expect(screen.getByRole('progressbar', { name: 'Step 4 of 4' })).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Step 5 of 5' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Your contacts' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Skip for now' }));

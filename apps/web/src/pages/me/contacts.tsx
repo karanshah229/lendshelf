@@ -41,7 +41,7 @@ const INTRO =
   'LendShelf shows you books shared by people whose numbers you have saved. It checks which of your contacts use the app.';
 
 /**
- * Find your people (sign-in step 4 of 4) and, later, Me › Your contacts. The web has no address
+ * Find your people (sign-in step 5 of 5) and, later, Me › Your contacts. The web has no address
  * book: the people you know are added by hand, then their numbers are checked. The result is
  * shown on this page, never only as a toast: who was found, or the invite block.
  */
@@ -74,7 +74,7 @@ export default function ContactsPage() {
       icon={Users}
       title={title}
       description={description}
-      step={onboarding ? { current: 4, total: 4 } : undefined}
+      step={onboarding ? { current: 5, total: 5 } : undefined}
       onBack={onboarding ? undefined : goBack}
       footer={
         <>

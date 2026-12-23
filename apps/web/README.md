@@ -24,7 +24,7 @@ src/
 ├─ main.tsx              # imports platform-setup first, then renders <App />
 ├─ platform-setup.ts     # setAppEnv + setPlatform for the browser
 ├─ app.tsx               # routes (lazy pages), Root (session bootstrap, theme, toasts)
-├─ gate.tsx              # sign-in steps: /phone → /code → /name → /contacts → app
+├─ gate.tsx              # sign-in steps: /phone → /code → /accept-terms → /name → /contacts → app
 ├─ components/           # shared by every area: ui/ (shadcn), Page, Section, BookCover, …
 ├─ features/<area>/      # components used by one area's pages
 └─ pages/<area>/         # one file per route, default export
@@ -35,7 +35,7 @@ src/
 | discover | `/` Home, `/search` Browse, `/browse/:list`, `/book/:workId`, `/person/:uid`, `/wishlist`, `/reading`, `/review/:workId` | `src/app/(app)/(tabs)/index.tsx`, `search.tsx`, `browse/`, `book/`, `person/`, `wishlist.tsx`, `reading.tsx`, `review/` |
 | library | `/my-books`, `/copy/:itemId`, `/shelves`, `/add`, `/pick-copy` | `my-books.tsx`, `copy/`, `shelves.tsx`, `add.tsx`, `pick-copy.tsx` |
 | loans | `/loans`, `/loan/:loanId`, `/loan-history`, `/lend/:itemId` | `loans.tsx`, `loan/`, `loan-history.tsx`, `lend/` |
-| me | `/me`, `/contacts`, `/privacy` | `me.tsx`, `contacts.tsx`, `privacy.tsx` |
+| me | `/me`, `/contacts`, `/privacy`, `/terms`, `/accept-terms` | `me.tsx`, `contacts.tsx`, `privacy.tsx`, `terms.tsx`, `(onboarding)/accept-terms.tsx` |
 
 (The `wishlist`, `reading` and `review` pages live under `pages/me/` because of their URLs, but belong to the discover area.)
 

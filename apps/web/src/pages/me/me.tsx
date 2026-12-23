@@ -17,6 +17,7 @@ import {
   Pencil,
   Phone,
   RefreshCw,
+  ScrollText,
   ShieldCheck,
   UserPlus,
   Users,
@@ -203,6 +204,12 @@ export default function MePage() {
             label="Privacy policy"
             detail="What we store and how to delete it"
             to="/privacy"
+          />
+          <SettingsRow
+            icon={ScrollText}
+            label="Terms of use"
+            detail="The rules you agreed to when you signed up"
+            to="/terms"
           />
           <SettingsRow
             icon={Info}

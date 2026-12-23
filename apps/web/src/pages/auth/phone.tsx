@@ -1,3 +1,5 @@
+import { TERMS_DECLINED_MESSAGE } from '@lendshelf/core/features/terms/actions';
+import { useTermsDeclinedNote } from '@lendshelf/core/features/terms/use-declined-note';
 import { startPhoneSignIn } from '@lendshelf/core/firebase';
 import { errorMessage } from '@lendshelf/core/lib/errors';
 import { normalisePhone, type CountryCode } from '@lendshelf/core/lib/phone';
@@ -23,6 +25,7 @@ export default function PhonePage() {
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [slow, setSlow] = useState(false);
+  const declined = useTermsDeclinedNote();
 
   useEffect(() => {
     if (!sending) return;
@@ -56,7 +59,7 @@ export default function PhonePage() {
       icon={BookHeart}
       title="Welcome to LendShelf"
       description="Share books with friends and family. Sign in with your phone number. We’ll text you a 6-digit code."
-      step={{ current: 1, total: 4 }}
+      step={{ current: 1, total: 5 }}
       onSubmit={submit}
       footer={
         <>
@@ -74,6 +77,11 @@ export default function PhonePage() {
         </>
       }
     >
+      {declined ? (
+        <p role="status" className="rounded-lg border bg-muted px-4 py-3 text-sm leading-6">
+          {TERMS_DECLINED_MESSAGE}
+        </p>
+      ) : null}
       <Label htmlFor="phone">Mobile number</Label>
       <PhoneInput
         id="phone"

@@ -80,7 +80,7 @@ export default function CodePage() {
           <span className="font-medium text-foreground">{formatPhone(phone)}</span>.
         </>
       }
-      step={{ current: 2, total: 4 }}
+      step={{ current: 2, total: 5 }}
       onBack={() => {
         usePhoneAuthStore.getState().clear();
         void navigate('/phone', { replace: true });
