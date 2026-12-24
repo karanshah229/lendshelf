@@ -17,7 +17,7 @@ import { wishlistMatches, type WishlistMatch } from '@lendshelf/core/features/ad
 import { useUid } from '@lendshelf/core/hooks/use-auth';
 import { useMyItems } from '@lendshelf/core/hooks/use-items';
 import { useWatches } from '@lendshelf/core/hooks/use-watches';
-import { api } from '@lendshelf/core/lib/api';
+import { api, type ResolveBookRequest } from '@lendshelf/core/lib/api';
 import { errorMessage } from '@lendshelf/core/lib/errors';
 import { PenLine, ScanBarcode, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
@@ -43,6 +43,12 @@ import { LookupDialog } from '@/features/add/lookup-steps';
 import { ManualPanel, type ManualPrefill } from '@/features/add/manual-panel';
 import { ScanPanel } from '@/features/add/scan-panel';
 import { SearchPanel } from '@/features/add/search-panel';
+import {
+  parseSharedBook,
+  readShareParams,
+  withoutShareParams,
+  type SharedBook,
+} from '@/features/add/shared-book';
 import { WishlistPrompt } from '@/features/add/wishlist-prompt';
 import { WorkStep } from '@/features/add/work-step';
 import { toastError } from '@/lib/toast';
@@ -64,17 +70,25 @@ const MODES: { value: AddMode; label: string; icon: typeof Search }[] = [
 /**
  * Add books: Search (Open Library) · Scan (camera where the browser can read barcodes, typed
  * ISBNs always, into a review queue) · Type it in, then collection, visibility, format and
- * language. Params: `mode`, `workId` (a copy of a known Book, from "I own this"), `shelfId`.
+ * language. Params: `mode`, `workId` (a copy of a known Book, from "I own this"), `shelfId`, and
+ * the share target's `title`, `text` and `url` (another app shared a book link or ISBN).
  */
 export default function AddPage() {
   const uid = useUid();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const workIdParam = params.get('workId') || undefined;
   const preferredShelfId = params.get('shelfId') || null;
   const canScan = useCanScan();
+  /** What another app shared here, read once from the first URL. */
+  const [shared] = useState<SharedBook | null>(() => {
+    const input = readShareParams(params);
+    return input ? parseSharedBook(input) : null;
+  });
 
-  const [mode, setMode] = useState<AddMode>(parseAddMode(params.get('mode')) ?? 'search');
+  const [mode, setMode] = useState<AddMode>(
+    shared ? 'search' : (parseAddMode(params.get('mode')) ?? 'search')
+  );
   const [step, setStep] = useState<Step>(workIdParam ? { kind: 'work' } : { kind: 'pick' });
   /** "Type it in" has unsaved text. */
   const [manualDraft, setManualDraft] = useState(false);
@@ -168,10 +182,10 @@ export default function AddPage() {
   };
 
   // ---------- Search ----------
-  const pickWork = async (r: OlSearchResult, origin: AddMode = 'search') => {
-    setResolvingKey(r.workKey);
+  const resolve = async (req: ResolveBookRequest, key: string, origin: AddMode) => {
+    setResolvingKey(key);
     try {
-      const res = await api.resolveBook({ olWorkKey: r.workKey });
+      const res = await api.resolveBook(req);
       setStep({ kind: 'confirm', candidates: [candidateFromResolved(res)], origin });
     } catch (e) {
       toastError(e, 'Couldn’t load that book. Please try again.');
@@ -179,6 +193,8 @@ export default function AddPage() {
       setResolvingKey(null);
     }
   };
+  const pickWork = (r: OlSearchResult, origin: AddMode = 'search') =>
+    resolve({ olWorkKey: r.workKey }, r.workKey, origin);
 
   /** A typed ISBN in Search: the steps show in a dialog unless the book turns up at once. */
   const [single, setSingle] = useState<{
@@ -246,6 +262,26 @@ export default function AddPage() {
       setSingle((s) => (s ? { ...s, confirming: false, confirmError: message } : s));
     }
   };
+
+  // ---------- Shared from another app ----------
+  // Once: look the book up, then drop the share params so Back or refresh doesn't do it again.
+  // (A plain query is already in the search box: see `initialQuery` below.)
+  const sharedHandled = useRef(false);
+  useEffect(() => {
+    if (!shared || sharedHandled.current) return;
+    sharedHandled.current = true;
+    setParams(withoutShareParams(params), { replace: true });
+    // After this render, like a tap on a result would.
+    queueMicrotask(() => {
+      if (shared.kind === 'isbn') void pickIsbn(shared.isbn);
+      else if (shared.kind === 'olWork')
+        void resolve({ olWorkKey: shared.workKey }, shared.workKey, 'search');
+      else if (shared.kind === 'gbVolume')
+        void resolve({ gbVolumeId: shared.volumeId }, shared.volumeId, 'search');
+    });
+    // Runs once, on the first render's URL.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ---------- Steps ----------
   const onSaved = (result: SavedResult, origin: Origin) => {
@@ -342,6 +378,7 @@ export default function AddPage() {
               ownedWorkIds={ownedWorkIds}
               resolvingKey={resolvingKey}
               autoFocus={mode === 'search'}
+              initialQuery={shared?.kind === 'search' ? shared.query : undefined}
               onPickWork={(r) => void pickWork(r)}
               onPickIsbn={(i) => void pickIsbn(i)}
               onManual={openManual}

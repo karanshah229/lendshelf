@@ -5,7 +5,9 @@ import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa';
+import { VitePWA } from 'vite-plugin-pwa';
+
+import { manifest, PRECACHE_IGNORES } from './src/pwa-manifest';
 
 /** `dev` (lendshelf-dev, the default) or `prod` (lendshelf-prod, never implicit). */
 const APP_ENV = process.env.APP_ENV ?? 'dev';
@@ -19,40 +21,6 @@ function firebaseWebConfig(): unknown {
   if (!existsSync(file)) return null;
   return JSON.parse(readFileSync(file, 'utf8'));
 }
-
-/** Light theme background (index.css `--background`); the dark one is set in index.html. */
-const BACKGROUND = '#ffffff';
-
-/** Served as /manifest.webmanifest. Shortcuts, share target and screenshots come later. */
-const manifest: Partial<ManifestOptions> = {
-  id: '/',
-  start_url: '/?source=pwa',
-  scope: '/',
-  display: 'standalone',
-  display_override: ['standalone'],
-  name: 'LendShelf: Book Lending',
-  short_name: 'LendShelf',
-  description: 'Share books with friends and family: see who has what, lend and borrow.',
-  lang: 'en',
-  dir: 'ltr',
-  categories: ['books', 'lifestyle'],
-  theme_color: BACKGROUND,
-  background_color: BACKGROUND,
-  // Opening it again (or from a notification) reuses the open window. Chrome only.
-  launch_handler: { client_mode: 'focus-existing' },
-  // Made by scripts/pwa-icons.mjs from the phone app's icon.
-  icons: [
-    { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-    { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-    { src: '/maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-    {
-      src: '/monochrome-icon-512x512.png',
-      sizes: '512x512',
-      type: 'image/png',
-      purpose: 'monochrome',
-    },
-  ],
-};
 
 export default defineConfig(({ mode }) => ({
   plugins: [
@@ -73,9 +41,10 @@ export default defineConfig(({ mode }) => ({
           // The glob below already precaches every icon.
           includeManifestIcons: false,
           injectManifest: {
-            // The app shell, lazily loaded pages and the barcode reader's .wasm; no source maps.
+            // The app shell, lazily loaded pages and the barcode reader's .wasm; no source maps
+            // and no install-sheet screenshots.
             globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,wasm}'],
-            globIgnores: ['**/*.map'],
+            globIgnores: PRECACHE_IGNORES,
             // The Firebase entry chunk is ~1.3 MB and the zxing .wasm about 1 MB.
             maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           },

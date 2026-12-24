@@ -3,9 +3,10 @@ import { TERMS_VERSION } from '@lendshelf/core/features/terms/terms';
 import { useContactsStore } from '@lendshelf/core/stores/contacts';
 import { useSessionStore } from '@lendshelf/core/stores/session';
 import type { Profile, WithId } from '@lendshelf/core/types/model';
-import { renderHook, waitFor } from '@testing-library/react';
+import { render, renderHook, screen, waitFor } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 
-import { gateRedirect, useGateStep } from './gate';
+import { Gate, gateRedirect, useGateStep } from './gate';
 
 const user = { uid: 'u1', phoneNumber: '+919876543210' } as AuthUser;
 const profile = { id: 'u1', name: 'Asha' } as unknown as WithId<Profile>;
@@ -66,5 +67,36 @@ describe('useGateStep', () => {
     await waitFor(() => expect(result.current).toBe('terms'));
     useSessionStore.getState().markTermsAccepted(TERMS_VERSION);
     await waitFor(() => expect(result.current).toBe('name'));
+  });
+});
+
+describe('Gate', () => {
+  function Where() {
+    const location = useLocation();
+    return <p>at {location.pathname + location.search}</p>;
+  }
+
+  it('keeps a shared link (with its query string) through sign-in', async () => {
+    useSessionStore.getState().setUser(null);
+    useSessionStore.getState().setPendingHref(null);
+    useContactsStore.setState({ onboarded: { u1: true } });
+    const shared = `/add?title=Dune&url=${encodeURIComponent('https://openlibrary.org/isbn/0441013597')}`;
+    const router = createMemoryRouter(
+      [{ element: <Gate />, children: [{ path: '*', element: <Where /> }] }],
+      { initialEntries: [shared] }
+    );
+    render(<RouterProvider router={router} />);
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/phone'));
+    expect(useSessionStore.getState().pendingHref).toBe(shared);
+
+    // Signs in: an existing user with a name and the current terms.
+    useContactsStore.getState().setCurrentUid('u1');
+    useSessionStore.getState().setUser(user);
+    useSessionStore.getState().setProfile(profile);
+    useSessionStore.getState().setUserDoc({ termsVersion: TERMS_VERSION });
+
+    expect(await screen.findByText(`at ${shared}`)).toBeInTheDocument();
+    await waitFor(() => expect(useSessionStore.getState().pendingHref).toBeNull());
   });
 });

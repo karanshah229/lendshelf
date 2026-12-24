@@ -3,6 +3,7 @@
 Status (24 Dec 2026): phases 1 to 3 and the feature gaps (3b) are live on prod at https://lendshelf.web.app. Phases 4 (push and badge) and 5 (extras) are still to do.
 
 Phase 4 (push and badge) is built on `feat/web-push`, not yet deployed or tried on a phone: FCM web tokens in `users/{uid}.webPushTokens` (rules allow 5), the FCM transport in `functions/src/lib/push.ts`, Me → "Notifications on this device", a one-time "Turn on" toast after a borrow request or a lend, the service worker's `push` and `notificationclick` handlers, the status-bar badge icon and `setAppBadge`. Someone with both the Play app and the web app gets each push on both; they can turn web notifications off for that browser in Me.
+Phase 5 (extras) is built on `feat/pwa-extras`, not yet deployed: shortcuts, the share target and three phone screenshots. Still to check on a real Android phone: long-press shortcuts, sharing a link from Chrome, and the richer install sheet.
 
 Tested on a Pixel 6a (Android 17, Chrome 159), installed from Chrome's prompt: offline start, offline loans from the Firestore cache, the update prompt, Back closing dialogs, the keyboard, the camera scanner and the contact picker. Fixes from that run: My books leads with Scan on phones, the tab bar hides while the keyboard is up, the reCAPTCHA badge goes after sign-in, storage persistence is asked again in the installed app. Known Android limit: in dark mode the thin system strip under the tab bar stays white, because Chrome paints it from the manifest's single background colour. iPhone is not yet tested on a device.
 
@@ -66,10 +67,15 @@ Served at `/manifest.webmanifest` with `Content-Type: application/manifest+json`
 - `name: "LendShelf: Book Lending"`, `short_name: "LendShelf"`, `description`, `lang: "en"`, `dir: "ltr"`, `categories: ["books", "lifestyle"]`.
 - `theme_color` and `background_color` matching the light theme, plus `<meta name="theme-color" media="(prefers-color-scheme: dark)">` for dark, because the manifest has one colour only.
 - Icons: 192 and 512 `any`, 512 `maskable` with a safe zone, a `monochrome` icon, and a 180 px `apple-touch-icon`. Generate them with `@vite-pwa/assets-generator` from the existing app icon.
-- `screenshots`: two narrow (phone) and one wide (desktop), so Chrome shows the richer install sheet.
-- `shortcuts`: Add a book, Loans, Search.
+- `screenshots`: three narrow (phone) ones, 1080x2210 WebP labelled "Scan your shelf", "Find any book" and "See who has what", so Chrome shows the richer install sheet. `scripts/pwa-screenshots.mjs` crops them from phone captures; the service worker doesn't precache them. No wide (desktop) screenshot yet, so desktop Chrome shows the plain install dialog.
+- `shortcuts`: Add a book (`/add?mode=scan&source=shortcut`), Loans, Search, each with a 96 px glyph icon from `scripts/pwa-icons.mjs`.
 - `launch_handler: { client_mode: "focus-existing" }`, so opening it again or tapping a notification reuses the open window. Chrome only; others ignore it.
-- `share_target`: GET `/add?text=…&url=…`. The add page looks for an ISBN or an Open Library or Google Books link in what was shared. Android and desktop Chrome only.
+- `share_target`: GET `/add?title=…&text=…&url=…`. Android and desktop Chrome only. `features/add/shared-book.ts` works out what was shared, in this order:
+  - an ISBN in a link: Open Library `/isbn/…`, an Amazon `/dp/` or `/gp/product/` ASIN that passes the ISBN-10 check, an `isbn=` parameter, or an ISBN-13 anywhere in the link. It opens the same lookup as a typed ISBN.
+  - an ISBN-10 or ISBN-13 with a valid check digit in the title or text.
+  - an Open Library work or a Google Books volume, opened with `resolveBook`.
+  - otherwise the title, or the text without its links, goes into the Search tab. An Open Library edition link has no lookup of its own, so it's searched too.
+  The share params are then removed from the address (`replace`), so Back and refresh don't run it again. Signed out, the gate keeps the whole link, query string included, and opens it after sign-in.
 - `display_override: ["standalone"]`, no `related_applications`.
 
 `index.html` also gets: `viewport-fit=cover`, `apple-mobile-web-app-title`, `apple-mobile-web-app-status-bar-style` = `default` and a link to the manifest.
@@ -108,7 +114,7 @@ Served at `/manifest.webmanifest` with `Content-Type: application/manifest+json`
 | 3. Install guide | Me → Install app and a dismissible banner: Chrome's prompt on Android and desktop, the Share-sheet guide on iPhone, menu steps for other Android browsers; hidden once installed | A new user on either phone can install without help | S |
 | 3b. Feature gaps | Barcode scanning on iPhone (zxing-wasm), contact picker on Android, Android Back closes dialogs, keyboard and status bar fixes | Scanning works on both phones; an Android user can add people from contacts | S |
 | 4. Push and badge | FCM web, token storage and rules, the second transport in `push.ts`, notification clicks, Badging API, a monochrome badge icon for the Android status bar | A lend request reaches an installed iPhone app, an Android phone and a desktop window, and opens the right page | M |
-| 5. Extras | Shortcuts, share target, screenshots for the install sheet | Long-pressing the icon shows shortcuts; sharing a link from Chrome on Android opens Add | S |
+| 5. Extras (built, not deployed) | Shortcuts, share target, screenshots for the install sheet (phone only; no wide one) | Long-pressing the icon shows shortcuts; sharing a link from Chrome on Android opens Add | S |
 
 Each phase goes to dev first (no approval needed), then to prod after you test it there.
 

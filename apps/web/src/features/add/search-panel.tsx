@@ -29,6 +29,8 @@ export interface SearchPanelProps {
   resolvingKey: string | null;
   /** Focus the search box (only when this tab is the one showing). */
   autoFocus?: boolean;
+  /** The search box's text on first show (something shared from another app). */
+  initialQuery?: string;
   onPickWork(result: OlSearchResult): void;
   onPickIsbn(isbn: string): void;
   onManual(prefill: { title?: string; isbn?: string }): void;
@@ -41,11 +43,12 @@ export function SearchPanel({
   ownedWorkIds,
   resolvingKey,
   autoFocus,
+  initialQuery,
   onPickWork,
   onPickIsbn,
   onManual,
 }: SearchPanelProps) {
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initialQuery ?? '');
   const search = useOlSearch(text);
   const typedIsbn = looksLikeIsbn(text) ? normaliseIsbn(text) : null;
   const busy = resolvingKey !== null;

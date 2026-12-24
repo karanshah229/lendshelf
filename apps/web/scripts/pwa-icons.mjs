@@ -11,8 +11,11 @@
  *   monochrome-icon-512x512.png        one-colour silhouette (Android themed icons, badges)
  *   notification-badge.png             96 px white silhouette for the Android status bar
  *   favicon.ico                        48 px
+ *   shortcuts/*.png                    96 px app-shortcut icons: a white lucide glyph (the same
+ *                                      ones the app uses) on a dark rounded square
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { Buffer } from 'node:buffer';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { generateAssets } from '@vite-pwa/assets-generator/api/generate-assets';
@@ -81,4 +84,37 @@ await writeFile(
   `${out}notification-badge.png`,
   await notificationBadge(await readFile(monochrome))
 );
+
+// App shortcuts (manifest `shortcuts`): the app's primary colour (index.css `--primary`).
+const DARK = '#171717';
+/** @param {{ node: [string, Record<string, string>][] }} icon */
+function shortcutSvg(icon) {
+  const shapes = icon.node
+    .map(([tag, attrs]) => {
+      const list = Object.entries(attrs)
+        .filter(([k]) => k !== 'key')
+        .map(([k, v]) => `${k}="${v}"`)
+        .join(' ');
+      return `<${tag} ${list}/>`;
+    })
+    .join('');
+  // The 24-unit glyph at 48 px, centred: inside Android's round mask too.
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+<rect width="96" height="96" rx="22" fill="${DARK}"/>
+<g transform="translate(24 24) scale(2)" fill="none" stroke="#fff" stroke-width="2"
+ stroke-linecap="round" stroke-linejoin="round">${shapes}</g></svg>`;
+}
+await mkdir(`${out}shortcuts`, { recursive: true });
+// Shortcut → lucide icon (the glyphs the app shows for the same things).
+for (const [name, glyph] of [
+  ['add', 'scan-barcode'],
+  ['loans', 'arrow-left-right'],
+  ['search', 'search'],
+]) {
+  const { __iconData: icon } = await import(`lucide-react/icons/${glyph}`);
+  const png = await sharp(Buffer.from(shortcutSvg(icon)))
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+  await writeFile(`${out}shortcuts/${name}-96x96.png`, png);
+}
 console.log('Icons written to', out);
