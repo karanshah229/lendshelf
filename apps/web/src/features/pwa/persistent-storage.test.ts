@@ -18,6 +18,20 @@ describe('askPersistentStorage', () => {
     expect(persist).toHaveBeenCalledTimes(1);
   });
 
+  it('asks once more after the app is installed', async () => {
+    const persist = vi.fn().mockResolvedValue(false);
+    Object.defineProperty(navigator, 'storage', { value: { persist }, configurable: true });
+    await askPersistentStorage();
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((q: string) => ({ matches: q === '(display-mode: standalone)' }))
+    );
+    await askPersistentStorage();
+    await askPersistentStorage();
+    vi.unstubAllGlobals();
+    expect(persist).toHaveBeenCalledTimes(2);
+  });
+
   it('does nothing where the browser can’t keep storage', async () => {
     await expect(askPersistentStorage()).resolves.toBeUndefined();
   });

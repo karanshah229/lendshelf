@@ -19,6 +19,7 @@ import { OfflineBanner } from '@/components/offline';
 import { PersonAvatar } from '@/components/person-avatar';
 import { Button } from '@/components/ui/button';
 import { usePersistentStorage } from '@/features/pwa/persistent-storage';
+import { useTyping } from '@/lib/use-typing';
 
 interface NavItem {
   to: string;
@@ -44,6 +45,8 @@ export function AppShell() {
   const badge = needsYouBadge(cards);
   const { profile } = useMyProfile();
   usePersistentStorage();
+  // The on-screen keyboard is up: the tab bar would sit on top of it (see useTyping).
+  const typing = useTyping();
 
   useEffect(() => {
     const base = document.title.replace(/^\(\d+\+?\)\s*/, '');
@@ -117,7 +120,10 @@ export function AppShell() {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className={cn(
+          'fixed inset-x-0 bottom-0 z-40 flex border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden',
+          typing && 'hidden'
+        )}
       >
         {NAV.map((item) => (
           <NavLink

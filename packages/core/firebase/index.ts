@@ -84,14 +84,22 @@ let recaptcha: RecaptchaVerifier | null = null;
  * A fresh invisible verifier per attempt: a verifier that has already produced a token
  * never resolves again (a second sign-in after sign-out would hang).
  */
-function freshRecaptchaVerifier(): RecaptchaVerifier {
+const RECAPTCHA_ID = 'lendshelf-recaptcha';
+
+/** Removes the verifier and its badge (bottom right), so it doesn't sit on top of the app. */
+function clearRecaptcha(): void {
   try {
     recaptcha?.clear();
   } catch {
     // Already cleared.
   }
-  const id = 'lendshelf-recaptcha';
-  document.getElementById(id)?.remove();
+  recaptcha = null;
+  document.getElementById(RECAPTCHA_ID)?.remove();
+}
+
+function freshRecaptchaVerifier(): RecaptchaVerifier {
+  clearRecaptcha();
+  const id = RECAPTCHA_ID;
   const container = document.createElement('div');
   container.id = id;
   document.body.appendChild(container);
@@ -122,6 +130,8 @@ export async function startPhoneSignIn(phone: string): Promise<PhoneSignIn> {
   return {
     async confirm(code: string) {
       const cred = await confirmation.confirm(code);
+      // Signed in: the badge has no further use and would cover the app's buttons.
+      clearRecaptcha();
       return toAuthUser(cred.user);
     },
   };

@@ -4,12 +4,21 @@ import { Keyboard, PenLine, ScanBarcode, Search } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
+import { useCanScan } from '@/features/add/barcode-camera';
+
+/** Phones and tablets: a touch screen with a camera on the back. */
+function isTouchDevice(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+}
 
 /**
- * First-run state for My books (E2a). The web leads with search, as the Expo web build does;
- * the second button types the book in.
+ * First-run state for My books (E2a). On phones (Android and iPhone alike) it leads with
+ * scanning, which works in every phone browser now (native reader or the bundled one); on
+ * computers it leads with search. Typing the book in is always there.
  */
 export function LibraryWelcome() {
+  const canScan = useCanScan();
+  const scanFirst = canScan && isTouchDevice();
   const { links } = useLinks();
   const line = libraryWelcomeLine(links.map((l) => l.displayName));
   return (
@@ -27,7 +36,15 @@ export function LibraryWelcome() {
           <p className="text-sm leading-5">{line}</p>
         </div>
         <div className="flex w-full flex-col gap-2">
-          <Button size="lg" asChild>
+          {scanFirst ? (
+            <Button size="lg" asChild>
+              <Link to="/add?mode=scan">
+                <ScanBarcode aria-hidden />
+                Scan barcodes
+              </Link>
+            </Button>
+          ) : null}
+          <Button size="lg" variant={scanFirst ? 'outline' : 'default'} asChild>
             <Link to="/add?mode=search">
               <Search aria-hidden />
               Search for a book
