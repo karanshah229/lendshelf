@@ -30,10 +30,12 @@ import { ListRow } from '@/components/list-row';
 import { PersonAvatar } from '@/components/person-avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { OfflineHint, offlineDescription } from '@/components/offline';
 import { Spinner } from '@/components/ui/misc';
 import { ManualContacts } from '@/features/contacts/manual-contacts';
 import { useContactsCheck } from '@/features/contacts/use-contacts-check';
 import { peopleOnLendShelf } from '@/features/contacts/use-manual-sync';
+import { useOnline } from '@/lib/use-online';
 import { finishContactsStep } from '@/features/first-run/finish-contacts-step';
 
 const AVATARS_SHOWN = 5;
@@ -155,9 +157,16 @@ function SyncActions({
   onInvite(): void;
 }) {
   const label = onboarding ? 'Check my contacts' : 'Sync now';
+  const online = useOnline();
   return (
     <>
-      <Button size="lg" disabled={syncing} onClick={onSync}>
+      <OfflineHint id="contacts-offline">Checking contacts needs a connection.</OfflineHint>
+      <Button
+        size="lg"
+        disabled={syncing || !online}
+        onClick={onSync}
+        aria-describedby={offlineDescription(online, 'contacts-offline')}
+      >
         {syncing ? <Spinner label="Checking" /> : <RefreshCw aria-hidden />}
         {syncing ? 'Checking…' : label}
       </Button>
