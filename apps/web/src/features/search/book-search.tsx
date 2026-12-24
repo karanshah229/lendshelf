@@ -21,6 +21,7 @@ import { bookKey, searchBooks } from '@lendshelf/core/lib/search';
 import { Search, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 
+import { OfflineHint } from '@/components/offline';
 import { Section } from '@/components/section';
 import { ErrorState, RowSkeletons } from '@/components/states';
 import { Badge } from '@/components/ui/badge';
@@ -30,6 +31,7 @@ import { Separator } from '@/components/ui/misc';
 import { BookRow, BookRows } from '@/features/discover/book-row';
 import { CatalogueResults } from '@/features/discover/catalogue-results';
 import { AvailabilityLine } from '@/features/wishlist/availability-line';
+import { useOnline } from '@/lib/use-online';
 
 /** What a screen reader hears once typing pauses (the count is otherwise only visual). */
 export function resultsAnnouncement(count: number): string {
@@ -56,6 +58,7 @@ export function BookSearch({
   const borrowedItemIds = useBorrowedItemIds();
   const nameOf = useNameOf();
   const searching = query.trim().length > 0;
+  const online = useOnline();
 
   const results = useMemo(() => {
     if (!searching) return [];
@@ -203,7 +206,13 @@ export function BookSearch({
           {catalogueVisible ? (
             <>
               <Separator />
-              <CatalogueResults query={query} exclude={inCircle} />
+              {online ? (
+                <CatalogueResults query={query} exclude={inCircle} />
+              ) : (
+                <Section title="Not in your circle">
+                  <OfflineHint>Searching beyond your circle needs a connection.</OfflineHint>
+                </Section>
+              )}
             </>
           ) : !loading && !results.length ? (
             <p className="text-sm text-muted-foreground">Keep typing to look beyond your circle.</p>

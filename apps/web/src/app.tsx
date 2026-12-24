@@ -13,6 +13,7 @@ import { ErrorState, PageLoading } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
 import { Gate } from '@/gate';
+import { setNavigationProbe } from '@/lib/back-close';
 import { setNavigator } from '@/lib/navigation';
 import { useApplyTheme } from '@/lib/theme';
 
@@ -116,6 +117,8 @@ export const routes: RouteObject[] = [
 ];
 
 const router = createBrowserRouter(routes);
+// A dialog closed by opening another page must not undo that page change (lib/back-close).
+setNavigationProbe(() => router.state.navigation.state !== 'idle');
 
 export function App() {
   return <RouterProvider router={router} />;

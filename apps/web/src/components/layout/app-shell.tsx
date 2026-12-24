@@ -15,8 +15,10 @@ import {
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
 
+import { OfflineBanner } from '@/components/offline';
 import { PersonAvatar } from '@/components/person-avatar';
 import { Button } from '@/components/ui/button';
+import { usePersistentStorage } from '@/features/pwa/persistent-storage';
 
 interface NavItem {
   to: string;
@@ -41,6 +43,7 @@ export function AppShell() {
   const { cards } = useNeedsYou();
   const badge = needsYouBadge(cards);
   const { profile } = useMyProfile();
+  usePersistentStorage();
 
   useEffect(() => {
     const base = document.title.replace(/^\(\d+\+?\)\s*/, '');
@@ -108,6 +111,7 @@ export function AppShell() {
       </aside>
 
       <main id="main" className="min-w-0 flex-1">
+        <OfflineBanner className="sticky top-0 z-30" />
         <Outlet />
       </main>
 

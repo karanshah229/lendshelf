@@ -23,6 +23,7 @@ import { PenLine, ScanBarcode, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useBlocker, useNavigate, useSearchParams } from 'react-router';
 
+import { OfflineHint } from '@/components/offline';
 import { Page } from '@/components/page';
 import {
   AlertDialog,
@@ -320,6 +321,9 @@ export default function AddPage() {
       {/* The pick view stays mounted (hidden) so the search text, queue and typed book survive
           a trip to Review and back. */}
       <div hidden={!showPick}>
+        <OfflineHint className="mb-5">
+          Searching and looking up ISBNs need a connection. You can still type a book in yourself.
+        </OfflineHint>
         <Tabs
           value={mode}
           onValueChange={(v) => setMode(v as AddMode)}

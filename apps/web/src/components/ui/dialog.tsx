@@ -3,8 +3,12 @@ import { Dialog as DialogPrimitive } from 'radix-ui';
 import type { ComponentProps } from 'react';
 
 import { cn } from '@lendshelf/core/lib/utils';
+import { useBackClosable } from '@/lib/back-close';
 
-export const Dialog = DialogPrimitive.Root;
+/** Back closes it (see `useBackClosable`). */
+export function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>) {
+  return <DialogPrimitive.Root {...props} {...useBackClosable(props)} />;
+}
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 export const DialogPortal = DialogPrimitive.Portal;

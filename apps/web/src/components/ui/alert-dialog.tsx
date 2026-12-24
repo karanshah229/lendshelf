@@ -2,10 +2,14 @@ import { AlertDialog as AlertDialogPrimitive } from 'radix-ui';
 import type { ComponentProps } from 'react';
 
 import { cn } from '@lendshelf/core/lib/utils';
+import { useBackClosable } from '@/lib/back-close';
 
 import { buttonVariants } from './button';
 
-export const AlertDialog = AlertDialogPrimitive.Root;
+/** Back closes it (see `useBackClosable`). */
+export function AlertDialog(props: ComponentProps<typeof AlertDialogPrimitive.Root>) {
+  return <AlertDialogPrimitive.Root {...props} {...useBackClosable(props)} />;
+}
 export const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 
 export function AlertDialogContent({

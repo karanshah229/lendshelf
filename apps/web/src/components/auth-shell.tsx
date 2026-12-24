@@ -1,6 +1,7 @@
 import { ArrowLeft, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { OfflineBanner } from './offline';
 import { useDocumentTitle } from './page';
 import { Button } from './ui/button';
 
@@ -39,6 +40,7 @@ export function AuthShell({
         }}
         noValidate
       >
+        <OfflineBanner className="-mx-6 -mt-6 rounded-t-2xl sm:-mx-8 sm:-mt-8" />
         {step ? (
           <div
             className="flex gap-1.5"
