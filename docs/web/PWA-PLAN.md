@@ -1,6 +1,8 @@
 # LendShelf PWA plan
 
-Status (24 Dec 2026): plan revised for Android and iPhone alike; phases 1 to 3 and the feature gaps are being built.
+Status (24 Dec 2026): phases 1 to 3 and the feature gaps (3b) are live on prod at https://lendshelf.web.app. Phases 4 (push and badge) and 5 (extras) are still to do.
+
+Tested on a Pixel 6a (Android 17, Chrome 159), installed from Chrome's prompt: offline start, offline loans from the Firestore cache, the update prompt, Back closing dialogs, the keyboard, the camera scanner and the contact picker. Fixes from that run: My books leads with Scan on phones, the tab bar hides while the keyboard is up, the reCAPTCHA badge goes after sign-in, storage persistence is asked again in the installed app. Known Android limit: in dark mode the thin system strip under the tab bar stays white, because Chrome paints it from the manifest's single background colour. iPhone is not yet tested on a device.
 
 Goal: make https://lendshelf.web.app an installable app (a PWA) with its own icon, offline start, an app badge and push notifications. It is for iPhone users (there is no iOS app) and Android users alike: some Android users asked for it instead of the Play app. Desktop users get it too. Every feature works on both phones; where a browser lacks something, the app gets the same result another way.
 
