@@ -31,6 +31,12 @@ describe('gateRedirect', () => {
     expect(gateRedirect('app', '/accept-terms')).toBe('/');
     expect(gateRedirect('auth', '/accept-terms')).toBe('/phone');
   });
+
+  it('goes straight to a pending page when a step finishes', () => {
+    expect(gateRedirect('app', '/accept-terms', '/loans')).toBe('/loans');
+    expect(gateRedirect('app', '/name', '/loan/abc?x=1')).toBe('/loan/abc?x=1');
+    expect(gateRedirect('app', '/loans', '/loans')).toBeNull();
+  });
 });
 
 describe('useGateStep', () => {

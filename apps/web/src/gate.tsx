@@ -37,8 +37,16 @@ export function useGateStep(): GateStep {
   return onboarded ? 'app' : 'contacts';
 }
 
-/** Where a step lives when the current page belongs to another step. */
-export function gateRedirect(step: GateStep, pathname: string): string | null {
+/**
+ * Where a step lives when the current page belongs to another step. Leaving a sign-in step for
+ * the app goes straight to the page kept as pending (a link opened before the step), so no
+ * second redirect to Home races it.
+ */
+export function gateRedirect(
+  step: GateStep,
+  pathname: string,
+  pending: string | null = null
+): string | null {
   if (PUBLIC_PATHS.has(pathname)) return null;
   switch (step) {
     case 'loading':
@@ -53,7 +61,7 @@ export function gateRedirect(step: GateStep, pathname: string): string | null {
       return pathname === '/contacts' ? null : '/contacts';
     case 'app':
       return AUTH_PATHS.has(pathname) || pathname === '/name' || pathname === '/accept-terms'
-        ? '/'
+        ? (pending ?? '/')
         : null;
   }
 }
@@ -66,8 +74,10 @@ export function Gate() {
   const step = useGateStep();
   const location = useLocation();
   const navigate = useNavigate();
-  const pending = useSessionStore((s) => s.pendingHref);
-  const redirect = gateRedirect(step, location.pathname);
+  const pendingHref = useSessionStore((s) => s.pendingHref);
+  const pending = typeof pendingHref === 'string' ? pendingHref : null;
+  const redirect = gateRedirect(step, location.pathname, pending);
+  const here = location.pathname + location.search;
 
   const isAppPage =
     !AUTH_PATHS.has(location.pathname) &&
@@ -79,12 +89,13 @@ export function Gate() {
     }
   }, [redirect, isAppPage, step, location.pathname, location.search]);
 
+  // Once the app is usable, open the pending page (unless the redirect above already goes
+  // there) and forget it only after arriving, so the redirect's target doesn't change mid-way.
   useEffect(() => {
-    if (step === 'app' && pending && typeof pending === 'string') {
-      useSessionStore.getState().setPendingHref(null);
-      void navigate(pending);
-    }
-  }, [step, pending, navigate]);
+    if (step !== 'app' || !pending) return;
+    if (here === pending) useSessionStore.getState().setPendingHref(null);
+    else if (!redirect) void navigate(pending);
+  }, [step, pending, redirect, here, navigate]);
 
   if (step === 'loading') return <PageLoading />;
   if (redirect) return <Navigate to={redirect} replace />;
