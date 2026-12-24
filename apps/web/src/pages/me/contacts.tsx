@@ -41,9 +41,10 @@ const INTRO =
   'LendShelf shows you books shared by people whose numbers you have saved. It checks which of your contacts use the app.';
 
 /**
- * Find your people (sign-in step 5 of 5) and, later, Me › Your contacts. The web has no address
- * book: the people you know are added by hand, then their numbers are checked. The result is
- * shown on this page, never only as a toast: who was found, or the invite block.
+ * Find your people (sign-in step 5 of 5) and, later, Me › Your contacts. The web can't read an
+ * address book: the people you know are added by hand or, on Android, chosen with the system
+ * contact picker, then their numbers are checked. The result is shown on this page, never only
+ * as a toast: who was found, or the invite block.
  */
 export default function ContactsPage() {
   const uid = useSessionStore((s) => s.user?.uid) ?? '';

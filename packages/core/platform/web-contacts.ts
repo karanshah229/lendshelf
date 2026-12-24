@@ -1,6 +1,7 @@
 /**
- * Contacts in a browser: there is no address book, so they are a list the user types in (kept
- * in the contacts store). Used by the web app and by the Expo app's web build.
+ * Contacts in a browser: there is no address book to read, so they are a list the user types in
+ * or, in the web app on Android, picks with the system contact picker (kept in the contacts
+ * store). Used by the web app and by the Expo app's web build.
  */
 import { DEFAULT_REGION, toCountryCode, type CountryCode } from '../lib/phone';
 import { useContactsStore } from '../stores/contacts';
