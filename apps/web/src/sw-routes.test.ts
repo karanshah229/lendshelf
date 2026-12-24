@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { isAppNavigation, isCacheableCover, isCoverImage, isNeverHandled } from './sw-routes';
+import {
+  isAppNavigation,
+  isCacheableCover,
+  isCoverImage,
+  isNeverHandled,
+  withoutManifest,
+} from './sw-routes';
 
 const ORIGIN = 'https://lendshelf.web.app';
 const nav = { mode: 'navigate', method: 'GET' } as const;
@@ -63,5 +69,17 @@ describe('service worker routes', () => {
     expect(isCacheableCover({ status: 0 })).toBe(true);
     expect(isCacheableCover({ status: 404 })).toBe(false);
     expect(isCacheableCover({ status: 302 })).toBe(false);
+  });
+});
+
+describe('withoutManifest', () => {
+  it('leaves the web app manifest to the network', () => {
+    expect(
+      withoutManifest([
+        'index.html',
+        { url: 'manifest.webmanifest', revision: 'a' },
+        { url: 'assets/index-1.js', revision: null },
+      ])
+    ).toEqual(['index.html', { url: 'assets/index-1.js', revision: null }]);
   });
 });

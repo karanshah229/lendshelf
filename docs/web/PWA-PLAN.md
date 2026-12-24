@@ -1,9 +1,11 @@
 # LendShelf PWA plan
 
-Status (24 Dec 2026): phases 1 to 3 and the feature gaps (3b) are live on prod at https://lendshelf.web.app. Phases 4 (push and badge) and 5 (extras) are still to do.
+Status (24 Dec 2026): all five phases are live on prod at https://lendshelf.web.app, tested on Android (iPhone not tested yet).
 
-Phase 4 (push and badge) is built on `feat/web-push`, not yet deployed or tried on a phone: FCM web tokens in `users/{uid}.webPushTokens` (rules allow 5), the FCM transport in `functions/src/lib/push.ts`, Me → "Notifications on this device", a one-time "Turn on" toast after a borrow request or a lend, the service worker's `push` and `notificationclick` handlers, the status-bar badge icon and `setAppBadge`. Someone with both the Play app and the web app gets each push on both; they can turn web notifications off for that browser in Me.
-Phase 5 (extras) is built on `feat/pwa-extras`, not yet deployed: shortcuts, the share target and three phone screenshots. Still to check on a real Android phone: long-press shortcuts, sharing a link from Chrome, and the richer install sheet.
+Phase 4 (push and badge) is live: FCM web tokens in `users/{uid}.webPushTokens` (rules allow 5), the FCM transport in `functions/src/lib/push.ts`, Me → "Notifications on this device", a one-time "Turn on" toast after a borrow request or a lend, the service worker's `push` and `notificationclick` handlers, the status-bar badge icon and `setAppBadge`. Someone with both the Play app and the web app gets each push on both; they can turn web notifications off for that browser in Me.
+Phase 5 (extras) is live: shortcuts, the share target and three phone screenshots.
+
+Phases 4 and 5 tested on the Pixel 6a (Android 17, Chrome 159): "Turn on" in Me shows Android's permission dialog and saves the token; a test push and a real borrow request from another account both arrived as LendShelf notifications while the app was closed, and tapping opened the right page (the loan); long-press shows the three shortcuts and "Add book" opens Scan; sharing an Amazon link opened "Add this book" with the right title; Chrome's install sheet shows the screenshots. Fixed on the way: the service worker no longer precaches the manifest, because an install read a stale one (no shortcuts) from the cache.
 
 Tested on a Pixel 6a (Android 17, Chrome 159), installed from Chrome's prompt: offline start, offline loans from the Firestore cache, the update prompt, Back closing dialogs, the keyboard, the camera scanner and the contact picker. Fixes from that run: My books leads with Scan on phones, the tab bar hides while the keyboard is up, the reCAPTCHA badge goes after sign-in, storage persistence is asked again in the installed app. Known Android limit: in dark mode the thin system strip under the tab bar stays white, because Chrome paints it from the manifest's single background colour. iPhone is not yet tested on a device.
 

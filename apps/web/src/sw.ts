@@ -23,6 +23,7 @@ import {
   isCacheableCover,
   isCoverImage,
   NAVIGATION_TIMEOUT_MS,
+  withoutManifest,
 } from './sw-routes';
 import { hrefFromNotification, notificationFor } from './sw-push';
 
@@ -62,7 +63,7 @@ registerRoute(({ request, url }) => isAppNavigation(request, url, self.location.
 
 // ---------- The built app ----------
 
-precacheAndRoute(self.__WB_MANIFEST);
+precacheAndRoute(withoutManifest(self.__WB_MANIFEST));
 cleanupOutdatedCaches();
 
 // ---------- Book covers ----------
