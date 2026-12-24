@@ -3,8 +3,12 @@ import { Dialog as SheetPrimitive } from 'radix-ui';
 import type { ComponentProps } from 'react';
 
 import { cn } from '@lendshelf/core/lib/utils';
+import { useBackClosable } from '@/lib/back-close';
 
-export const Sheet = SheetPrimitive.Root;
+/** Back closes it (see `useBackClosable`). */
+export function Sheet(props: ComponentProps<typeof SheetPrimitive.Root>) {
+  return <SheetPrimitive.Root {...props} {...useBackClosable(props)} />;
+}
 export const SheetTrigger = SheetPrimitive.Trigger;
 export const SheetClose = SheetPrimitive.Close;
 

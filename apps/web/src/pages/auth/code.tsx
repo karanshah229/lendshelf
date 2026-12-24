@@ -8,10 +8,12 @@ import { Navigate, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
 import { AuthShell } from '@/components/auth-shell';
+import { OfflineHint, offlineDescription } from '@/components/offline';
 import { OtpInput } from '@/components/otp-input';
 import { FieldError } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/misc';
+import { useOnline } from '@/lib/use-online';
 
 const CODE_LENGTH = 6;
 const RESEND_AFTER_S = 30;
@@ -26,6 +28,7 @@ export default function CodePage() {
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const online = useOnline();
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -34,7 +37,7 @@ export default function CodePage() {
 
   const verify = useCallback(
     async (value: string) => {
-      if (!pending || verifying) return;
+      if (!pending || verifying || !online) return;
       setVerifying(true);
       setError(null);
       try {
@@ -48,7 +51,7 @@ export default function CodePage() {
         setVerifying(false);
       }
     },
-    [pending, verifying]
+    [pending, verifying, online]
   );
 
   if (!phone || !pending) return <Navigate to="/phone" replace />;
@@ -88,7 +91,13 @@ export default function CodePage() {
       onSubmit={() => void verify(code)}
       footer={
         <>
-          <Button type="submit" size="lg" disabled={verifying || code.length < CODE_LENGTH}>
+          <OfflineHint id="code-offline">Checking the code needs a connection.</OfflineHint>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={verifying || code.length < CODE_LENGTH || !online}
+            aria-describedby={offlineDescription(online, 'code-offline')}
+          >
             {verifying ? <Spinner /> : null}
             {verifying ? 'Verifying…' : 'Verify'}
           </Button>
@@ -97,7 +106,12 @@ export default function CodePage() {
               Resend code in {secondsLeft}s
             </p>
           ) : (
-            <Button variant="ghost" onClick={resend} disabled={resending}>
+            <Button
+              variant="ghost"
+              onClick={resend}
+              disabled={resending || !online}
+              aria-describedby={offlineDescription(online, 'code-offline')}
+            >
               {resending ? 'Sending…' : 'Resend code'}
             </Button>
           )}

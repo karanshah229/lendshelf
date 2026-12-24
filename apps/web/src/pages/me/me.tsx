@@ -40,6 +40,15 @@ import { EditProfileDialog } from '@/features/me/edit-profile-dialog';
 import { NotificationsSection } from '@/features/me/notifications-section';
 import { SettingsCard, SettingsRow } from '@/features/me/settings-row';
 import { SignOutButton } from '@/features/me/sign-out-button';
+import { InstallSection } from '@/features/pwa/install-entry';
+import { hasContactPicker } from '@/features/contacts/contact-picker';
+import { useOnline } from '@/lib/use-online';
+
+/** What Sync now says before any sync: Android Chrome can pick contacts, other browsers can't. */
+function noSyncLine(): string {
+  if (hasContactPicker()) return 'Choose or add people under Your contacts';
+  return 'Web has no address book: add numbers under Your contacts';
+}
 
 export default function MePage() {
   const { user } = useAuth();
@@ -62,6 +71,7 @@ export default function MePage() {
   const manualSync = useManualSync();
   const invite = useInvite();
   const navigate = useNavigate();
+  const online = useOnline();
 
   const resync = async () => {
     setSyncLine(null);
@@ -158,11 +168,13 @@ export default function MePage() {
             label={syncing ? 'Syncing…' : 'Sync now'}
             detail={
               <span aria-live="polite">
-                {syncLine ?? 'Web has no address book: add numbers under Your contacts'}
+                {online
+                  ? (syncLine ?? noSyncLine())
+                  : 'You’re offline. Syncing needs a connection.'}
               </span>
             }
             onClick={() => void resync()}
-            disabled={syncing}
+            disabled={syncing || !online}
             right={syncing ? <Spinner label="Syncing" /> : undefined}
           />
         </SettingsCard>
@@ -192,6 +204,8 @@ export default function MePage() {
           />
         </SettingsCard>
       </Section>
+
+      <InstallSection />
 
       <NotificationsSection />
 

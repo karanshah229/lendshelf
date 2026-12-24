@@ -30,10 +30,12 @@ import { ListRow } from '@/components/list-row';
 import { PersonAvatar } from '@/components/person-avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { OfflineHint, offlineDescription } from '@/components/offline';
 import { Spinner } from '@/components/ui/misc';
 import { ManualContacts } from '@/features/contacts/manual-contacts';
 import { useContactsCheck } from '@/features/contacts/use-contacts-check';
 import { peopleOnLendShelf } from '@/features/contacts/use-manual-sync';
+import { useOnline } from '@/lib/use-online';
 import { finishContactsStep } from '@/features/first-run/finish-contacts-step';
 
 const AVATARS_SHOWN = 5;
@@ -41,9 +43,10 @@ const INTRO =
   'LendShelf shows you books shared by people whose numbers you have saved. It checks which of your contacts use the app.';
 
 /**
- * Find your people (sign-in step 5 of 5) and, later, Me › Your contacts. The web has no address
- * book: the people you know are added by hand, then their numbers are checked. The result is
- * shown on this page, never only as a toast: who was found, or the invite block.
+ * Find your people (sign-in step 5 of 5) and, later, Me › Your contacts. The web can't read an
+ * address book: the people you know are added by hand or, on Android, chosen with the system
+ * contact picker, then their numbers are checked. The result is shown on this page, never only
+ * as a toast: who was found, or the invite block.
  */
 export default function ContactsPage() {
   const uid = useSessionStore((s) => s.user?.uid) ?? '';
@@ -154,9 +157,16 @@ function SyncActions({
   onInvite(): void;
 }) {
   const label = onboarding ? 'Check my contacts' : 'Sync now';
+  const online = useOnline();
   return (
     <>
-      <Button size="lg" disabled={syncing} onClick={onSync}>
+      <OfflineHint id="contacts-offline">Checking contacts needs a connection.</OfflineHint>
+      <Button
+        size="lg"
+        disabled={syncing || !online}
+        onClick={onSync}
+        aria-describedby={offlineDescription(online, 'contacts-offline')}
+      >
         {syncing ? <Spinner label="Checking" /> : <RefreshCw aria-hidden />}
         {syncing ? 'Checking…' : label}
       </Button>

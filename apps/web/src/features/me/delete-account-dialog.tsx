@@ -32,9 +32,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/misc';
+import { OfflineHint, offlineDescription } from '@/components/offline';
 import { ExportDialog } from '@/features/export/export-dialog';
 
 import { toastError } from '@/lib/toast';
+import { useOnline } from '@/lib/use-online';
 
 /** Short name for UI labels; never cuts "Dr. Mehta" to "Dr.". */
 const first = shortName;
@@ -57,6 +59,7 @@ export function DeleteAccountButton() {
   const [typed, setTyped] = useState('');
   const [deleting, setDeleting] = useState(false);
   const confirmed = isDeleteConfirmed(typed);
+  const online = useOnline();
 
   const onOpenChange = (o: boolean) => {
     if (deleting) return;
@@ -213,10 +216,18 @@ export function DeleteAccountButton() {
                   autoFocus
                 />
               </div>
+              <OfflineHint id="delete-offline">
+                Deleting your account needs a connection.
+              </OfflineHint>
               <AlertDialogFooter>
                 <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
                 {/* A plain Button (not AlertDialogAction) so the dialog stays open while deleting. */}
-                <Button type="submit" variant="destructive" disabled={!confirmed || deleting}>
+                <Button
+                  type="submit"
+                  variant="destructive"
+                  disabled={!confirmed || deleting || !online}
+                  aria-describedby={offlineDescription(online, 'delete-offline')}
+                >
                   {deleting ? <Spinner label="Deleting" /> : null}
                   {deleting ? 'Deleting…' : 'Delete everything'}
                 </Button>

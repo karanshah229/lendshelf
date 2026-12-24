@@ -12,7 +12,13 @@ import {
   signOut as fbSignOut,
   type User,
 } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  type Firestore,
+} from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { getDownloadURL, getStorage, ref as storageRef, uploadBytes } from 'firebase/storage';
 
@@ -45,9 +51,26 @@ export {
 const app = getApps().length ? getApp() : initializeApp(requireWebFirebaseConfig());
 
 const auth = getAuth(app);
-export const db = getFirestore(app);
+export const db = createFirestore();
 const functions = getFunctions(app, FUNCTIONS_REGION);
 const storage = getStorage(app);
+
+/**
+ * Firestore with its cache in IndexedDB, shared by every open tab, so books and loans show
+ * offline and edits made offline sync on reconnect. Without IndexedDB (some private windows,
+ * old Safari) it keeps the cache in memory, as before. If the module runs twice (hot reload),
+ * the instance made the first time is reused.
+ */
+function createFirestore(): Firestore {
+  if (typeof indexedDB === 'undefined') return getFirestore(app);
+  try {
+    return initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    });
+  } catch {
+    return getFirestore(app);
+  }
+}
 
 function toAuthUser(user: User): AuthUser {
   return { uid: user.uid, phoneNumber: user.phoneNumber };
@@ -61,14 +84,22 @@ let recaptcha: RecaptchaVerifier | null = null;
  * A fresh invisible verifier per attempt: a verifier that has already produced a token
  * never resolves again (a second sign-in after sign-out would hang).
  */
-function freshRecaptchaVerifier(): RecaptchaVerifier {
+const RECAPTCHA_ID = 'lendshelf-recaptcha';
+
+/** Removes the verifier and its badge (bottom right), so it doesn't sit on top of the app. */
+function clearRecaptcha(): void {
   try {
     recaptcha?.clear();
   } catch {
     // Already cleared.
   }
-  const id = 'lendshelf-recaptcha';
-  document.getElementById(id)?.remove();
+  recaptcha = null;
+  document.getElementById(RECAPTCHA_ID)?.remove();
+}
+
+function freshRecaptchaVerifier(): RecaptchaVerifier {
+  clearRecaptcha();
+  const id = RECAPTCHA_ID;
   const container = document.createElement('div');
   container.id = id;
   document.body.appendChild(container);
@@ -99,6 +130,8 @@ export async function startPhoneSignIn(phone: string): Promise<PhoneSignIn> {
   return {
     async confirm(code: string) {
       const cred = await confirmation.confirm(code);
+      // Signed in: the badge has no further use and would cover the app's buttons.
+      clearRecaptcha();
       return toAuthUser(cred.user);
     },
   };
