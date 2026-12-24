@@ -67,6 +67,8 @@ All timestamps are Firestore `Timestamp`. `category` is `"book"` in v1.
 | phone | string | E.164 |
 | pushTokens | string[] | Expo push tokens |
 | createdAt | Timestamp | |
+| termsVersion | number? | Terms of use version last accepted; written only by `acceptTerms` |
+| termsAcceptedAt | Timestamp? | When it was accepted (server time) |
 
 ### `profiles/{uid}` — readable by any signed-in user
 | Field | Type | Notes |
@@ -220,6 +222,7 @@ All callables require auth. Errors use `HttpsError` with clear messages.
 |---|---|---|---|
 | `onUserCreated` | Auth trigger (v1 `auth.user().onCreate`) | — | Write `users/{uid}`, `phoneIndex/{phone}`, default shelf "My books". Idempotent. |
 | `completeProfile` | callable | `{ name }` → `{ ok }` | Creates/updates `profiles/{uid}`; also ensures `users`, `phoneIndex`, default shelf exist (fallback if the trigger lags). |
+| `acceptTerms` | callable | `{ version }` → `{ ok }` | `version` must be a positive integer no higher than the server's `TERMS_VERSION`. Ensures `users`, `phoneIndex`, default shelf exist, then sets `termsVersion` and `termsAcceptedAt` (never lowers a version already stored). |
 | `syncContacts` | callable | `{ phones: string[], replace? }` (≤ 5000, E.164) → `{ links: {ownerId, ownerPhone, name}[], skippedRemovals }` | Look up `phoneIndex`, upsert links for matches (excluding self), delete links no longer present. Without `replace: true`, if that would delete more than half of the existing links, delete nothing and return `skippedRemovals` = the number kept (else 0); `links` is the caller's links afterwards. Max 20 calls per user per rolling 24 h. |
 | `resolveBook` | callable | `{ isbn }` \| `{ olWorkKey, isbn? }` \| `{ gbVolumeId, isbn? }` → `{ workId, work, edition: { isbn, coverUrl, language, publisher, publishYear } }` | Find or create the Work. ISBN path: `isbnIndex` → Open Library `/isbn/{isbn}.json` → work → authors; fallback Google Books. Writes `isbnIndex`; an ISBN passed with a work key / volume id is used only if it belongs to that work. 8 s timeout per request. Sets a generic `User-Agent: LendShelf/0.1`. |
 | `setShelfVisibility` | callable | `{ shelfId, isPublic }` → `{ updated }` | Owner only; updates the shelf and recomputes `sharedWithContacts` on all its items in one batch. |

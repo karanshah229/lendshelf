@@ -16,6 +16,11 @@ export interface OkResponse {
   ok: boolean;
 }
 
+export interface AcceptTermsRequest {
+  /** The TERMS_VERSION the user just accepted (`@lendshelf/core/features/terms/terms`). */
+  version: number;
+}
+
 export interface SyncContactsRequest {
   /** E.164 numbers, at most 5000. */
   phones: string[];
@@ -205,6 +210,8 @@ export type ReadCoverResponse =
 
 export const api = {
   completeProfile: callable<CompleteProfileRequest, OkResponse>('completeProfile'),
+  /** Records acceptance of the terms of use on `users/{uid}` (clients can't write it). */
+  acceptTerms: callable<AcceptTermsRequest, OkResponse>('acceptTerms'),
   syncContacts: callable<SyncContactsRequest, SyncContactsResponse>('syncContacts'),
   resolveBook: callable<ResolveBookRequest, ResolveBookResponse>('resolveBook'),
   /** One step of a scan's lookup (see `@/features/add/lookup`). */

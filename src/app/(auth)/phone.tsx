@@ -9,6 +9,8 @@ import { PhoneInput } from '@/components/phone-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
+import { TERMS_DECLINED_MESSAGE } from '@lendshelf/core/features/terms/actions';
+import { useTermsDeclinedNote } from '@lendshelf/core/features/terms/use-declined-note';
 import { errorMessage } from '@lendshelf/core/lib/errors';
 import { startPhoneSignIn } from '@lendshelf/core/firebase';
 import { normalisePhone, type CountryCode } from '@lendshelf/core/lib/phone';
@@ -25,6 +27,7 @@ export default function PhoneScreen() {
   // Before the SMS goes out, Firebase checks the app (Play Integrity, or reCAPTCHA).
   // That usually takes 2-3 s in total, but much longer on a slow network.
   const [slow, setSlow] = useState(false);
+  const declined = useTermsDeclinedNote();
 
   useEffect(() => {
     if (!sending) return;
@@ -59,7 +62,7 @@ export default function PhoneScreen() {
       icon={BookHeart}
       title="Welcome to LendShelf"
       description="Share books with friends and family. Sign in with your phone number. We’ll text you a 6-digit code."
-      step={{ current: 1, total: 4 }}
+      step={{ current: 1, total: 5 }}
       back={false}
       footer={
         <Button size="lg" onPress={submit} disabled={sending || !number.trim()}>
@@ -68,6 +71,15 @@ export default function PhoneScreen() {
         </Button>
       }
     >
+      {declined ? (
+        <View
+          className="rounded-lg border border-border bg-muted px-4 py-3"
+          accessibilityLiveRegion="polite"
+          role="status"
+        >
+          <Text className="text-sm leading-6">{TERMS_DECLINED_MESSAGE}</Text>
+        </View>
+      ) : null}
       <View className="gap-2">
         <Label nativeID="phone-label">Mobile number</Label>
         <PhoneInput

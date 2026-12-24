@@ -40,7 +40,7 @@ export default function NamePage() {
       icon={UserRound}
       title="What’s your name?"
       description="Friends see it on your shelf and in requests."
-      step={{ current: 3, total: 4 }}
+      step={{ current: 4, total: 5 }}
       onSubmit={submit}
       footer={
         <>

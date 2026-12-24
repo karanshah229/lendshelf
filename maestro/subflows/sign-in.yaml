@@ -1,6 +1,7 @@
 # Signs in from the Welcome screen with a dev test number.
 # Params: PHONE (10 digits, e.g. 9000000002) and CODE (that number's 6-digit code, from -e CODE_n).
-# A number with no profile yet (the throwaway 04) gets the name "E2E Throwaway".
+# Accepts the terms of use when asked. A number with no profile yet (the throwaway 04) gets the
+# name "E2E Throwaway".
 appId: com.karanshah229.lendshelf
 ---
 - extendedWaitUntil:
@@ -33,8 +34,17 @@ appId: com.karanshah229.lendshelf
           text: "Verify"
           optional: true
 - extendedWaitUntil:
-    visible: "What’s your name.*|Find your people|Contacts are off|Found .* people you know|None of your contacts.*|Home"
+    visible: "Terms of use|What’s your name.*|Find your people|Contacts are off|Found .* people you know|None of your contacts.*|Home"
     timeout: 60000
+# First sign-in since the terms of use (or a new version of them): accept them.
+- runFlow:
+    when:
+      visible: "I don’t agree"
+    commands:
+      - tapOn: "I agree"
+      - extendedWaitUntil:
+          visible: "What’s your name.*|Find your people|Contacts are off|Found .* people you know|None of your contacts.*|Home"
+          timeout: 60000
 # New account: the name step.
 - runFlow:
     when:

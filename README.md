@@ -127,7 +127,7 @@ The backend tests start their own throwaway Firebase emulator from `firebase.tes
 | `packages/core/` | `@lendshelf/core`: logic shared by both apps (features' rules and hooks, Firestore hooks, stores, types, Firebase client, `platform/`) |
 | `apps/web/` | `@lendshelf/web`: the web app ([README](apps/web/README.md)) |
 | `index.ts`, `src/platform-setup.ts` | The Expo app's entry: hands the core its platform, then starts Expo Router |
-| `src/app/` | Expo Router routes: `(auth)` sign-in, `(onboarding)`, `(app)/(tabs)` Discover · My books · Loans · Me, plus book, copy, person, add, shelves, lend, review, wishlist, privacy |
+| `src/app/` | Expo Router routes: `(auth)` sign-in, `(onboarding)` terms of use and name, `(app)/(tabs)` Discover · My books · Loans · Me, plus book, copy, person, add, shelves, lend, review, wishlist, terms; `privacy` sits at the root so every step can open it |
 | `src/components/ui/` | shadcn-style components (React Native Reusables) |
 | `src/features/` | The Expo app's screens' components (their logic is in `packages/core/features/`) |
 | `packages/core/firebase/` | `index.ts` (JS SDK, web) and `index.native.ts` (React Native Firebase) with the same API |

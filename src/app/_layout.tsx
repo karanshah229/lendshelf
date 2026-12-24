@@ -72,9 +72,11 @@ export default function RootLayout() {
 /**
  * Auth gate (Expo Router protected routes):
  *   signed out            → (auth)/phone → (auth)/code
+ *   current terms of use not accepted → (onboarding)/accept-terms
  *   signed in, no profile → (onboarding)/name
  *   profile, contacts step not done on this device → contacts
  *   otherwise             → (app): tabs and detail screens
+ * The privacy policy opens at every step (the terms step links to it).
  */
 function RootNavigator() {
   const status = useSessionStore(selectStatus);
@@ -93,9 +95,9 @@ function RootNavigator() {
 
   // Push taps and links that arrive before the app is usable are kept and opened afterwards.
   useNotificationRouting();
-  useKeepPendingLink(
-    loading ? true : !(status === 'signedOut' || status === 'needsProfile' || needsContacts)
-  );
+  const onboarding =
+    status === 'signedOut' || status === 'needsTerms' || status === 'needsProfile' || needsContacts;
+  useKeepPendingLink(loading ? true : !onboarding);
 
   useEffect(() => {
     if (!loading) void SplashScreen.hideAsync();
@@ -115,6 +117,9 @@ function RootNavigator() {
         <Stack.Screen name="(auth)/phone" />
         <Stack.Screen name="(auth)/code" />
       </Stack.Protected>
+      <Stack.Protected guard={status === 'needsTerms'} redirectTo={signedOutTo}>
+        <Stack.Screen name="(onboarding)/accept-terms" />
+      </Stack.Protected>
       <Stack.Protected guard={status === 'needsProfile'} redirectTo={signedOutTo}>
         <Stack.Screen name="(onboarding)/name" />
       </Stack.Protected>
@@ -124,6 +129,7 @@ function RootNavigator() {
       <Stack.Protected guard={ready} redirectTo={signedOutTo}>
         <Stack.Screen name="contacts" />
       </Stack.Protected>
+      <Stack.Screen name="privacy" />
     </Stack>
   );
 }

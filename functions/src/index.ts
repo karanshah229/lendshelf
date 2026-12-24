@@ -89,6 +89,7 @@ const deps = (): Deps => load.context().defaultDeps();
 const FUNCTION_NAMES = [
   "onUserCreated",
   "completeProfile",
+  "acceptTerms",
   "syncContacts",
   "resolveBook",
   "lookupBook",
@@ -150,6 +151,7 @@ function callable<O>(name: FunctionName, handler: () => Handler<O>, secrets: Ret
 }
 
 export const completeProfile = callable("completeProfile", () => load.account().completeProfile);
+export const acceptTerms = callable("acceptTerms", () => load.account().acceptTerms);
 export const syncContacts = callable("syncContacts", () => load.contacts().syncContacts);
 export const resolveBook = callable("resolveBook", () => load.books().resolveBook, BOOK_SECRETS);
 export const lookupBook = callable("lookupBook", () => load.books().lookupBook, BOOK_SECRETS);

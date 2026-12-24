@@ -80,7 +80,7 @@ export default function CodeScreen() {
           <Text className="font-medium text-foreground">{formatPhone(phone)}</Text>.
         </Text>
       }
-      step={{ current: 2, total: 4 }}
+      step={{ current: 2, total: 5 }}
       back={() => {
         usePhoneAuthStore.getState().clear();
         if (router.canGoBack()) router.back();

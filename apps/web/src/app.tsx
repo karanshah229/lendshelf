@@ -80,9 +80,11 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/phone', ...page(() => import('@/pages/auth/phone')) },
           { path: '/code', ...page(() => import('@/pages/auth/code')) },
+          { path: '/accept-terms', ...page(() => import('@/pages/auth/accept-terms')) },
           { path: '/name', ...page(() => import('@/pages/auth/name')) },
           { path: '/contacts', ...page(() => import('@/pages/me/contacts')) },
           { path: '/privacy', ...page(() => import('@/pages/me/privacy')) },
+          { path: '/terms', ...page(() => import('@/pages/me/terms')) },
           {
             element: <AppShell />,
             children: [

@@ -8,6 +8,7 @@ import { canTransition } from "../lib/loans.js";
 import { msg } from "../lib/messages.js";
 import { normalisePhone } from "../lib/phone.js";
 import type { PushMessage } from "../lib/push.js";
+import { TERMS_VERSION } from "../lib/terms.js";
 import {
   COL,
   DEFAULT_SHELF_NAME,
@@ -116,6 +117,36 @@ export async function completeProfile(deps: Deps, caller: Caller, data: unknown)
       };
       tx.set(ref, profile);
     }
+  });
+  return { ok: true };
+}
+
+// ---- acceptTerms --------------------------------------------------------------
+
+export const acceptTermsSchema = z.object({
+  version: z
+    .number()
+    .int("version must be a whole number")
+    .positive("version must be positive")
+    .max(TERMS_VERSION, "That version of the terms doesn't exist yet."),
+});
+
+/**
+ * Records that the caller accepted the terms of use (`users/{uid}.termsVersion` and
+ * `termsAcceptedAt`; clients can't write these). The users doc may not exist yet because
+ * the auth trigger races sign-in, so it is bootstrapped first. A version already stored is
+ * never lowered (an old app accepting an older version).
+ */
+export async function acceptTerms(deps: Deps, caller: Caller, data: unknown): Promise<{ ok: true }> {
+  const { version } = parseInput(acceptTermsSchema, data);
+  await ensureUserBootstrap(deps, caller.uid, await callerPhone(deps, caller));
+  const ref = deps.db.collection(COL.users).doc(caller.uid);
+  const now = ts(deps.now());
+  await deps.db.runTransaction(async (tx) => {
+    const stored = ((await tx.get(ref)).data() as UserDoc | undefined)?.termsVersion;
+    if (typeof stored === "number" && stored >= version) return;
+    const patch: Pick<UserDoc, "termsVersion" | "termsAcceptedAt"> = { termsVersion: version, termsAcceptedAt: now };
+    tx.update(ref, patch);
   });
   return { ok: true };
 }

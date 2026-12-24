@@ -14,6 +14,7 @@ import {
   PROJECT_ID,
 } from "./helpers.js";
 import { COL, defaultShelfId, type ProfileDoc, type ShelfDoc, type UserDoc } from "../../src/model.js";
+import { TERMS_VERSION } from "../../src/lib/terms.js";
 
 beforeAll(async () => {
   await clearEmulators();
@@ -77,6 +78,56 @@ describe("onUserCreated + completeProfile", () => {
     const fe = await functionsEmulator();
     connectFunctionsEmulator(fns, fe.host, fe.port);
     await expectCode(httpsCallable(fns, "completeProfile")({ name: "x" }), "unauthenticated");
+    await deleteApp(app);
+  });
+});
+
+describe("acceptTerms", () => {
+  it("records the version and the time on users/{uid}", async () => {
+    const u = await createUser(nextPhone());
+    const before = Date.now();
+    await expect(u.call("acceptTerms", { version: TERMS_VERSION })).resolves.toEqual({ ok: true });
+    const user = await getDoc<UserDoc>(COL.users, u.uid);
+    expect(user?.termsVersion).toBe(TERMS_VERSION);
+    expect(user?.termsAcceptedAt?.toMillis()).toBeGreaterThanOrEqual(before - 5_000);
+    // The rest of the doc is untouched.
+    expect(user).toMatchObject({ phone: u.phone, pushTokens: [] });
+  });
+
+  it("creates the account's docs first when the trigger hasn't yet", async () => {
+    const phone = nextPhone();
+    const u = await createUser(phone);
+    await db.collection(COL.users).doc(u.uid).delete();
+    await db.collection(COL.phoneIndex).doc(phone).delete();
+    await u.call("acceptTerms", { version: TERMS_VERSION });
+    expect(await getDoc<UserDoc>(COL.users, u.uid)).toMatchObject({ phone, termsVersion: TERMS_VERSION });
+    expect(await getDoc(COL.phoneIndex, phone)).toEqual({ uid: u.uid });
+    expect(await getDoc(COL.shelves, defaultShelfId(u.uid))).toBeDefined();
+  });
+
+  it("never lowers a version already accepted", async () => {
+    const u = await createUser(nextPhone());
+    await db
+      .collection(COL.users)
+      .doc(u.uid)
+      .update({ termsVersion: TERMS_VERSION + 1 });
+    await u.call("acceptTerms", { version: TERMS_VERSION });
+    expect((await getDoc<UserDoc>(COL.users, u.uid))?.termsVersion).toBe(TERMS_VERSION + 1);
+  });
+
+  it("validates the version and requires sign-in", async () => {
+    const u = await createUser(nextPhone());
+    await expectCode(u.call("acceptTerms", {}), "invalid-argument");
+    await expectCode(u.call("acceptTerms", { version: 0 }), "invalid-argument");
+    await expectCode(u.call("acceptTerms", { version: 1.5 }), "invalid-argument");
+    await expectCode(u.call("acceptTerms", { version: TERMS_VERSION + 1 }), "invalid-argument");
+    expect((await getDoc<UserDoc>(COL.users, u.uid))?.termsVersion).toBeUndefined();
+
+    const app = initializeApp({ apiKey: "demo-key", projectId: PROJECT_ID }, "anon-terms-client");
+    const fns = getFunctions(app, REGION);
+    const fe = await functionsEmulator();
+    connectFunctionsEmulator(fns, fe.host, fe.port);
+    await expectCode(httpsCallable(fns, "acceptTerms")({ version: TERMS_VERSION }), "unauthenticated");
     await deleteApp(app);
   });
 });

@@ -61,7 +61,7 @@ const granted = (p: ContactsPermission | null) => p === 'granted' || p === 'limi
 const AVATARS_SHOWN = 5;
 
 /**
- * Find your people (onboarding step 4, UX §E1/§E2a) and, later, Me › Contacts.
+ * Find your people (onboarding step 5, UX §E1/§E2a) and, later, Me › Contacts.
  * The sync result is shown on this screen, never only as a toast: who was found (case ii), or
  * the invite block (case i). With contacts off (case iii): Open Settings / Continue without;
  * coming back from Settings with access granted syncs right away.
@@ -268,7 +268,7 @@ export default function ContactsScreen() {
       icon={Users}
       title={title}
       description={description}
-      step={onboarding ? { current: 4, total: 4 } : undefined}
+      step={onboarding ? { current: 5, total: 5 } : undefined}
       // A web deep link (reload) has no history: Back goes to Me instead of vanishing (QA B22).
       back={onboarding ? false : () => (router.canGoBack() ? router.back() : router.replace('/me'))}
       footer={
