@@ -1,8 +1,10 @@
 /**
- * Continuous ISBN barcode scanning in the browser, with the camera and the Shape Detection API
- * (`BarcodeDetector`: Chrome on Android and macOS, Edge, Samsung Internet). Where it is missing
- * (Firefox, Safari, most desktop Chrome on Windows), `useCanScan()` is false and the Scan tab
- * keeps only the typed ISBN, as the Expo web build does.
+ * Continuous ISBN barcode scanning in the browser, with the camera. It reads barcodes with the
+ * native Shape Detection API (`BarcodeDetector`: Chrome on Android and macOS, Edge, Samsung
+ * Internet) when that reads EAN-13; everywhere else (Safari on every iPhone, Firefox, desktop
+ * Chrome on Windows) with a ZXing WebAssembly reader, fetched from our own build the first time
+ * (`zxing-detector.ts`). So `useCanScan()` only needs a camera and a secure context, in the
+ * browser and in the installed app alike; without them the Scan tab keeps only the typed ISBN.
  */
 import { cn } from '@lendshelf/core/lib/utils';
 import {
@@ -36,49 +38,78 @@ const FEEDBACK: Record<ScanOutcome, { text: string; icon: typeof Check; tone: st
 interface DetectedBarcode {
   rawValue: string;
 }
-interface BarcodeDetectorLike {
-  detect(source: CanvasImageSource): Promise<DetectedBarcode[]>;
+export interface BarcodeDetectorLike {
+  detect(source: HTMLVideoElement): Promise<DetectedBarcode[]>;
 }
 interface BarcodeDetectorClass {
   new (options?: { formats?: string[] }): BarcodeDetectorLike;
-  getSupportedFormats?(): Promise<string[]>;
+  getSupportedFormats?(): Promise<readonly string[]>;
 }
 
-const BOOK_FORMATS = ['ean_13', 'ean_8', 'upc_a'];
+/** Book barcodes: ISBNs are EAN-13; the rest are read so "Not a book barcode" can be said. */
+export const BOOK_FORMATS: readonly string[] = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
 
-function detectorClass(): BarcodeDetectorClass | null {
+function nativeDetectorClass(): BarcodeDetectorClass | null {
   if (typeof window === 'undefined' || !('BarcodeDetector' in window)) return null;
   return (window as unknown as { BarcodeDetector: BarcodeDetectorClass }).BarcodeDetector;
 }
 
-/** True when this browser can read book barcodes from a camera. */
-export async function canScanBarcodes(): Promise<boolean> {
-  const Detector = detectorClass();
-  if (!Detector || !navigator.mediaDevices?.getUserMedia) return false;
+/** The formats the native reader can read here; without `getSupportedFormats`, assume all. */
+async function nativeFormats(Native: BarcodeDetectorClass): Promise<readonly string[]> {
   try {
-    const formats = (await Detector.getSupportedFormats?.()) ?? BOOK_FORMATS;
-    return formats.includes('ean_13');
+    return (await Native.getSupportedFormats?.()) ?? BOOK_FORMATS;
   } catch {
-    return false;
+    return [];
   }
 }
 
-/** `null` while checking, then whether camera scanning works here. */
-export function useCanScan(): boolean | null {
-  const [can, setCan] = useState<boolean | null>(null);
-  useEffect(() => {
-    let live = true;
-    void canScanBarcodes().then((ok) => {
-      if (live) setCan(ok);
-    });
-    return () => {
-      live = false;
-    };
-  }, []);
+/**
+ * A reader for book barcodes: the native one when it reads EAN-13, else the ZXing one, loaded
+ * on first use (rejects if its `.wasm` can't be fetched, e.g. offline before it was cached).
+ */
+export async function createBookDetector(): Promise<BarcodeDetectorLike> {
+  const Native = nativeDetectorClass();
+  if (Native) {
+    const supported = await nativeFormats(Native);
+    if (supported.includes('ean_13')) {
+      return new Native({ formats: BOOK_FORMATS.filter((f) => supported.includes(f)) });
+    }
+  }
+  const { createZXingDetector } = await import('./zxing-detector');
+  return createZXingDetector(BOOK_FORMATS);
+}
+
+/** True when this browser can scan barcodes: it has a camera API and a secure context. */
+export function canScanBarcodes(): boolean {
+  if (typeof window === 'undefined' || !window.isSecureContext) return false;
+  return typeof navigator.mediaDevices?.getUserMedia === 'function';
+}
+
+/** Whether camera scanning works here (Android and iPhone, browser or installed app). */
+export function useCanScan(): boolean {
+  const [can] = useState(canScanBarcodes);
   return can;
 }
 
-type CameraState = 'idle' | 'starting' | 'on' | 'denied' | 'error';
+type CameraState = 'idle' | 'starting' | 'on' | 'denied' | 'noCamera' | 'error' | 'noReader';
+type Reader = 'loading' | 'ready';
+
+/** What the camera frame says when the camera isn't showing. */
+const MESSAGES: Record<Exclude<CameraState, 'on' | 'starting'>, string> = {
+  idle: 'Allow camera access to scan the barcodes on your books.',
+  denied:
+    'Camera access is turned off for LendShelf. Turn it on in your browser’s site settings to scan barcodes.',
+  noCamera: 'No camera was found on this device. Type the ISBN below instead.',
+  error: 'Couldn’t start the camera. Type the ISBN below instead.',
+  noReader: 'Couldn’t load the barcode reader. Check your connection, or type the ISBN below.',
+};
+
+function failedState(e: unknown): CameraState {
+  const name = e instanceof DOMException ? e.name : '';
+  if (name === 'NotAllowedError' || name === 'SecurityError') return 'denied';
+  if (name === 'NotFoundError') return 'noCamera';
+  return 'error';
+}
 
 /** Already allowed? Then the camera can start without a click, as on the phone. */
 async function cameraAllowed(): Promise<boolean> {
@@ -101,10 +132,13 @@ export function BarcodeCamera({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  /** Kept across tab switches: the ZXing reader is fetched and compiled once. */
+  const detectorRef = useRef<BarcodeDetectorLike | null>(null);
   const onBarcodeRef = useRef(onBarcode);
   const lastSeen = useRef(new Map<string, number>());
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [state, setState] = useState<CameraState>('idle');
+  const [reader, setReader] = useState<Reader>('loading');
   const [feedback, setFeedback] = useState<ScanOutcome | null>(null);
   const [torch, setTorch] = useState<boolean | null>(null);
 
@@ -121,17 +155,25 @@ export function BarcodeCamera({
     setState('starting');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' } },
+        // 720p is enough for a barcode and keeps the WebAssembly reader quick on older phones.
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } },
         audio: false,
       });
       streamRef.current = stream;
       const track = stream.getVideoTracks()[0];
+      // iOS (and some Android browsers) stop the camera when the app goes to the background.
+      track?.addEventListener('ended', () => {
+        if (streamRef.current !== stream) return;
+        stopTracks();
+        setTorch(null);
+        setState('idle');
+      });
+      // No torch on iPhone (Safari has no `torch` capability), so no light button there.
       const caps = track?.getCapabilities?.() as { torch?: boolean } | undefined;
       setTorch(caps?.torch ? false : null);
       setState('on');
     } catch (e) {
-      const name = e instanceof DOMException ? e.name : '';
-      setState(name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'error');
+      setState(failedState(e));
     }
   };
 
@@ -154,40 +196,66 @@ export function BarcodeCamera({
 
   useEffect(() => () => stopTracks(), []);
 
-  // Attach the stream and read barcodes a few times a second.
+  // Attach the stream, get the reader ready, and read barcodes a few times a second.
   useEffect(() => {
     if (state !== 'on' || !active) return;
     const video = videoRef.current;
-    const Detector = detectorClass();
-    if (!video || !streamRef.current || !Detector) return;
+    if (!video || !streamRef.current) return;
     video.srcObject = streamRef.current;
     void video.play().catch(() => undefined);
-    const detector = new Detector({ formats: BOOK_FORMATS });
-    let busy = false;
-    const timer = setInterval(() => {
-      if (busy || video.readyState < 2) return;
-      busy = true;
-      detector
-        .detect(video)
-        .then((codes) => {
-          const now = Date.now();
-          for (const { rawValue } of codes) {
-            if (!rawValue) continue;
-            const seen = lastSeen.current.get(rawValue);
-            if (seen && now - seen < REPEAT_MS) continue;
-            lastSeen.current.set(rawValue, now);
-            const outcome = onBarcodeRef.current(rawValue);
-            setFeedback(outcome);
-            if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
-            feedbackTimer.current = setTimeout(() => setFeedback(null), 1400);
-          }
-        })
-        .catch(() => undefined)
-        .finally(() => {
-          busy = false;
-        });
-    }, SCAN_EVERY_MS);
+
+    let live = true;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const scan = (detector: BarcodeDetectorLike) => {
+      let busy = false;
+      timer = setInterval(() => {
+        if (busy || video.readyState < 2) return;
+        busy = true;
+        detector
+          .detect(video)
+          .then((codes) => {
+            if (live) report(codes);
+          })
+          .catch(() => undefined)
+          .finally(() => {
+            busy = false;
+          });
+      }, SCAN_EVERY_MS);
+    };
+    const report = (codes: DetectedBarcode[]) => {
+      const now = Date.now();
+      for (const { rawValue } of codes) {
+        if (!rawValue) continue;
+        const seen = lastSeen.current.get(rawValue);
+        if (seen && now - seen < REPEAT_MS) continue;
+        lastSeen.current.set(rawValue, now);
+        const outcome = onBarcodeRef.current(rawValue);
+        setFeedback(outcome);
+        if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+        feedbackTimer.current = setTimeout(() => setFeedback(null), 1400);
+      }
+    };
+
+    if (detectorRef.current) {
+      scan(detectorRef.current);
+    } else {
+      createBookDetector().then(
+        (detector) => {
+          detectorRef.current = detector;
+          if (!live) return;
+          setReader('ready');
+          scan(detector);
+        },
+        () => {
+          if (!live) return;
+          stopTracks();
+          setTorch(null);
+          setState('noReader');
+        }
+      );
+    }
     return () => {
+      live = false;
       clearInterval(timer);
       if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     };
@@ -213,36 +281,32 @@ export function BarcodeCamera({
   // Left on another tab, the camera is off; it shows the start screen until it is back.
   const shown: CameraState = !active && (state === 'on' || state === 'starting') ? 'idle' : state;
 
+  if (shown === 'starting') {
+    return (
+      <CameraFrame>
+        <LoaderCircle aria-label="Starting the camera" className="size-6 animate-spin text-white" />
+      </CameraFrame>
+    );
+  }
+
   if (shown !== 'on') {
     return (
       <CameraFrame>
-        {shown === 'starting' ? (
-          <LoaderCircle
-            aria-label="Starting the camera"
-            className="size-6 animate-spin text-white"
-          />
-        ) : (
-          <div className="flex flex-col items-center gap-3 px-6 text-center">
-            <span className="flex size-12 items-center justify-center rounded-full bg-white/10">
-              <Camera aria-hidden className="size-5 text-white" />
-            </span>
-            <p className="text-sm leading-5 text-white/80">
-              {shown === 'denied'
-                ? 'Camera access is turned off for LendShelf. Turn it on in your browser’s site settings to scan barcodes.'
-                : shown === 'error'
-                  ? 'Couldn’t start the camera. Type the ISBN below instead.'
-                  : 'Allow camera access to scan the barcodes on your books.'}
-            </p>
-            <Button size="sm" variant="secondary" onClick={() => void start()}>
-              {shown === 'idle' ? 'Allow camera' : 'Try again'}
-            </Button>
-          </div>
-        )}
+        <div className="flex flex-col items-center gap-3 px-6 text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-white/10">
+            <Camera aria-hidden className="size-5 text-white" />
+          </span>
+          <p className="text-sm leading-5 text-white/80">{MESSAGES[shown]}</p>
+          <Button size="sm" variant="secondary" onClick={() => void start()}>
+            {shown === 'idle' ? 'Allow camera' : 'Try again'}
+          </Button>
+        </div>
       </CameraFrame>
     );
   }
 
   const fb = feedback ? FEEDBACK[feedback] : null;
+  const ready = reader === 'ready';
   return (
     <CameraFrame>
       <video
@@ -258,32 +322,42 @@ export function BarcodeCamera({
       <span className="absolute bottom-3 text-xs font-medium text-white/90">
         Line up the barcode on the back cover
       </span>
-      <div className="absolute right-2 top-2 flex gap-1">
-        {torch !== null ? (
+      <div className="absolute right-1 top-1 flex">
+        {torch === null ? null : (
           <button
             type="button"
             onClick={() => void toggleTorch()}
             aria-label={torch ? 'Turn off the light' : 'Turn on the light'}
-            className="flex size-10 items-center justify-center rounded-full bg-black/50 text-white outline-none focus-visible:ring-[3px] focus-visible:ring-white/70"
+            className={CONTROL}
           >
-            {torch ? (
-              <FlashlightOff aria-hidden className="size-4" />
-            ) : (
-              <Flashlight aria-hidden className="size-4" />
-            )}
+            <span className="flex size-10 items-center justify-center rounded-full bg-black/50">
+              {torch ? (
+                <FlashlightOff aria-hidden className="size-4" />
+              ) : (
+                <Flashlight aria-hidden className="size-4" />
+              )}
+            </span>
           </button>
-        ) : null}
+        )}
         <button
           type="button"
           onClick={turnOff}
           aria-label="Turn off the camera"
-          className="flex size-10 items-center justify-center rounded-full bg-black/50 text-white outline-none focus-visible:ring-[3px] focus-visible:ring-white/70"
+          className={CONTROL}
         >
-          <CameraOff aria-hidden className="size-4" />
+          <span className="flex size-10 items-center justify-center rounded-full bg-black/50">
+            <CameraOff aria-hidden className="size-4" />
+          </span>
         </button>
       </div>
       {/* Said as well as shown: the pill is gone in 1.4 s (WCAG 4.1.3). */}
-      <span aria-live="polite" className="absolute top-3">
+      <span role="status" className="absolute top-3">
+        {ready ? null : (
+          <span className="flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white">
+            <LoaderCircle aria-hidden className="size-3.5 animate-spin" />
+            Getting the scanner ready…
+          </span>
+        )}
         {fb ? (
           <span
             className={cn(
@@ -299,6 +373,10 @@ export function BarcodeCamera({
     </CameraFrame>
   );
 }
+
+/** A 48 px target around the 40 px round button. */
+const CONTROL =
+  'flex size-12 items-center justify-center rounded-full text-white outline-none focus-visible:[&>span]:ring-[3px] focus-visible:[&>span]:ring-white/70';
 
 function CameraFrame({ children }: { children: ReactNode }) {
   return (
