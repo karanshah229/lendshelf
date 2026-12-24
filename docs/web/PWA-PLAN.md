@@ -1,25 +1,27 @@
 # LendShelf PWA plan
 
-Status (23 Dec 2026): plan only, nothing built yet.
+Status (24 Dec 2026): plan revised for Android and iPhone alike; phases 1 to 3 and the feature gaps are being built.
 
-Goal: make https://lendshelf.web.app an installable app (a PWA) with its own icon, offline start, an app badge and push notifications. The main audience is iPhone users, because there is no iOS app. Android users keep the Play app. Desktop and Android Chrome users get the PWA as a bonus.
+Goal: make https://lendshelf.web.app an installable app (a PWA) with its own icon, offline start, an app badge and push notifications. It is for iPhone users (there is no iOS app) and Android users alike: some Android users asked for it instead of the Play app. Desktop users get it too. Every feature works on both phones; where a browser lacks something, the app gets the same result another way.
 
 This also covers phase 6 of [WEB-APP-PLAN.md](WEB-APP-PLAN.md) (web push), because on iPhone a web app can receive push only once it is installed on the Home Screen.
 
-## What iPhone users get, and what they don't
+## What works where
 
-| Feature | iPhone (iOS 26, installed from Safari) | Android Chrome | Desktop Chrome/Edge |
+| Feature | iPhone (iOS 26, Safari) | Android (Chrome) | Desktop Chrome/Edge |
 |---|---|---|---|
-| Home Screen icon, opens without browser bars | Yes. Since iOS 26, "Add to Home Screen" opens sites as web apps by default | Yes, with an install prompt | Yes, with an install prompt |
-| App opens with no connection | Yes, once cached | Yes | Yes |
-| Push notifications | Yes, only when installed and the user allows it from a tap | Yes | Yes |
-| Badge count on the icon | Yes (Badging API), installed only | Yes | Yes |
-| Scan a barcode | No: Safari has no `BarcodeDetector`, so ISBN search by typing stays the fallback | Yes | Chrome on macOS only |
-| Pick contacts to sync | No (no Contact Picker in Safari) | Yes | No |
-| Share a book link into LendShelf (share target) | No | Yes | Yes |
-| SMS code autofill | Yes (`autocomplete="one-time-code"` is already set) | Yes | n/a |
+| Install | Share → Add to Home Screen (iOS 26 opens it as a web app by default); our guide shows the steps | Chrome's install prompt, from our "Install app" button; Samsung Internet and Firefox via their menu | Install prompt |
+| Opens without browser bars, own icon, splash | Yes | Yes (installed as a WebAPK) | Yes |
+| Opens with no connection | Yes, once cached | Yes | Yes |
+| Push notifications | Yes, once installed, after a tap | Yes, installed or not | Yes |
+| Badge count on the icon | Yes, installed | Yes (a dot or count, depending on the launcher) | Yes |
+| Scan a barcode | Yes: a WebAssembly barcode reader (`barcode-detector` with zxing-wasm), because Safari has no `BarcodeDetector` | Yes: built-in `BarcodeDetector`, same fallback if missing | Built-in on macOS, fallback elsewhere |
+| Add people from contacts | Type the name and number (Safari has no contact picker) | Pick from contacts (Contact Picker API), or type | Type |
+| Share a link into LendShelf (share target) | No (Safari doesn't support it); paste the link into Add instead | Yes | Yes |
+| SMS code autofill | Yes (`autocomplete="one-time-code"`) | Yes (same attribute; Chrome offers the code from the SMS) | n/a |
+| Links to lendshelf.web.app open the installed app | No (iOS opens Safari) | Yes (the Play app claims no web links, so nothing conflicts) | Yes, if link capturing is on |
 
-One catch on iPhone: the Home Screen app has its own storage, separate from Safari. A user who signed in in Safari has to sign in again in the installed app. The install guide should say so.
+One catch on iPhone: the Home Screen app has its own storage, separate from Safari. A user who signed in in Safari has to sign in again in the installed app. The install guide should say so. On Android the installed app shares Chrome's storage, so a sign-in in Chrome carries over.
 
 ## How it fits together
 
@@ -48,7 +50,9 @@ flowchart LR
 | Push transport | Firebase Cloud Messaging for the web (`firebase/messaging`, VAPID key), sent with the Admin SDK next to the existing Expo push | It is already our backend, it works on iOS 16.4+ Home Screen apps, and Chrome and Edge get it for free |
 | Declarative Web Push (Safari 18.4+) | Not now. Revisit if FCM supports it | It shows a notification without a service worker, but we need the service worker anyway, and FCM sends classic Web Push, which Safari still supports |
 | Install button | Our own "Install app" item on Me and a dismissible banner, using `beforeinstallprompt` on Chrome and Edge; on iPhone Safari, a short "Share → Add to Home Screen" guide with a picture | iPhone has no install prompt to call. The new `<install>` element and `navigator.install()` are still Chrome origin trials (to Chrome 153), so they wait |
-| Android | `related_applications` points to the Play app, `prefer_related_applications: false`. Hide our install banner when the Play app is installed (`getInstalledRelatedApps`) | Android users should keep using the native app; the PWA stays an option |
+| Android | Offer the install on Android like everywhere else, even when the Play app is installed. No `related_applications` preference | Android users asked for it; the two can sit side by side |
+| Barcode scanning | Built-in `BarcodeDetector` where it exists, otherwise the `barcode-detector` package (zxing-wasm). The `.wasm` file is bundled and precached, not loaded from a CDN | Scanning works on iPhone and offline |
+| Contacts | Contact Picker API where it exists (Android Chrome); typing a name and number everywhere | Android users don't have to type numbers they already have |
 
 ## Manifest
 
@@ -62,14 +66,18 @@ Served at `/manifest.webmanifest` with `Content-Type: application/manifest+json`
 - `shortcuts`: Add a book, Loans, Search.
 - `launch_handler: { client_mode: "focus-existing" }`, so opening it again or tapping a notification reuses the open window. Chrome only; others ignore it.
 - `share_target`: GET `/add?text=…&url=…`. The add page looks for an ISBN or an Open Library or Google Books link in what was shared. Android and desktop Chrome only.
-- `related_applications` with the Play id `com.karanshah229.lendshelf`.
+- `display_override: ["standalone"]`, no `related_applications`.
 
 `index.html` also gets: `viewport-fit=cover`, `apple-mobile-web-app-title`, `apple-mobile-web-app-status-bar-style` = `default` and a link to the manifest.
 
 ## Changes to the app
 
 - **Safe areas.** The bottom bar already pads for `safe-area-inset-bottom`. Add top padding for the notch and the status bar in standalone mode, using `@media (display-mode: standalone)`.
-- **Standalone details.** Hide links that only make sense in a browser tab, such as "Get the Android app" for iPhone users. Make sure every page has a visible back arrow, because a standalone app has no browser Back button on iPhone.
+- **Standalone details.** Hide links that only make sense in a browser tab. Make sure every page has a visible back arrow, because a standalone app has no browser Back button on iPhone.
+- **Android Back button.** In an installed app the system Back gesture goes back in history, and on the first page it closes the app. Open dialogs and sheets push a history entry, so Back closes the dialog instead of leaving the page.
+- **Android keyboard.** `interactive-widget=resizes-content` in the viewport, so the keyboard shrinks the page and the bottom bar never covers a field.
+- **Status bar colour.** `theme-color` for light and dark, so the Android status bar and task switcher match the theme.
+- **No pull-to-refresh** in installed apps on either phone. Data is live from Firestore, so nothing needs it; the offline banner says when it isn't live.
 - **Offline banner.** "You're offline. Changes will sync when you're back." Search, Add by ISBN and sign-in are disabled while offline, each with a reason.
 - **Badge.** `navigator.setAppBadge(needsYouCount)` beside the tab-title count already in `app-shell.tsx`. The service worker also sets the badge when a push arrives.
 - **Notifications.**
@@ -93,8 +101,9 @@ Served at `/manifest.webmanifest` with `Content-Type: application/manifest+json`
 |---|---|---|---|
 | 1. Installable | Manifest, icons, iOS meta tags, service worker with app-shell precache, update toast, safe areas | It installs on Chrome and on an iPhone, opens standalone, and opens with no connection after the first visit | M |
 | 2. Offline data | Firestore persistent cache, covers cache, offline banner, disabled online-only actions | Shelves, loans and book pages show offline; an edit made offline syncs | S |
-| 3. Install guide | Me → Install app, a dismissible banner, the iPhone Share-sheet guide, hidden when the Play app is installed or already in standalone mode | A new iPhone user can follow it without help | S |
-| 4. Push and badge | FCM web, token storage and rules, the second transport in `push.ts`, notification clicks, Badging API | A lend request reaches an installed iPhone app and a desktop Chrome window and opens the right page | M |
+| 3. Install guide | Me → Install app and a dismissible banner: Chrome's prompt on Android and desktop, the Share-sheet guide on iPhone, menu steps for other Android browsers; hidden once installed | A new user on either phone can install without help | S |
+| 3b. Feature gaps | Barcode scanning on iPhone (zxing-wasm), contact picker on Android, Android Back closes dialogs, keyboard and status bar fixes | Scanning works on both phones; an Android user can add people from contacts | S |
+| 4. Push and badge | FCM web, token storage and rules, the second transport in `push.ts`, notification clicks, Badging API, a monochrome badge icon for the Android status bar | A lend request reaches an installed iPhone app, an Android phone and a desktop window, and opens the right page | M |
 | 5. Extras | Shortcuts, share target, screenshots for the install sheet | Long-pressing the icon shows shortcuts; sharing a link from Chrome on Android opens Add | S |
 
 Each phase goes to dev first (no approval needed), then to prod after you test it there.
@@ -121,6 +130,7 @@ Each phase goes to dev first (no approval needed), then to prod after you test i
 | Risk | What we do |
 |---|---|
 | iPhone push stops after a while for some home-screen apps (reported on Apple's forums) | Keep the in-app "Needs you" count and badge as the main signal; push is extra |
+| Someone with both the Play app and the installed web app gets every push twice | Web push is asked for only from the web app, and Me → Notifications can turn it off for this device |
 | Phone sign-in (reCAPTCHA) acting up in a standalone iPhone window | Test it first in phase 1; if it fails, open sign-in in Safari and explain why |
 | A stale service worker serving an old app after a deploy | Network-first `index.html`, the update toast, and a kill-switch worker we can deploy if needed |
 | Storage evicted on iPhone if the app isn't opened for weeks | Ask for `navigator.storage.persist()` after sign-in; the data lives in Firestore anyway |
