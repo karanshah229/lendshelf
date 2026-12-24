@@ -9,6 +9,7 @@
  *   maskable-icon-512x512.png          Android's adaptive shape: the books inside the safe zone
  *   apple-touch-icon.png               iPhone home screen, 180 px
  *   monochrome-icon-512x512.png        one-colour silhouette (Android themed icons, badges)
+ *   notification-badge.png             96 px white silhouette for the Android status bar
  *   favicon.ico                        48 px
  */
 import { readFile, writeFile } from 'node:fs/promises';
@@ -39,6 +40,24 @@ const preset = {
   },
 };
 
+/**
+ * The notification badge: Android shows only its alpha, in white, in the status bar. The
+ * silhouette fills most of the 96 px (the safe-zone padding of the source is trimmed).
+ */
+export async function notificationBadge(input) {
+  const alpha = await sharp(input)
+    .ensureAlpha()
+    .trim()
+    .resize(84, 84, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .extend({ top: 6, bottom: 6, left: 6, right: 6, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .extractChannel('alpha')
+    .toBuffer();
+  return sharp({ create: { width: 96, height: 96, channels: 3, background: '#FFFFFF' } })
+    .joinChannel(alpha)
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
 const image = await readFile(source);
 const plan = await instructions({
   imageResolver: () => image,
@@ -58,4 +77,8 @@ const mono = await sharp(await readFile(monochrome))
   .png({ compressionLevel: 9 })
   .toBuffer();
 await writeFile(`${out}monochrome-icon-512x512.png`, mono);
+await writeFile(
+  `${out}notification-badge.png`,
+  await notificationBadge(await readFile(monochrome))
+);
 console.log('Icons written to', out);

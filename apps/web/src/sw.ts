@@ -8,6 +8,7 @@
  *   - Nothing else is touched: Firestore, Auth, Functions and reCAPTCHA go straight to the
  *     network (see sw-routes.ts).
  *   - A new version waits until the page asks it to take over (the "new version" toast).
+ *   - Shows web pushes and opens their page on a tap (see sw-push.ts).
  */
 import { clientsClaim } from 'workbox-core';
 import { ExpirationPlugin } from 'workbox-expiration';
@@ -23,6 +24,7 @@ import {
   isCoverImage,
   NAVIGATION_TIMEOUT_MS,
 } from './sw-routes';
+import { hrefFromNotification, notificationFor } from './sw-push';
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: (string | { url: string; revision: string | null })[];
@@ -81,6 +83,41 @@ registerRoute(
   })
 );
 
-// ---------- Later ----------
-// Phase 4 adds `push` (show the notification, set the badge) and `notificationclick` (open
-// the loan's page, reusing an open window) listeners here.
+// ---------- Push notifications ----------
+// The backend sends FCM data-only messages, so this worker shows them (no Firebase SDK here).
+
+self.addEventListener('push', (event) => {
+  let payload: unknown = null;
+  try {
+    payload = event.data?.json();
+  } catch {
+    payload = null;
+  }
+  const { title, options, badge } = notificationFor(payload);
+  const nav = self.navigator as WorkerNavigator & { setAppBadge?: (n?: number) => Promise<void> };
+  const shown = self.registration.showNotification(title, options);
+  const badged = badge === null ? undefined : nav.setAppBadge?.(badge).catch(() => undefined);
+  event.waitUntil(Promise.all([shown, badged]));
+});
+
+/**
+ * Opens the notification's page: in an open LendShelf window if there is one (it navigates
+ * there and comes to the front), otherwise in a new one. Matches `launch_handler: focus-existing`.
+ */
+async function openFromNotification(href: string): Promise<void> {
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const existing = windows.find((c) => new URL(c.url).origin === self.location.origin);
+  if (existing) {
+    const focused = await existing.focus().catch(() => existing);
+    const navigated = await focused.navigate(href).catch(() => null);
+    if (navigated) return;
+    // An uncontrolled window can't be navigated from here; open a fresh one instead.
+  }
+  await self.clients.openWindow(href);
+}
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const href = hrefFromNotification(event.notification.data, self.location.origin);
+  event.waitUntil(openFromNotification(href));
+});
