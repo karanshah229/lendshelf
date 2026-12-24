@@ -20,6 +20,8 @@ export type Category = 'book';
 export interface UserDoc {
   phone: string;
   pushTokens: string[];
+  /** FCM tokens of the web app on this user's browsers, newest last, at most 5. */
+  webPushTokens?: string[];
   createdAt: TimestampLike;
   /** The terms of use version last accepted (written only by `acceptTerms`); missing until then. */
   termsVersion?: number;

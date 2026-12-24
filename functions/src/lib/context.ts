@@ -11,7 +11,16 @@ import { GOOGLE_BOOKS_API_KEY_SECRET } from "./google-books-key.js";
 import type { CoverText } from "./cover-read.js";
 import type { GenerateContent } from "./gemini.js";
 import type { WebSuggestion } from "./web-lookup.js";
-import { createPushSender, EXPO_ACCESS_TOKEN_SECRET, expoTransport, type PushSender } from "./push.js";
+import {
+  createPushSender,
+  EXPO_ACCESS_TOKEN_SECRET,
+  expoTransport,
+  fakeMulticastMessaging,
+  fcmTransport,
+  type MulticastMessaging,
+  type PushSender,
+  type PushTokens,
+} from "./push.js";
 import { COL, type UserDoc } from "../model.js";
 
 export interface Deps {
@@ -49,26 +58,46 @@ export function adminApp(): App {
 export const isTestEmulator = (): boolean =>
   process.env.FUNCTIONS_EMULATOR === "true" && (process.env.GCLOUD_PROJECT ?? "").startsWith("demo-");
 
-/** Reads Expo push tokens from `users/{uid}.pushTokens`. */
+/** Reads Expo push tokens from `users/{uid}.pushTokens` and web ones from `webPushTokens`. */
 export function firestoreTokenLookup(db: Firestore) {
-  return async (uids: string[]): Promise<string[]> => {
-    if (uids.length === 0) return [];
+  return async (uids: string[]): Promise<PushTokens> => {
+    if (uids.length === 0) return { expo: [], web: [] };
     const snaps = await db.getAll(...uids.map((u) => db.collection(COL.users).doc(u)));
-    return snaps.flatMap((s) => {
-      const tokens = (s.data() as Partial<UserDoc> | undefined)?.pushTokens;
-      return Array.isArray(tokens) ? tokens : [];
-    });
+    const users = snaps.map((s) => s.data() as Partial<UserDoc> | undefined);
+    const list = (v: unknown): string[] => (Array.isArray(v) ? v : []);
+    return {
+      expo: users.flatMap((u) => list(u?.pushTokens)),
+      web: users.flatMap((u) => list(u?.webPushTokens)),
+    };
   };
 }
 
-/** Removes push tokens Expo reported as dead from every user that holds them. */
-export function firestoreTokenRemover(db: Firestore) {
+/**
+ * Removes push tokens reported as dead from every user that holds them:
+ * Expo tokens from `pushTokens`, or web (FCM) tokens from `webPushTokens`.
+ */
+export function firestoreTokenRemover(db: Firestore, field: "pushTokens" | "webPushTokens" = "pushTokens") {
   return async (tokens: string[]): Promise<void> => {
     for (const token of tokens) {
-      const holders = await db.collection(COL.users).where("pushTokens", "array-contains", token).get();
-      await Promise.all(holders.docs.map((d) => d.ref.update({ pushTokens: FieldValue.arrayRemove(token) })));
+      const holders = await db.collection(COL.users).where(field, "array-contains", token).get();
+      await Promise.all(holders.docs.map((d) => d.ref.update({ [field]: FieldValue.arrayRemove(token) })));
     }
-    logger.info("Removed unregistered push tokens", { count: tokens.length });
+    logger.info("Removed unregistered push tokens", { field, count: tokens.length });
+  };
+}
+
+/**
+ * The Admin SDK's FCM client, required on first send (most cold starts never
+ * push). Any Functions emulator gets a fake that sends nothing.
+ */
+function lazyMessaging(app: App): MulticastMessaging {
+  if (process.env.FUNCTIONS_EMULATOR === "true") return fakeMulticastMessaging;
+  let real: MulticastMessaging | undefined;
+  return {
+    sendEachForMulticast: (m) => {
+      real ??= (require("firebase-admin/messaging") as typeof import("firebase-admin/messaging")).getMessaging(app);
+      return real.sendEachForMulticast(m);
+    },
   };
 }
 
@@ -78,6 +107,7 @@ export function firestorePushRecorder(db: Firestore) {
     uids: string[];
     message: { title: string; body: string; data?: Record<string, string> };
     tokenCount: number;
+    webTokenCount?: number;
   }) => {
     await db.collection(COL.testPushes).add({
       uids: r.uids,
@@ -85,6 +115,7 @@ export function firestorePushRecorder(db: Firestore) {
       body: r.message.body,
       data: r.message.data ?? {},
       tokenCount: r.tokenCount,
+      webTokenCount: r.webTokenCount ?? 0,
       createdAt: FieldValue.serverTimestamp(),
     });
   };
@@ -168,6 +199,8 @@ export function defaultDeps(): Deps {
       emulator: isTestEmulator(),
       recorder: firestorePushRecorder(db),
       removeTokens: firestoreTokenRemover(db),
+      webTransport: fcmTransport(lazyMessaging(app)),
+      removeWebTokens: firestoreTokenRemover(db, "webPushTokens"),
     }),
     deleteUserFiles: async (uid) => {
       try {

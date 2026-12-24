@@ -320,6 +320,19 @@ describe("users", () => {
     await assertFails(updateDoc(doc(as(BOB), "users", ALICE), { pushTokens: [] }));
     await assertFails(deleteDoc(doc(as(ALICE), "users", ALICE)));
   });
+  it("webPushTokens: the owner can store up to 5 strings", async () => {
+    const mine = doc(as(ALICE), "users", ALICE);
+    await assertSucceeds(updateDoc(mine, { webPushTokens: ["fcm-a", "fcm-b"] }));
+    await assertSucceeds(updateDoc(mine, { webPushTokens: ["1", "2", "3", "4", "5"] }));
+    await assertSucceeds(updateDoc(mine, { webPushTokens: [] }));
+    await assertSucceeds(updateDoc(mine, { pushTokens: ["ExponentPushToken[abc]"], webPushTokens: ["fcm-a"] }));
+    await assertFails(updateDoc(mine, { webPushTokens: ["1", "2", "3", "4", "5", "6"] }));
+    await assertFails(updateDoc(mine, { webPushTokens: ["ok", 7] }));
+    await assertFails(updateDoc(mine, { webPushTokens: "fcm-a" }));
+    await assertFails(updateDoc(mine, { webPushTokens: ["fcm-a"], phone: "+919999999999" }));
+    await assertFails(updateDoc(mine, { webPushTokens: ["fcm-a"], termsVersion: 99 }));
+    await assertFails(updateDoc(doc(as(BOB), "users", ALICE), { webPushTokens: ["fcm-b"] }));
+  });
 
   it("terms acceptance is written only by the acceptTerms function", async () => {
     await assertFails(updateDoc(doc(as(ALICE), "users", ALICE), { termsVersion: 1 }));

@@ -82,6 +82,8 @@ export const COL = {
 export interface UserDoc<T = Timestamp> {
   phone: string;
   pushTokens: string[];
+  /** FCM tokens of the web app on this user's browsers, newest last, at most 5. Written by the web client. */
+  webPushTokens?: string[];
   createdAt: T;
   /** The terms of use version the user last accepted (`acceptTerms`); missing until then. */
   termsVersion?: number;
@@ -274,6 +276,7 @@ export interface TestPushDoc<T = Timestamp> {
   body: string;
   data: Record<string, string>;
   tokenCount: number;
+  webTokenCount?: number;
   createdAt: T;
 }
 
