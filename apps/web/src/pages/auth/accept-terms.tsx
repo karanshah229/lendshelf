@@ -1,5 +1,5 @@
 import { acceptCurrentTerms } from '@lendshelf/core/features/terms/actions';
-import { TERMS_UPDATED } from '@lendshelf/core/features/terms/terms';
+import { TERMS_CONFIRM_LINE, TERMS_UPDATED } from '@lendshelf/core/features/terms/terms';
 import { errorMessage } from '@lendshelf/core/lib/errors';
 import { ScrollText } from 'lucide-react';
 import { useState } from 'react';
@@ -16,10 +16,9 @@ import { TermsSections, TermsSummary } from '@/features/terms/terms-text';
 export default function AcceptTermsPage() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [adult, setAdult] = useState(false);
 
   const accept = async () => {
-    if (saving || !adult) return;
+    if (saving) return;
     setSaving(true);
     setError(null);
     try {
@@ -40,18 +39,11 @@ export default function AcceptTermsPage() {
       onSubmit={accept}
       footer={
         <>
-          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm">
-            <input
-              type="checkbox"
-              className="size-5 shrink-0 accent-primary"
-              checked={adult}
-              onChange={(e) => setAdult(e.target.checked)}
-              disabled={saving}
-            />
-            <span>I’m 18 or older</span>
-          </label>
           <FieldError id="terms-error">{error}</FieldError>
-          <Button type="submit" size="lg" disabled={saving || !adult}>
+          <p id="terms-confirm" className="text-sm text-muted-foreground">
+            {TERMS_CONFIRM_LINE}
+          </p>
+          <Button type="submit" size="lg" disabled={saving} aria-describedby="terms-confirm">
             {saving ? <Spinner /> : null}
             {saving ? 'Saving…' : 'I agree'}
           </Button>

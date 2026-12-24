@@ -129,8 +129,6 @@ export const acceptTermsSchema = z.object({
     .int("version must be a whole number")
     .positive("version must be positive")
     .max(TERMS_VERSION, "That version of the terms doesn't exist yet."),
-  /** LendShelf is 18+: the user ticked "I'm 18 or older". */
-  adult: z.literal(true, { message: "LendShelf is only for people aged 18 or over." }),
 });
 
 /**

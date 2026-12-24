@@ -19,8 +19,6 @@ export interface OkResponse {
 export interface AcceptTermsRequest {
   /** The TERMS_VERSION the user just accepted (`@lendshelf/core/features/terms/terms`). */
   version: number;
-  /** The user confirmed they are 18 or older (LendShelf is 18+). */
-  adult: true;
 }
 
 export interface SyncContactsRequest {

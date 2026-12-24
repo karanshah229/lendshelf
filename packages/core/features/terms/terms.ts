@@ -11,7 +11,11 @@
 export const TERMS_VERSION = 1;
 
 /** Shown under the title. */
-export const TERMS_UPDATED = '23 December 2026';
+export const TERMS_UPDATED = '24 December 2026';
+
+/** Shown just above "I agree": the button is also how the user confirms their age. */
+export const TERMS_CONFIRM_LINE =
+  'By tapping “I agree”, you confirm you’re 18 or older and accept these terms.';
 
 export const TERMS_CONTACT_EMAIL = 'karanshah229+lendshelf@gmail.com';
 
@@ -23,7 +27,6 @@ export interface TermsSection {
 
 /** A short summary shown above the full text. It does not replace the terms. */
 export const TERMS_SUMMARY: string[] = [
-  'LendShelf is only for people aged 18 or over.',
   'LendShelf only helps you keep track of books you lend to and borrow from people you know.',
   'Every loan is between you and the other person. We are not part of it and are not responsible for books that are lost, damaged or not returned.',
   'If you meet someone to hand over a book, you do so at your own risk. We do not check who people are and are not responsible for what anyone does.',

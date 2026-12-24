@@ -1,6 +1,10 @@
 import { signOut, type AuthUser } from '@lendshelf/core/firebase';
 import { TERMS_DECLINED_MESSAGE } from '@lendshelf/core/features/terms/actions';
-import { TERMS_SECTIONS, TERMS_VERSION } from '@lendshelf/core/features/terms/terms';
+import {
+  TERMS_CONFIRM_LINE,
+  TERMS_SECTIONS,
+  TERMS_VERSION,
+} from '@lendshelf/core/features/terms/terms';
 import { api } from '@lendshelf/core/lib/api';
 import { selectStatus, useSessionStore } from '@lendshelf/core/stores/session';
 import { render, screen } from '@testing-library/react';
@@ -65,11 +69,12 @@ describe('Terms of use (sign-in step 3)', () => {
     renderPage();
     expect(status()).toBe('needsTerms');
     const agree = screen.getByRole('button', { name: 'I agree' });
-    expect(agree).toBeDisabled();
-    await user.click(screen.getByRole('checkbox', { name: 'I’m 18 or older' }));
+    // No age checkbox: the button itself confirms 18+, said right above it.
+    expect(screen.queryByRole('checkbox')).toBeNull();
     expect(agree).toBeEnabled();
+    expect(agree).toHaveAccessibleDescription(TERMS_CONFIRM_LINE);
     await user.click(agree);
-    expect(acceptTerms).toHaveBeenCalledWith({ version: TERMS_VERSION, adult: true });
+    expect(acceptTerms).toHaveBeenCalledWith({ version: TERMS_VERSION });
     expect(status()).toBe('needsProfile');
   });
 
@@ -77,7 +82,6 @@ describe('Terms of use (sign-in step 3)', () => {
     acceptTerms.mockRejectedValue(new Error('offline'));
     const user = userEvent.setup();
     renderPage();
-    await user.click(screen.getByRole('checkbox', { name: 'I’m 18 or older' }));
     await user.click(screen.getByRole('button', { name: 'I agree' }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'I agree' })).toBeEnabled();
