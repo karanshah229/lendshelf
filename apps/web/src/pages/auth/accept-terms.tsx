@@ -6,19 +6,22 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { AuthShell } from '@/components/auth-shell';
+import { OfflineHint } from '@/components/offline';
 import { FieldError } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/misc';
 import { declineTerms } from '@/features/terms/decline';
 import { TermsSections, TermsSummary } from '@/features/terms/terms-text';
+import { useOnline } from '@/lib/use-online';
 
 /** Sign-in step 3: accept the terms of use (every user, and again when they change). */
 export default function AcceptTermsPage() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const online = useOnline();
 
   const accept = async () => {
-    if (saving) return;
+    if (saving || !online) return;
     setSaving(true);
     setError(null);
     try {
@@ -43,7 +46,13 @@ export default function AcceptTermsPage() {
           <p id="terms-confirm" className="text-sm text-muted-foreground">
             {TERMS_CONFIRM_LINE}
           </p>
-          <Button type="submit" size="lg" disabled={saving} aria-describedby="terms-confirm">
+          <OfflineHint id="terms-offline">Saving your answer needs a connection.</OfflineHint>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={saving || !online}
+            aria-describedby={online ? 'terms-confirm' : 'terms-confirm terms-offline'}
+          >
             {saving ? <Spinner /> : null}
             {saving ? 'Saving…' : 'I agree'}
           </Button>

@@ -6,20 +6,23 @@ import { LogOut, UserRound } from 'lucide-react';
 import { useState } from 'react';
 
 import { AuthShell } from '@/components/auth-shell';
+import { OfflineHint, offlineDescription } from '@/components/offline';
 import { FieldError } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/misc';
+import { useOnline } from '@/lib/use-online';
 
 export default function NamePage() {
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const online = useOnline();
   const trimmed = name.trim().replace(/\s+/g, ' ');
 
   const submit = async () => {
-    if (saving) return;
+    if (saving || !online) return;
     if (!trimmed) {
       setError('Enter your name.');
       return;
@@ -44,7 +47,13 @@ export default function NamePage() {
       onSubmit={submit}
       footer={
         <>
-          <Button type="submit" size="lg" disabled={saving || !trimmed}>
+          <OfflineHint id="name-offline">Saving your name needs a connection.</OfflineHint>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={saving || !trimmed || !online}
+            aria-describedby={offlineDescription(online, 'name-offline')}
+          >
             {saving ? <Spinner /> : null}
             {saving ? 'Saving…' : 'Continue'}
           </Button>

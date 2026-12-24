@@ -9,11 +9,13 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { AuthShell } from '@/components/auth-shell';
+import { OfflineHint, offlineDescription } from '@/components/offline';
 import { PhoneInput } from '@/components/phone-input';
 import { FieldError } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/misc';
+import { useOnline } from '@/lib/use-online';
 
 /** After this long without an answer, the button says what the wait is. */
 const SLOW_AFTER_MS = 4000;
@@ -26,6 +28,7 @@ export default function PhonePage() {
   const [sending, setSending] = useState(false);
   const [slow, setSlow] = useState(false);
   const declined = useTermsDeclinedNote();
+  const online = useOnline();
 
   useEffect(() => {
     if (!sending) return;
@@ -34,7 +37,7 @@ export default function PhonePage() {
   }, [sending]);
 
   const submit = async () => {
-    if (sending) return;
+    if (sending || !online) return;
     const e164 = normalisePhone(number, country);
     if (!e164) {
       setError('Enter a valid mobile number.');
@@ -63,7 +66,13 @@ export default function PhonePage() {
       onSubmit={submit}
       footer={
         <>
-          <Button type="submit" size="lg" disabled={sending || !number.trim()}>
+          <OfflineHint id="phone-offline">Sending a code needs a connection.</OfflineHint>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={sending || !number.trim() || !online}
+            aria-describedby={offlineDescription(online, 'phone-offline')}
+          >
             {sending ? <Spinner /> : null}
             {sending ? (slow ? 'Checking this browser…' : 'Sending code…') : 'Send code'}
           </Button>

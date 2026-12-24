@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Search,
   SearchX,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -19,6 +20,7 @@ import { EmptyState, RowSkeletons } from '@/components/states';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useOnline } from '@/lib/use-online';
 
 export interface SearchPanelProps {
   /** workIds I already own a copy of. */
@@ -47,6 +49,7 @@ export function SearchPanel({
   const search = useOlSearch(text);
   const typedIsbn = looksLikeIsbn(text) ? normaliseIsbn(text) : null;
   const busy = resolvingKey !== null;
+  const online = useOnline();
 
   return (
     <div className="flex flex-col gap-3">
@@ -55,7 +58,7 @@ export function SearchPanel({
         className="relative"
         onSubmit={(e) => {
           e.preventDefault();
-          if (typedIsbn && !busy) onPickIsbn(typedIsbn);
+          if (typedIsbn && !busy && online) onPickIsbn(typedIsbn);
         }}
       >
         <Search
@@ -89,7 +92,7 @@ export function SearchPanel({
         <button
           type="button"
           onClick={() => onPickIsbn(typedIsbn)}
-          disabled={busy}
+          disabled={busy || !online}
           className="flex items-center gap-3 rounded-lg border bg-card p-3 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60"
         >
           <span className="flex size-10 items-center justify-center rounded-md bg-muted">
@@ -97,7 +100,9 @@ export function SearchPanel({
           </span>
           <span className="flex flex-1 flex-col">
             <span className="font-medium">Look up this ISBN</span>
-            <span className="text-sm text-muted-foreground">{formatIsbn(typedIsbn)}</span>
+            <span className="text-sm text-muted-foreground">
+              {online ? formatIsbn(typedIsbn) : `${formatIsbn(typedIsbn)} · needs a connection`}
+            </span>
           </span>
           {resolvingKey === typedIsbn ? (
             <LoaderCircle aria-label="Looking up" className="size-5 animate-spin" />
@@ -109,6 +114,18 @@ export function SearchPanel({
 
       {search.query.length < 2 ? (
         <SearchHint onManual={() => onManual({})} />
+      ) : !online && !search.results.length ? (
+        <EmptyState
+          icon={WifiOff}
+          title="You’re offline"
+          description="Searching the catalogue needs a connection. You can add the book yourself."
+          action={
+            <Button variant="outline" onClick={() => onManual({ title: search.query })}>
+              <PenLine aria-hidden />
+              Add “{truncate(search.query, 24)}” yourself
+            </Button>
+          }
+        />
       ) : search.error ? (
         <EmptyState
           icon={RefreshCw}

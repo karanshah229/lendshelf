@@ -12,7 +12,13 @@ import {
   signOut as fbSignOut,
   type User,
 } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  type Firestore,
+} from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { getDownloadURL, getStorage, ref as storageRef, uploadBytes } from 'firebase/storage';
 
@@ -45,9 +51,26 @@ export {
 const app = getApps().length ? getApp() : initializeApp(requireWebFirebaseConfig());
 
 const auth = getAuth(app);
-export const db = getFirestore(app);
+export const db = createFirestore();
 const functions = getFunctions(app, FUNCTIONS_REGION);
 const storage = getStorage(app);
+
+/**
+ * Firestore with its cache in IndexedDB, shared by every open tab, so books and loans show
+ * offline and edits made offline sync on reconnect. Without IndexedDB (some private windows,
+ * old Safari) it keeps the cache in memory, as before. If the module runs twice (hot reload),
+ * the instance made the first time is reused.
+ */
+function createFirestore(): Firestore {
+  if (typeof indexedDB === 'undefined') return getFirestore(app);
+  try {
+    return initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    });
+  } catch {
+    return getFirestore(app);
+  }
+}
 
 function toAuthUser(user: User): AuthUser {
   return { uid: user.uid, phoneNumber: user.phoneNumber };
