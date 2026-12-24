@@ -7,6 +7,8 @@ export type WebFirebaseConfig = {
   projectId: string;
   storageBucket: string;
   appId: string;
+  /** Needed by web push (FCM). Older config files lack it; `withSenderId` fills it in. */
+  messagingSenderId?: string;
 };
 
 /**
@@ -40,5 +42,15 @@ export function requireWebFirebaseConfig(): WebFirebaseConfig {
         'Run `npm run firebase:config` to download firebase-config/<env>/web.json, then restart.'
     );
   }
-  return firebaseWeb;
+  return withSenderId(firebaseWeb);
+}
+
+/**
+ * The config with `messagingSenderId`, which web push needs. A web app id looks like
+ * `1:<sender id>:web:<hash>`, so the sender id is its second part when the file lacks it.
+ */
+export function withSenderId(config: WebFirebaseConfig): WebFirebaseConfig {
+  if (config.messagingSenderId) return config;
+  const senderId = config.appId.split(':')[1];
+  return senderId ? { ...config, messagingSenderId: senderId } : config;
 }
