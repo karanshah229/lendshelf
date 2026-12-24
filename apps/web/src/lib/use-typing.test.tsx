@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { opensKeyboard, useTyping } from './use-typing';
+import { keyboardUp, opensKeyboard, useTyping } from './use-typing';
 
 function Probe() {
   const typing = useTyping();
@@ -34,6 +34,18 @@ describe('opensKeyboard', () => {
     expect(opensKeyboard(ro)).toBe(false);
     expect(opensKeyboard(document.createElement('button'))).toBe(false);
     expect(opensKeyboard(null)).toBe(false);
+  });
+});
+
+describe('keyboardUp', () => {
+  it('compares the visible height with the screen', () => {
+    expect(keyboardUp({ height: 420 }, 915)).toBe(true);
+    expect(keyboardUp({ height: 830 }, 915)).toBe(false);
+  });
+
+  it('assumes the keyboard is up when it can’t tell', () => {
+    expect(keyboardUp(null, 915)).toBe(true);
+    expect(keyboardUp({ height: 830 }, 0)).toBe(true);
   });
 });
 
