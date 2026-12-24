@@ -1,11 +1,12 @@
 import { router, type Href } from 'expo-router';
-import { ScrollText } from 'lucide-react-native';
+import { Check, ScrollText } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, BackHandler, Platform, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Platform, Pressable, View } from 'react-native';
 
 import { AuthShell } from '@/components/auth-shell';
 import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { TermsSections, TermsSummary } from '@/features/terms/terms-text';
 import { acceptCurrentTerms, declineTermsAndSignOut } from '@lendshelf/core/features/terms/actions';
@@ -41,9 +42,10 @@ function decline() {
 export default function AcceptTermsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [adult, setAdult] = useState(false);
 
   const accept = async () => {
-    if (saving) return;
+    if (saving || !adult) return;
     setSaving(true);
     setError(null);
     try {
@@ -65,8 +67,26 @@ export default function AcceptTermsScreen() {
       focusableScroll
       footer={
         <>
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: adult, disabled: saving }}
+            onPress={() => setAdult((a) => !a)}
+            disabled={saving}
+            className="min-h-12 flex-row items-center gap-3 rounded-lg border border-border p-3"
+          >
+            <View
+              className={
+                adult
+                  ? 'size-6 items-center justify-center rounded border border-primary bg-primary'
+                  : 'size-6 items-center justify-center rounded border border-input'
+              }
+            >
+              {adult ? <Icon as={Check} size={16} className="text-primary-foreground" /> : null}
+            </View>
+            <Text className="text-sm">I’m 18 or older</Text>
+          </Pressable>
           <FieldError>{error}</FieldError>
-          <Button size="lg" onPress={accept} disabled={saving}>
+          <Button size="lg" onPress={accept} disabled={saving || !adult}>
             {saving ? <ActivityIndicator size="small" /> : null}
             <Text>{saving ? 'Saving…' : 'I agree'}</Text>
           </Button>

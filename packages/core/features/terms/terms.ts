@@ -23,6 +23,7 @@ export interface TermsSection {
 
 /** A short summary shown above the full text. It does not replace the terms. */
 export const TERMS_SUMMARY: string[] = [
+  'LendShelf is only for people aged 18 or over.',
   'LendShelf only helps you keep track of books you lend to and borrow from people you know.',
   'Every loan is between you and the other person. We are not part of it and are not responsible for books that are lost, damaged or not returned.',
   'If you meet someone to hand over a book, you do so at your own risk. We do not check who people are and are not responsible for what anyone does.',
@@ -34,7 +35,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     paragraphs: [
       'These terms are an agreement between you and the developer of LendShelf ("we", "us"). They apply to the LendShelf Android app, the web app and any other version of LendShelf.',
       'By tapping "I agree" you confirm that you have read these terms and the privacy policy and accept them. If you do not agree, do not use LendShelf.',
-      'You must be at least 18 years old, or use LendShelf with the permission of a parent or guardian who accepts these terms on your behalf.',
+      'LendShelf is only for people aged 18 or over. By accepting these terms you confirm that you are 18 or older. If we learn that an account belongs to someone under 18, we will delete it.',
     ],
   },
   {
@@ -127,7 +128,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
   {
     heading: '14. Law and disputes',
     paragraphs: [
-      'These terms are governed by the laws of India. If you have a complaint, please write to us first so we can try to sort it out. Any dispute that cannot be settled that way is for the courts of India.',
+      'These terms are governed by the laws of India. If you have a complaint, please write to us first so we can try to sort it out. Any dispute that cannot be settled that way is for the courts in Mumbai, India.',
       'If any part of these terms cannot be enforced, the rest still applies. If we do not enforce a term straight away, we can still enforce it later.',
     ],
   },

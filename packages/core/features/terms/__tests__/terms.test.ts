@@ -40,7 +40,7 @@ describe('acceptCurrentTerms', () => {
     acceptTerms.mockResolvedValue({ ok: true });
     expect(selectStatus(useSessionStore.getState())).toBe('needsTerms');
     await acceptCurrentTerms();
-    expect(acceptTerms).toHaveBeenCalledWith({ version: TERMS_VERSION });
+    expect(acceptTerms).toHaveBeenCalledWith({ version: TERMS_VERSION, adult: true });
     expect(selectStatus(useSessionStore.getState())).toBe('needsProfile');
   });
 

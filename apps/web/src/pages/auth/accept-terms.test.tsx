@@ -64,8 +64,12 @@ describe('Terms of use (sign-in step 3)', () => {
     const user = userEvent.setup();
     renderPage();
     expect(status()).toBe('needsTerms');
-    await user.click(screen.getByRole('button', { name: 'I agree' }));
-    expect(acceptTerms).toHaveBeenCalledWith({ version: TERMS_VERSION });
+    const agree = screen.getByRole('button', { name: 'I agree' });
+    expect(agree).toBeDisabled();
+    await user.click(screen.getByRole('checkbox', { name: 'I’m 18 or older' }));
+    expect(agree).toBeEnabled();
+    await user.click(agree);
+    expect(acceptTerms).toHaveBeenCalledWith({ version: TERMS_VERSION, adult: true });
     expect(status()).toBe('needsProfile');
   });
 
@@ -73,6 +77,7 @@ describe('Terms of use (sign-in step 3)', () => {
     acceptTerms.mockRejectedValue(new Error('offline'));
     const user = userEvent.setup();
     renderPage();
+    await user.click(screen.getByRole('checkbox', { name: 'I’m 18 or older' }));
     await user.click(screen.getByRole('button', { name: 'I agree' }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'I agree' })).toBeEnabled();

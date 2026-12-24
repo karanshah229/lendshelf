@@ -16,9 +16,10 @@ import { TermsSections, TermsSummary } from '@/features/terms/terms-text';
 export default function AcceptTermsPage() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [adult, setAdult] = useState(false);
 
   const accept = async () => {
-    if (saving) return;
+    if (saving || !adult) return;
     setSaving(true);
     setError(null);
     try {
@@ -39,8 +40,18 @@ export default function AcceptTermsPage() {
       onSubmit={accept}
       footer={
         <>
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm">
+            <input
+              type="checkbox"
+              className="size-5 shrink-0 accent-primary"
+              checked={adult}
+              onChange={(e) => setAdult(e.target.checked)}
+              disabled={saving}
+            />
+            <span>I’m 18 or older</span>
+          </label>
           <FieldError id="terms-error">{error}</FieldError>
-          <Button type="submit" size="lg" disabled={saving}>
+          <Button type="submit" size="lg" disabled={saving || !adult}>
             {saving ? <Spinner /> : null}
             {saving ? 'Saving…' : 'I agree'}
           </Button>

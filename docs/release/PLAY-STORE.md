@@ -31,7 +31,7 @@ The privacy policy and the account deletion page are static files in `hosting/pu
 - Contact email on both pages: karanshah229+lendshelf@gmail.com. Use the same address as the store listing contact.
 - **Owner decisions in the text:**
   - "Delete the account within 30 days" for requests sent without the app.
-  - "Not meant for children under 13".
+  - "Only for people aged 18 or over" (was "under 13" until 24 Dec 2026).
 - `privacy.html` repeats the in-app screen (`src/app/(app)/privacy.tsx`) and adds the Camera, Children and Contact sections. Change both together.
 
 ## Data safety form
@@ -81,7 +81,7 @@ Not collected: location, financial info, health, messages (chats happen in Whats
 | App access | All features need sign-in. Give reviewers a prod test phone number and its fixed code (Firebase console › Authentication › Sign-in method › Phone › test numbers). Prod has +91 90000 00010 (code in the git-ignored `firebase-config/TEST-NUMBERS.md`). Mention that the app is more useful with a second account, and seed that account with a few books |
 | Ads | No ads |
 | Content rating | IARC questionnaire: category "Social" or "Reference". Users interact (borrow requests, reviews visible to contacts). There is no chat inside the app, no location sharing and no purchases |
-| Target audience | 18 and over. Any age group under 18 brings in the Families policy in some countries. The privacy policy ("not meant for children under 13") still holds |
+| Target audience | 18 and over. Any age group under 18 brings in the Families policy in some countries. The privacy policy and terms of use say 18 or over (since 24 Dec 2026) |
 | News app | No |
 | Government app | No |
 | Financial features | None |

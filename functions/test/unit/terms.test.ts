@@ -7,18 +7,24 @@ import { TERMS_VERSION } from "../../src/lib/terms.js";
 
 describe("acceptTerms input", () => {
   it("takes a version from 1 up to the current one", () => {
-    expect(parseInput(acceptTermsSchema, { version: 1 })).toEqual({ version: 1 });
-    expect(parseInput(acceptTermsSchema, { version: TERMS_VERSION })).toEqual({ version: TERMS_VERSION });
+    expect(parseInput(acceptTermsSchema, { version: 1, adult: true })).toEqual({ version: 1, adult: true });
+    expect(parseInput(acceptTermsSchema, { version: TERMS_VERSION, adult: true })).toEqual({
+      version: TERMS_VERSION,
+      adult: true,
+    });
   });
 
   it.each([
     [{}],
-    [{ version: 0 }],
-    [{ version: -1 }],
-    [{ version: 1.5 }],
-    [{ version: "1" }],
-    [{ version: null }],
-    [{ version: TERMS_VERSION + 1 }],
+    [{ version: 0, adult: true }],
+    [{ version: -1, adult: true }],
+    [{ version: 1.5, adult: true }],
+    [{ version: "1", adult: true }],
+    [{ version: null, adult: true }],
+    [{ version: TERMS_VERSION + 1, adult: true }],
+    [{ version: TERMS_VERSION }],
+    [{ version: TERMS_VERSION, adult: false }],
+    [{ version: TERMS_VERSION, adult: "yes" }],
   ])("rejects %j", (data) => {
     expect(() => parseInput(acceptTermsSchema, data)).toThrow(/Invalid request/);
   });

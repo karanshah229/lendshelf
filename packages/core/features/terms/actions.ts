@@ -10,7 +10,7 @@ import { TERMS_VERSION } from './terms';
  * Throws when the call fails; the caller shows the error.
  */
 export async function acceptCurrentTerms(): Promise<void> {
-  await api.acceptTerms({ version: TERMS_VERSION });
+  await api.acceptTerms({ version: TERMS_VERSION, adult: true });
   useSessionStore.getState().markTermsAccepted(TERMS_VERSION);
 }
 

@@ -86,7 +86,7 @@ describe("acceptTerms", () => {
   it("records the version and the time on users/{uid}", async () => {
     const u = await createUser(nextPhone());
     const before = Date.now();
-    await expect(u.call("acceptTerms", { version: TERMS_VERSION })).resolves.toEqual({ ok: true });
+    await expect(u.call("acceptTerms", { version: TERMS_VERSION, adult: true })).resolves.toEqual({ ok: true });
     const user = await getDoc<UserDoc>(COL.users, u.uid);
     expect(user?.termsVersion).toBe(TERMS_VERSION);
     expect(user?.termsAcceptedAt?.toMillis()).toBeGreaterThanOrEqual(before - 5_000);
@@ -99,7 +99,7 @@ describe("acceptTerms", () => {
     const u = await createUser(phone);
     await db.collection(COL.users).doc(u.uid).delete();
     await db.collection(COL.phoneIndex).doc(phone).delete();
-    await u.call("acceptTerms", { version: TERMS_VERSION });
+    await u.call("acceptTerms", { version: TERMS_VERSION, adult: true });
     expect(await getDoc<UserDoc>(COL.users, u.uid)).toMatchObject({ phone, termsVersion: TERMS_VERSION });
     expect(await getDoc(COL.phoneIndex, phone)).toEqual({ uid: u.uid });
     expect(await getDoc(COL.shelves, defaultShelfId(u.uid))).toBeDefined();
@@ -111,23 +111,25 @@ describe("acceptTerms", () => {
       .collection(COL.users)
       .doc(u.uid)
       .update({ termsVersion: TERMS_VERSION + 1 });
-    await u.call("acceptTerms", { version: TERMS_VERSION });
+    await u.call("acceptTerms", { version: TERMS_VERSION, adult: true });
     expect((await getDoc<UserDoc>(COL.users, u.uid))?.termsVersion).toBe(TERMS_VERSION + 1);
   });
 
   it("validates the version and requires sign-in", async () => {
     const u = await createUser(nextPhone());
     await expectCode(u.call("acceptTerms", {}), "invalid-argument");
-    await expectCode(u.call("acceptTerms", { version: 0 }), "invalid-argument");
-    await expectCode(u.call("acceptTerms", { version: 1.5 }), "invalid-argument");
-    await expectCode(u.call("acceptTerms", { version: TERMS_VERSION + 1 }), "invalid-argument");
+    await expectCode(u.call("acceptTerms", { version: 0, adult: true }), "invalid-argument");
+    await expectCode(u.call("acceptTerms", { version: 1.5, adult: true }), "invalid-argument");
+    await expectCode(u.call("acceptTerms", { version: TERMS_VERSION + 1, adult: true }), "invalid-argument");
+    await expectCode(u.call("acceptTerms", { version: TERMS_VERSION }), "invalid-argument");
+    await expectCode(u.call("acceptTerms", { version: TERMS_VERSION, adult: false }), "invalid-argument");
     expect((await getDoc<UserDoc>(COL.users, u.uid))?.termsVersion).toBeUndefined();
 
     const app = initializeApp({ apiKey: "demo-key", projectId: PROJECT_ID }, "anon-terms-client");
     const fns = getFunctions(app, REGION);
     const fe = await functionsEmulator();
     connectFunctionsEmulator(fns, fe.host, fe.port);
-    await expectCode(httpsCallable(fns, "acceptTerms")({ version: TERMS_VERSION }), "unauthenticated");
+    await expectCode(httpsCallable(fns, "acceptTerms")({ version: TERMS_VERSION, adult: true }), "unauthenticated");
     await deleteApp(app);
   });
 });
