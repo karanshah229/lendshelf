@@ -1,5 +1,6 @@
 import { needsYouBadge } from '@lendshelf/core/features/loans/needs-you';
 import { useNeedsYou } from '@lendshelf/core/features/loans/use-needs-you';
+import { usePushRegistration } from '@lendshelf/core/features/me/use-push-registration';
 import { useMyProfile } from '@lendshelf/core/hooks';
 import { cn } from '@lendshelf/core/lib/utils';
 import {
@@ -18,6 +19,8 @@ import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
 import { OfflineBanner } from '@/components/offline';
 import { PersonAvatar } from '@/components/person-avatar';
 import { Button } from '@/components/ui/button';
+import { setAppBadge } from '@/features/push/badge';
+import { PushAskToast } from '@/features/push/push-ask-toast';
 import { usePersistentStorage } from '@/features/pwa/persistent-storage';
 import { useTyping } from '@/lib/use-typing';
 
@@ -38,13 +41,15 @@ const NAV: NavItem[] = [
 
 /**
  * The signed-in app: a sidebar on wide screens and a bottom bar on phones, around the page.
- * The Loans item and the tab title show how many things need you (the web has no push yet).
+ * The Loans item, the tab title and the app icon's badge show how many things need you.
  */
 export function AppShell() {
   const { cards } = useNeedsYou();
   const badge = needsYouBadge(cards);
   const { profile } = useMyProfile();
   usePersistentStorage();
+  // Refreshes this device's web push token when notifications are already allowed.
+  usePushRegistration();
   // The on-screen keyboard is up: the tab bar would sit on top of it (see useTyping).
   const typing = useTyping();
 
@@ -52,6 +57,8 @@ export function AppShell() {
     const base = document.title.replace(/^\(\d+\+?\)\s*/, '');
     document.title = cards.length ? `(${badge}) ${base}` : base;
   });
+
+  useEffect(() => setAppBadge(cards.length), [cards.length]);
 
   const loansLabel = cards.length
     ? `Loans, ${cards.length} need${cards.length === 1 ? 's' : ''} you`
@@ -115,6 +122,7 @@ export function AppShell() {
 
       <main id="main" className="min-w-0 flex-1">
         <OfflineBanner className="sticky top-0 z-30" />
+        <PushAskToast />
         <Outlet />
       </main>
 

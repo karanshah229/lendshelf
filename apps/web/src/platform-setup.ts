@@ -10,6 +10,7 @@ import { DEFAULT_REGION } from '@lendshelf/core/lib/phone';
 import { setPlatform } from '@lendshelf/core/platform';
 import { toast } from 'sonner';
 
+import { webPushAdapter } from '@/features/push/adapter';
 import { navigateTo } from '@/lib/navigation';
 
 setAppEnv(__APP_ENV__);
@@ -53,13 +54,7 @@ setPlatform({
     success: (message) => void toast.success(message),
   },
   shareText,
-  push: {
-    supported: false,
-    getPermissionState: async () => ({ permission: 'unsupported', canAskAgain: false }),
-    register: async () => 'unsupported',
-    unregister: async () => {},
-    forget: () => {},
-  },
+  push: webPushAdapter,
   contacts: {
     hasAddressBook: false,
     deviceRegion: browserRegion,

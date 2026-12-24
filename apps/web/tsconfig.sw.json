@@ -4,6 +4,6 @@
     "lib": ["ES2023", "WebWorker"],
     "types": ["vite/client"]
   },
-  "include": ["src/sw.ts", "src/sw-routes.ts"],
+  "include": ["src/sw.ts", "src/sw-routes.ts", "src/sw-push.ts"],
   "exclude": []
 }

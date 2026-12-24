@@ -87,6 +87,17 @@ service cloud.firestore {
       return t is list && t.size() <= 20;
     }
 
+    // Web app (FCM) tokens: a list of at most 5 strings. Rules can't loop, so
+    // each of the five possible entries is checked.
+    function validWebPushTokens(t) {
+      return t is list && t.size() <= 5
+        && (t.size() < 1 || t[0] is string)
+        && (t.size() < 2 || t[1] is string)
+        && (t.size() < 3 || t[2] is string)
+        && (t.size() < 4 || t[3] is string)
+        && (t.size() < 5 || t[4] is string);
+    }
+
     match /users/{uid} {
       allow read: if signedIn() && me() == uid;
       // Normally created by the onUserCreated trigger; a client may create it
@@ -97,8 +108,9 @@ service cloud.firestore {
         && validPushTokens(request.resource.data.pushTokens)
         && request.resource.data.createdAt is timestamp;
       allow update: if signedIn() && me() == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pushTokens'])
-        && validPushTokens(request.resource.data.pushTokens);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pushTokens', 'webPushTokens'])
+        && (!('pushTokens' in request.resource.data) || validPushTokens(request.resource.data.pushTokens))
+        && (!('webPushTokens' in request.resource.data) || validWebPushTokens(request.resource.data.webPushTokens));
       allow delete: if false;
     }
 

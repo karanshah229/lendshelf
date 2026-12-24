@@ -139,6 +139,22 @@ describe("request -> accept -> markReturned -> confirmReturn", () => {
 });
 
 describe("decline and cancel", () => {
+  it("records a web push for an owner with a web app token", async () => {
+    await db
+      .collection(COL.users)
+      .doc(asha.uid)
+      .update({ webPushTokens: ["fcm-web-token-asha"] });
+    try {
+      const itemId = await addItem(asha.uid);
+      await ravi.call<RequestRes>("requestLoan", { itemId });
+      const pushes = await pushesTo(asha.uid);
+      expect(pushes).toHaveLength(1);
+      expect(pushes[0]).toMatchObject({ title: "Borrow request", webTokenCount: 1 });
+    } finally {
+      await db.collection(COL.users).doc(asha.uid).update({ webPushTokens: [] });
+    }
+  });
+
   it("owner declines a request", async () => {
     const itemId = await addItem(asha.uid);
     const { loanId } = await ravi.call<RequestRes>("requestLoan", { itemId });

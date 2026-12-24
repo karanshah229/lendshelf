@@ -1,6 +1,8 @@
 /**
- * Expo push sending. `createPushSender` wires token lookup, transport and the
- * test recorder together so each piece can be replaced in tests.
+ * Push sending: Expo for the phone app (`users/{uid}.pushTokens`) and Firebase
+ * Cloud Messaging for the web app (`users/{uid}.webPushTokens`).
+ * `createPushSender` wires token lookup, transports and the test recorder
+ * together so each piece can be replaced in tests.
  */
 import * as logger from "firebase-functions/logger";
 
@@ -8,6 +10,10 @@ export const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 export const EXPO_BATCH_SIZE = 100;
 /** Most devices kept per user; registering one more drops the oldest. */
 export const MAX_PUSH_TOKENS = 20;
+/** Most web devices (browsers) kept per user, newest last. Matches the Firestore rules. */
+export const MAX_WEB_PUSH_TOKENS = 5;
+/** FCM's limit for one `sendEachForMulticast` call. */
+export const FCM_MULTICAST_SIZE = 500;
 
 export interface PushMessage {
   title: string;
@@ -25,19 +31,34 @@ export interface ExpoPushMessage {
 
 export interface PushResult {
   uids: string[];
+  /** Expo (phone app) devices. */
   tokenCount: number;
+  /** Web app devices (FCM). Missing means none. */
+  webTokenCount?: number;
   /** "sent" = posted to Expo; "recorded" = test recorder (test emulator only); "skipped" = nothing to do. */
   outcome: "sent" | "recorded" | "skipped";
 }
 
 /** Send `message` to every device of every uid. Never throws. */
 export type PushSender = (uids: string[], message: PushMessage) => Promise<PushResult>;
-export type TokenLookup = (uids: string[]) => Promise<string[]>;
+/** Tokens of both kinds. A plain array means Expo tokens only. */
+export interface PushTokens {
+  expo: string[];
+  web: string[];
+}
+export type TokenLookup = (uids: string[]) => Promise<string[] | PushTokens>;
 /** Sends messages; resolves with the tokens Expo reported as no longer registered. */
 export type PushTransport = (messages: ExpoPushMessage[]) => Promise<string[] | void>;
 /** Removes dead tokens from whichever users hold them. */
 export type TokenRemover = (tokens: string[]) => Promise<void>;
-export type PushRecorder = (record: { uids: string[]; message: PushMessage; tokenCount: number }) => Promise<void>;
+export type PushRecorder = (record: {
+  uids: string[];
+  message: PushMessage;
+  tokenCount: number;
+  webTokenCount: number;
+}) => Promise<void>;
+/** Sends one web push to each token; resolves with the tokens FCM reported as dead. */
+export type WebPushTransport = (tokens: string[], message: PushMessage) => Promise<string[] | void>;
 
 export function isExpoPushToken(token: unknown): token is string {
   return typeof token === "string" && /^Expo(nent)?PushToken\[[^\]]+\]$/.test(token);
@@ -187,46 +208,146 @@ export interface PushSenderOptions {
   recorder?: PushRecorder;
   /** Called with tokens Expo says are no longer registered. */
   removeTokens?: TokenRemover;
+  /** Sends to web app tokens (FCM). Without it web tokens are ignored. */
+  webTransport?: WebPushTransport;
+  /** Called with web tokens FCM says are no longer registered. */
+  removeWebTokens?: TokenRemover;
+}
+
+function normaliseTokens(found: string[] | PushTokens): PushTokens {
+  return Array.isArray(found) ? { expo: found, web: [] } : found;
+}
+
+async function removeDead(dead: string[] | void, remove: TokenRemover | undefined): Promise<void> {
+  if (!dead || dead.length === 0 || !remove) return;
+  try {
+    await remove([...new Set(dead)]);
+  } catch (err) {
+    logger.warn("Removing dead push tokens failed", { error: String(err) });
+  }
 }
 
 export function createPushSender(opts: PushSenderOptions): PushSender {
   return async (uidsIn, message) => {
     const uids = [...new Set(uidsIn.filter((u) => typeof u === "string" && u !== ""))];
     if (uids.length === 0) return { uids, tokenCount: 0, outcome: "skipped" };
-    let tokens: string[] = [];
+    let tokens: PushTokens = { expo: [], web: [] };
     try {
-      tokens = await opts.getTokens(uids);
+      tokens = normaliseTokens(await opts.getTokens(uids));
     } catch (err) {
       logger.warn("Push token lookup failed", { error: String(err) });
     }
-    const messages = buildExpoMessages(tokens, message);
+    const messages = buildExpoMessages(tokens.expo, message);
+    const webTokens = opts.webTransport ? validWebTokens(tokens.web) : [];
+    const counts = { tokenCount: messages.length, webTokenCount: webTokens.length };
     if (opts.emulator) {
       if (opts.recorder) {
         try {
-          await opts.recorder({ uids, message, tokenCount: messages.length });
+          await opts.recorder({ uids, message, ...counts });
         } catch (err) {
           logger.warn("Push recorder failed", { error: String(err) });
         }
       }
-      return { uids, tokenCount: messages.length, outcome: "recorded" };
+      return { uids, ...counts, outcome: "recorded" };
     }
-    if (messages.length === 0) {
+    if (messages.length === 0 && webTokens.length === 0) {
       logger.info("Push skipped: no tokens", { uids, title: message.title });
-      return { uids, tokenCount: 0, outcome: "skipped" };
+      return { uids, ...counts, outcome: "skipped" };
     }
-    let dead: string[] | void = [];
-    try {
-      dead = await opts.transport(messages);
-    } catch (err) {
-      logger.warn("Push transport failed", { error: String(err) });
-    }
-    if (dead && dead.length > 0 && opts.removeTokens) {
+    if (messages.length > 0) {
+      let dead: string[] | void = [];
       try {
-        await opts.removeTokens([...new Set(dead)]);
+        dead = await opts.transport(messages);
       } catch (err) {
-        logger.warn("Removing dead push tokens failed", { error: String(err) });
+        logger.warn("Push transport failed", { error: String(err) });
       }
+      await removeDead(dead, opts.removeTokens);
     }
-    return { uids, tokenCount: messages.length, outcome: "sent" };
+    if (webTokens.length > 0 && opts.webTransport) {
+      let dead: string[] | void = [];
+      try {
+        dead = await opts.webTransport(webTokens, message);
+      } catch (err) {
+        logger.warn("Web push transport failed", { error: String(err) });
+      }
+      await removeDead(dead, opts.removeWebTokens);
+    }
+    return { uids, ...counts, outcome: "sent" };
   };
 }
+
+// ---- web push (FCM) --------------------------------------------------------
+
+/** Plausible FCM registration tokens: non-empty strings that aren't Expo tokens, distinct. */
+export function validWebTokens(tokens: readonly unknown[]): string[] {
+  const ok = tokens.filter(
+    (t): t is string => typeof t === "string" && t.length > 0 && t.length <= 4096 && !isExpoPushToken(t),
+  );
+  return [...new Set(ok)];
+}
+
+/** `tokens` with `token` moved/added to the end (newest), keeping at most MAX_WEB_PUSH_TOKENS. */
+export function withWebPushToken(tokens: readonly unknown[], token: string): string[] {
+  const kept = tokens.filter((t): t is string => typeof t === "string" && t !== token);
+  return [...kept, token].slice(-MAX_WEB_PUSH_TOKENS);
+}
+
+/** The FCM multicast message, minus tokens. Data-only, so our service worker shows the notification. */
+export interface WebPushPayload {
+  data: Record<string, string>;
+  webpush: { headers: Record<string, string> };
+}
+
+export function buildWebPushPayload(message: PushMessage): WebPushPayload {
+  return {
+    data: { ...(message.data ?? {}), title: message.title, body: message.body },
+    webpush: { headers: { Urgency: "high", TTL: "86400" } },
+  };
+}
+
+/** The part of the Admin SDK's `Messaging` the transport needs (a fake in tests and the emulator). */
+export interface MulticastMessaging {
+  sendEachForMulticast(message: WebPushPayload & { tokens: string[] }): Promise<{
+    responses: { success: boolean; error?: { code?: string } }[];
+  }>;
+}
+
+/** FCM error codes that mean the token will never work again. */
+export const DEAD_FCM_ERRORS: ReadonlySet<string> = new Set([
+  "messaging/registration-token-not-registered",
+  "messaging/invalid-registration-token",
+]);
+
+/**
+ * Transport that sends data-only web pushes with `sendEachForMulticast`, 500
+ * tokens per call (FCM's limit). Returns the tokens FCM reported as dead;
+ * other errors are counted in the logs (never the tokens themselves).
+ */
+export function fcmTransport(messaging: MulticastMessaging): WebPushTransport {
+  return async (tokens, message) => {
+    const payload = buildWebPushPayload(message);
+    const dead: string[] = [];
+    const errors: Record<string, number> = {};
+    for (const batch of chunk(tokens, FCM_MULTICAST_SIZE)) {
+      try {
+        const res = await messaging.sendEachForMulticast({ ...payload, tokens: batch });
+        res.responses.forEach((r, i) => {
+          if (r.success) return;
+          const code = r.error?.code ?? "unknown";
+          const token = batch[i];
+          if (DEAD_FCM_ERRORS.has(code) && token) dead.push(token);
+          else errors[code] = (errors[code] ?? 0) + 1;
+        });
+      } catch (err) {
+        logger.warn("Web push request error", { error: String(err) });
+      }
+    }
+    if (Object.keys(errors).length > 0) logger.warn("Web push errors", { errors });
+    return dead;
+  };
+}
+
+/** Test support: a messaging client that sends nothing and reports success (emulator). */
+export const fakeMulticastMessaging: MulticastMessaging = {
+  sendEachForMulticast: async (m) => ({ responses: m.tokens.map(() => ({ success: true })) }),
+};

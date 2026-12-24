@@ -3,6 +3,7 @@ import { defaultDueDate, lendDueFields } from '@lendshelf/core/features/lend/due
 import { lendDeclinesWarning } from '@lendshelf/core/features/loans/requests';
 import { useLoanPeople } from '@lendshelf/core/features/loans/use-loan-people';
 import { shortName } from '@lendshelf/core/features/shared/people';
+import { askForPushInContext } from '@lendshelf/core/features/push-ask/ask';
 import { requestsOnItems } from '@lendshelf/core/features/shelves/pending-requests';
 import { useMyLoans } from '@lendshelf/core/hooks/use-loans';
 import { api } from '@lendshelf/core/lib/api';
@@ -49,6 +50,7 @@ export function LendForm({ item, onLent }: { item: WithId<Item>; onLent(r: Lent)
       });
       // A typed number can belong to someone on LendShelf too.
       onLent({ borrower, due, title: item.title, onApp: !!borrower.uid || res.onApp === true });
+      void askForPushInContext('lend', { name: borrower.name, title: item.title });
     } catch (err) {
       toastError(err, 'Couldn’t record the loan. Please try again.');
       setSaving(false);

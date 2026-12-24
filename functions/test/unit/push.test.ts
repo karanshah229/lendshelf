@@ -10,7 +10,14 @@ import {
   expoTransport,
   isExpoPushToken,
   ticketErrorCounts,
+  buildWebPushPayload,
+  FCM_MULTICAST_SIZE,
+  fcmTransport,
+  MAX_WEB_PUSH_TOKENS,
+  validWebTokens,
+  withWebPushToken,
   type ExpoPushMessage,
+  type MulticastMessaging,
 } from "../../src/lib/push.js";
 import { msg } from "../../src/lib/messages.js";
 
@@ -54,7 +61,7 @@ describe("createPushSender", () => {
       body: "Ravi would like to borrow Dune.",
       data: { type: "loanRequested", loanId: "L1" },
     });
-    expect(r).toEqual({ uids: ["u1", "u2"], tokenCount: 2, outcome: "sent" });
+    expect(r).toEqual({ uids: ["u1", "u2"], tokenCount: 2, webTokenCount: 0, outcome: "sent" });
   });
 
   it("is a no-op without tokens or uids", async () => {
@@ -72,7 +79,12 @@ describe("createPushSender", () => {
     const r = await send(["u1"], { title: "a", body: "b" });
     expect(r.outcome).toBe("recorded");
     expect(transport).not.toHaveBeenCalled();
-    expect(recorder).toHaveBeenCalledWith({ uids: ["u1"], message: { title: "a", body: "b" }, tokenCount: 1 });
+    expect(recorder).toHaveBeenCalledWith({
+      uids: ["u1"],
+      message: { title: "a", body: "b" },
+      tokenCount: 1,
+      webTokenCount: 0,
+    });
   });
 
   it("never throws when token lookup or recording fails", async () => {
@@ -258,5 +270,113 @@ describe("device tokens", () => {
       },
     });
     await expect(send2(["u1"], { title: "a", body: "b" })).resolves.toMatchObject({ outcome: "sent" });
+  });
+});
+
+describe("web push (FCM)", () => {
+  const W1 = "fcm-token-1";
+  const W2 = "fcm-token-2";
+
+  it("builds a data-only message with high urgency and a day's TTL", () => {
+    const p = buildWebPushPayload(msg.loanRequested("Ravi", "Dune", "L1"));
+    expect(p).toEqual({
+      data: { type: "loanRequested", loanId: "L1", title: "Borrow request", body: "Ravi would like to borrow Dune." },
+      webpush: { headers: { Urgency: "high", TTL: "86400" } },
+    });
+    expect(p).not.toHaveProperty("notification");
+    expect(buildWebPushPayload({ title: "a", body: "b" }).data).toEqual({ title: "a", body: "b" });
+  });
+
+  it("keeps plausible, distinct web tokens and at most 5 per user", () => {
+    expect(validWebTokens([W1, W1, "", 7, T1, W2])).toEqual([W1, W2]);
+    const many = Array.from({ length: 7 }, (_, i) => `t${i}`);
+    expect(withWebPushToken(many, "new")).toEqual(["t3", "t4", "t5", "t6", "new"]);
+    expect(withWebPushToken(["a", "b"], "a")).toEqual(["b", "a"]);
+    expect(MAX_WEB_PUSH_TOKENS).toBe(5);
+  });
+
+  it("sends in multicasts of 500 and returns only dead tokens", async () => {
+    const tokens = Array.from({ length: 1001 }, (_, i) => `tok${i}`);
+    const calls: string[][] = [];
+    const messaging: MulticastMessaging = {
+      sendEachForMulticast: async (m) => {
+        calls.push(m.tokens);
+        expect(m.data.title).toBe("a");
+        return {
+          responses: m.tokens.map((t) => {
+            if (t === "tok3") return { success: false, error: { code: "messaging/registration-token-not-registered" } };
+            if (t === "tok600") return { success: false, error: { code: "messaging/invalid-registration-token" } };
+            if (t === "tok1000") return { success: false, error: { code: "messaging/internal-error" } };
+            return { success: true };
+          }),
+        };
+      },
+    };
+    const dead = await fcmTransport(messaging)(tokens, { title: "a", body: "b" });
+    expect(calls.map((c) => c.length)).toEqual([FCM_MULTICAST_SIZE, FCM_MULTICAST_SIZE, 1]);
+    expect(dead).toEqual(["tok3", "tok600"]);
+  });
+
+  it("swallows a failed multicast", async () => {
+    const messaging: MulticastMessaging = {
+      sendEachForMulticast: async () => {
+        throw new Error("network");
+      },
+    };
+    await expect(fcmTransport(messaging)([W1], { title: "a", body: "b" })).resolves.toEqual([]);
+  });
+
+  it("the sender sends to both kinds and prunes dead web tokens", async () => {
+    const transport = vi.fn(async (_m: ExpoPushMessage[]) => undefined);
+    const webTransport = vi.fn(async (_t: string[]) => [W2]);
+    const removeTokens = vi.fn(async (_t: string[]) => undefined);
+    const removeWebTokens = vi.fn(async (_t: string[]) => undefined);
+    const send = createPushSender({
+      getTokens: async () => ({ expo: [T1], web: [W1, W2, W1] }),
+      transport,
+      webTransport,
+      emulator: false,
+      removeTokens,
+      removeWebTokens,
+    });
+    const r = await send(["u1"], { title: "a", body: "b" });
+    expect(r).toEqual({ uids: ["u1"], tokenCount: 1, webTokenCount: 2, outcome: "sent" });
+    expect(transport).toHaveBeenCalledTimes(1);
+    expect(webTransport).toHaveBeenCalledWith([W1, W2], { title: "a", body: "b" });
+    expect(removeWebTokens).toHaveBeenCalledWith([W2]);
+    expect(removeTokens).not.toHaveBeenCalled();
+  });
+
+  it("sends web-only users and never throws when the web transport fails", async () => {
+    const transport = vi.fn(async () => undefined);
+    const send = createPushSender({
+      getTokens: async () => ({ expo: [], web: [W1] }),
+      transport,
+      webTransport: async () => {
+        throw new Error("boom");
+      },
+      emulator: false,
+    });
+    await expect(send(["u1"], { title: "a", body: "b" })).resolves.toMatchObject({ outcome: "sent", webTokenCount: 1 });
+    expect(transport).not.toHaveBeenCalled();
+  });
+
+  it("ignores web tokens without a web transport, and records them in the emulator", async () => {
+    const noWeb = createPushSender({
+      getTokens: async () => ({ expo: [], web: [W1] }),
+      transport: async () => [],
+      emulator: false,
+    });
+    expect((await noWeb(["u1"], { title: "a", body: "b" })).outcome).toBe("skipped");
+    const recorder = vi.fn(async () => undefined);
+    const rec = createPushSender({
+      getTokens: async () => ({ expo: [], web: [W1] }),
+      transport: async () => [],
+      webTransport: async () => [],
+      emulator: true,
+      recorder,
+    });
+    await rec(["u1"], { title: "a", body: "b" });
+    expect(recorder).toHaveBeenCalledWith(expect.objectContaining({ tokenCount: 0, webTokenCount: 1 }));
   });
 });
