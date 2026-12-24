@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { HomeFeed } from '@/features/home/home-feed';
 import { HomeNeedsYou } from '@/features/home/home-needs-you';
 import { SETUP_DISMISS_KEY, SetupCard } from '@/features/home/setup-card';
+import { InstallBanner } from '@/features/pwa/install-entry';
 
 /**
  * Home: "Is anyone waiting on me?" and "What can I borrow now?" in a page whose length doesn't
@@ -150,6 +151,7 @@ export default function HomePage() {
     >
       <div className="flex flex-col gap-10">
         <HomeNeedsYou />
+        <InstallBanner />
         {feed}
       </div>
     </Page>

@@ -7,6 +7,10 @@ import { createRoot } from 'react-dom/client';
 
 import { App } from './app';
 import { registerServiceWorker } from './features/pwa/register-sw';
+import { listenForInstall } from './features/pwa/use-install';
+
+// Chrome offers its install prompt once, early: catch it before any page asks.
+listenForInstall();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
