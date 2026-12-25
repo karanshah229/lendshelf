@@ -2,6 +2,8 @@
 
 Status (24 Dec 2026): all five phases are live on prod at https://lendshelf.web.app, tested on Android (iPhone not tested yet).
 
+**Pending (logged 25 Dec 2026): iPhone test.** Nothing has been tried on an iPhone yet. A tester with an iPhone should run the "iPhone, needs you or a tester" checklist under Testing against prod: install from Safari with Share → Add to Home Screen, sign in (the installed app needs its own sign-in), check offline start, scan a barcode, then allow notifications and send a borrow request from another account. Check that the notification arrives, that tapping it opens the loan and that the icon shows the badge. Shortcuts and sharing into the app don't exist on iOS, so skip those.
+
 Phase 4 (push and badge) is live: FCM web tokens in `users/{uid}.webPushTokens` (rules allow 5), the FCM transport in `functions/src/lib/push.ts`, Me → "Notifications on this device", a one-time "Turn on" toast after a borrow request or a lend, the service worker's `push` and `notificationclick` handlers, the status-bar badge icon and `setAppBadge`. Someone with both the Play app and the web app gets each push on both; they can turn web notifications off for that browser in Me.
 Phase 5 (extras) is live: shortcuts, the share target and three phone screenshots.
 
